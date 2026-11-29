@@ -1,375 +1,122 @@
-# Nền tảng dữ liệu NYC Yellow Taxi (2024–2025)
+# NYC Yellow Taxi Data Platform (2024–2025)
 
-Dự án xây dựng hệ thống kho dữ liệu và phân tích các chuyến đi bằng taxi vàng tại thành phố New York trong giai đoạn **01/2024 – 12/2025**, với quy mô khoảng **89,89 triệu bản ghi**.
+Hệ thống kho dữ liệu (Data Warehouse) và phân tích chuyến đi **NYC Yellow Taxi** giai đoạn **01/2024 – 12/2025** (~89,89 triệu bản ghi từ 24 tệp Parquet), được xây dựng theo kiến trúc **DuckDB + dbt + Mage.ai** và đóng gói đồng bộ bằng **Docker**.
 
-Hệ thống sử dụng kiến trúc **DuckDB + dbt + Mage.ai**, được đóng gói và quản lý môi trường bằng **Docker**.
 
-## 1. Giới thiệu dự án
+## 1. Kiến trúc hệ thống & Cấu trúc thư mục
 
-Dự án hướng đến việc xây dựng một nền tảng dữ liệu hoàn chỉnh, từ thu thập dữ liệu nguồn, xử lý ETL, xây dựng kho dữ liệu đa chiều đến cung cấp dữ liệu phân tích cho Power BI.
+Dự án áp dụng mô hình xử lý tăng dần (**Incremental ELT**) kết hợp kiểm soát mốc thời gian (`lset` / `cet`) và tối ưu bộ nhớ (`memory\_limit = 3GB`) để vận hành ổn định trên các máy tính cấu hình 8 GB RAM:
 
-### Công nghệ sử dụng
-
-| Công nghệ | Vai trò |
-|---|---|
-| NYC TLC Yellow Taxi Dataset | Cung cấp dữ liệu chuyến đi nguồn |
-| DuckDB | Lưu trữ và xử lý dữ liệu trong kho dữ liệu |
-| dbt | Chuyển đổi dữ liệu, xây dựng mô hình và kiểm thử dữ liệu |
-| Mage.ai | Điều phối và thực thi các quy trình ETL |
-| Docker | Đóng gói và quản lý môi trường thực thi |
-| Power BI | Trực quan hóa dữ liệu và xây dựng báo cáo phân tích |
-
-## 2. Cấu trúc thư mục dự án
-
-```text
-nyc-taxi-data-platform/
-├── data/
-│   ├── landing/          # Chứa dữ liệu nguồn Parquet, CSV, Shapefile
-│   ├── duckdb/           # Chứa cơ sở dữ liệu kho dữ liệu DuckDB
-│   └── export_parquet/   # Chứa các bảng OLAP xuất ra Parquet cho Power BI
-│
-├── dbt_taxi/             # Dự án dbt
-│   ├── models/
-│   │   ├── staging/
-│   │   ├── dds/
-│   │   └── olap/
-│   ├── seeds/
-│   ├── macros/
-│   └── tests/
-│
-├── docker/                # Dockerfile và cấu hình môi trường
-├── mage_taxi/             # Mã nguồn các quy trình ETL trên Mage.ai
-├── docker-compose.yml      # Cấu hình các dịch vụ Mage.ai và dbt-runner
-├── .gitattributes          # Chuẩn hóa ký tự xuống dòng LF
-└── .gitignore              # Loại trừ dữ liệu lớn, file cơ sở dữ liệu và bộ nhớ đệm
+```
+nyc-taxi-data-platform/  
+├── data/  
+│   ├── landing/              \# Chứa dữ liệu thô: yellow\_tripdata\_YYYY-MM.parquet, taxi\_zone\_lookup.csv (không đẩy lên Git)  
+│   ├── duckdb/               \# Chứa CSDL warehouse.duckdb gồm các schema: stage, dds, etl, control, olap (không đẩy lên Git)  
+│   └── export\_parquet/       \# Chứa các bảng OLAP xuất ra Parquet phục vụ Power BI (không đẩy lên Git)  
+├── docker/  
+│   └── Dockerfile            \# Đóng gói môi trường Python 3.11, DuckDB, dbt-duckdb và Mage.ai  
+├── mage\_taxi/                \# Dự án điều phối Mage.ai (USER\_CODE\_PATH)  
+│   ├── custom/               \# Các khối khởi tạo warehouse (init\_duckdb) và gọi dbt (run\_dbt\_dds)  
+│   ├── data\_loaders/         \# Các khối đọc metadata (get\_lset\_cet) và quét nguồn dữ liệu mới (taxi\_zone\_csv, taxi\_parquet)  
+│   ├── data\_exporters/       \# Khối nạp dữ liệu thô vào stage và cập nhật lset/cet (duckdbloader)  
+│   ├── transformers/         \# Khối khử trùng 7 cột, lọc dữ liệu lỗi, tạo cột dẫn xuất (clean\_stage)  
+│   ├── pipelines/            \# Định nghĩa DAG của pipeline nyc\_taxi\_etl\_pipeline  
+│   ├── dbt/                  \# Dự án dbt tích hợp trực tiếp bên trong Mage.ai  
+│   │   ├── macros/           \# Macro generate\_schema\_name.sql xuất thẳng vào schema dds, olap, etl  
+│   │   ├── seeds/            \# 3 bảng danh mục tĩnh: dim\_vendor, dim\_rate\_code, dim\_payment\_type  
+│   │   ├── models/  
+│   │   │   ├── staging/      \# Khai báo sources.yml trỏ tới stage.clean\_yellow\_taxi\_trip  
+│   │   │   ├── dds/          \# 7 bảng Dimension (dim\_\*) và bảng sự kiện trung tâm fact\_taxi\_trip  
+│   │   │   └── olap/         \# Các bảng tổng hợp đa chiều phục vụ phân tích BI  
+│   │   ├── tests/            \# Các bài kiểm thử chất lượng dữ liệu tùy chỉnh (Singular tests)  
+│   │   ├── dbt\_project.yml   \# Cấu hình vật liệu hóa (materialization) và schema cho từng tầng  
+│   │   └── profiles.yml      \# Cấu hình kết nối DuckDB (giới hạn 3GB RAM, spill tạm ra /home/src/tmp)  
+│   └── io\_config.yaml        \# Cấu hình kết nối DuckDB cho Mage.ai (profile: duckdb\_warehouse)  
+├── docker-compose.yml        \# Cấu hình chạy đồng bộ container mage và dbt-runner  
+├── .gitattributes            \# Ép chuẩn xuống dòng LF tránh xung đột giữa Windows và Linux  
+└── .gitignore                \# Loại trừ dữ liệu lớn, file .duckdb, .wal và cache
 ```
 
-> **Lưu ý:** Các tập dữ liệu nguồn và file cơ sở dữ liệu được tạo ra trong quá trình xử lý chỉ lưu trên máy cá nhân, không được đẩy lên GitHub.
 
-## 3. Hướng dẫn cài đặt
+## 2. Luồng xử lý dữ liệu (`nyc\_taxi\_etl\_pipeline`)
+
+Toàn bộ luồng ETL/ELT từ nguồn đến tầng Star Schema (`dds`) được tự động hóa trên Mage.ai theo chuỗi DAG:
+
+```
+\[init\_duckdb\] ──► \[get\_lset\_cet\] ──┬──► \[taxi\_zone\_csv\] ──┐  
+                                   └──► \[taxi\_parquet\]  ──┴──► \[duckdbloader\] ──► \[clean\_stage\] ──► \[run\_dbt\_dds\]
+```
+
+1. **`init\_duckdb` (`PY CUSTOM`):** Khởi tạo file `warehouse.duckdb`, các schema (`stage`, `dds`, `etl`, `control`) và bảng `etl.metadata` lưu mốc nạp tăng dần (`source\_name`, `lset`, `cet`).
+
+2. **`get\_lset\_cet` (`PY DATA LOADER`):** Đọc mốc thời gian `lset` gần nhất từ `etl.metadata`.
+
+3. **`taxi\_zone\_csv` & `taxi\_parquet` (`PY DATA LOADER`):** Lọc ra các tệp nguồn mới hơn mốc `lset` (tránh nạp lại dữ liệu cũ).
+
+4. **`duckdbloader` (`PY DATA EXPORTER`):** Nạp dữ liệu vào `stage.raw\_taxi\_zone\_lookup` và `stage.raw\_yellow\_taxi\_trip` (xử lý tự động sự khác biệt cột `cbd\_congestion\_fee` giữa năm 2024 và 2025, kèm các cột truy vết `source\_file\_id`, `source\_row\_number`, `ingested\_at`), sau đó cập nhật `lset` và `cet`.
+
+5. **`clean\_stage` (`PY TRANSFORMER`):**
+
+   - Khử trùng bản ghi theo khóa nghiệp vụ 7 cột và lưu các dòng trùng lặp vào `etl.duplicate\_log`.
+
+   - Loại bỏ ~6,08% dòng vi phạm quy tắc hợp lệ (quãng đường $\\le 0$, cước $\< 0$, tổng tiền $\\le 0$, thời gian trả trước thời gian đón hoặc $\> 24$ giờ).
+
+   - Gắn cờ chất lượng (`is\_flex\_fare\_missing\_meta`, `is\_speed\_outlier`, `is\_amount\_mismatch`...) và xuất ra `stage.clean\_yellow\_taxi\_trip`.
+
+6. **`run\_dbt\_dds` (`PY CUSTOM`):** Thực thi `dbt seed` và `dbt run` để xây dựng 7 bảng Dimension (`dim\_vendor`, `dim\_rate\_code`, `dim\_payment\_type`, `dim\_location`, `dim\_date`, `dim\_time`, `dim\_trip\_profile`) cùng bảng sự kiện `dds.fact\_taxi\_trip` (10 khóa ngoại).
+
+
+## 3. Hướng dẫn cài đặt và vận hành cho thành viên nhóm
 
 ### Bước 1: Chuẩn bị môi trường
 
-Cài đặt các công cụ cần thiết tùy theo hệ điều hành.
+- **Windows:** Cài đặt Git và Docker Desktop (bật chế độ **Use WSL 2 instead of Hyper-V**, đảm bảo Engine hiển thị màu xanh lá).
 
-**Windows**
+- **Linux / macOS:** Cài đặt `git`, `docker`, `docker-compose` và `duckdb` CLI.
 
-- Cài đặt Git.
-- Cài đặt Docker Desktop.
-- Bật chế độ sử dụng WSL 2 làm nền tảng Docker.
-- Đảm bảo Docker Desktop đang hoạt động trước khi thực hiện các lệnh Docker.
+### Bước 2: Clone repository và tải dữ liệu nguồn
 
-**Linux / macOS**
+1. Kéo mã nguồn về máy:
 
-Cài đặt các công cụ:
-
-- Git
-- Docker
-- Docker Compose
-- DuckDB CLI (không bắt buộc, dùng để kiểm tra trực tiếp cơ sở dữ liệu)
-
-### Bước 2: Tải mã nguồn dự án
-
-Mở terminal tại thư mục muốn lưu dự án và thực hiện:
-
-```bash
-git clone https://github.com/tthoan23/nyc-taxi-data-platform.git
-
+```
+git clone https://github.com/tthoan23/nyc-taxi-data-platform.git  
 cd nyc-taxi-data-platform
 ```
 
-### Bước 3: Tải dữ liệu nguồn
+2. Tải dữ liệu từ trang **NYC TLC Trip Record Data** và đặt vào thư mục `data/landing/`:
 
-Tải dữ liệu từ trang chính thức của NYC Taxi & Limousine Commission:
+   - **Giai đoạn kiểm thử nhanh:** đặt tệp `yellow\_tripdata\_2024-01.parquet` và `taxi\_zone\_lookup.csv`.
 
-https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page
+   - **Giai đoạn nạp toàn bộ:** đặt đủ 24 tệp từ `yellow\_tripdata\_2024-01.parquet` đến `yellow\_tripdata\_2025-12.parquet`.
 
-Đặt các file dữ liệu đã tải vào thư mục:
+### Bước 3: Khởi chạy Docker và thực thi Pipeline
 
-```text
-data/landing/
+1. Build image và khởi động Mage.ai:
+
 ```
-
-**Đối với giai đoạn phát triển và kiểm thử:**
-
-Tải các file:
-
-- `yellow_tripdata_2024-01.parquet`
-- `taxi_zone_lookup.csv`
-
-**Đối với quá trình xử lý toàn bộ dữ liệu:**
-
-Tải đủ 24 file Parquet dữ liệu Yellow Taxi theo tháng, từ tháng 01/2024 đến tháng 12/2025.
-
-Tên file dự kiến:
-
-```text
-yellow_tripdata_2024-01.parquet
-...
-yellow_tripdata_2024-12.parquet
-
-yellow_tripdata_2025-01.parquet
-...
-yellow_tripdata_2025-12.parquet
-```
-
-Đảm bảo các file dữ liệu được đặt trực tiếp trong `data/landing/`, trừ khi quy trình ETL được cấu hình sử dụng đường dẫn khác.
-
-## 4. Hướng dẫn chạy hệ thống
-
-### Bước 1: Khởi động Docker
-
-Tại thư mục gốc của dự án, chạy:
-
-```bash
 docker compose up -d --build
 ```
 
-Lệnh này sẽ xây dựng các Docker image cần thiết và khởi động các dịch vụ được cấu hình trong dự án.
+2. Mở trình duyệt truy cập **`http://localhost:6789`**.
 
-Kiểm tra trạng thái các container:
+3. Vào mục **Pipelines** $\\rightarrow$ chọn **`nyc\_taxi\_etl\_pipeline`** $\\rightarrow$ mở khối đầu tiên **`init\_duckdb`**, bấm biểu tượng **`...`** và chọn **Execute with all downstream blocks** (hoặc chạy qua **Triggers** $\\rightarrow$ **Run@once**).
 
-```bash
-docker compose ps
+### Bước 4: Chạy các lệnh dbt độc lập (khi cần kiểm thử)
+
+Có thể chạy trực tiếp các lệnh dbt thông qua service `dbt-runner` mà không cần cài Python trên máy:
+
 ```
-
-### Bước 2: Chạy quy trình nạp dữ liệu bằng Mage.ai
-
-Mở trình duyệt và truy cập:
-
-http://localhost:6789
-
-Thông tin đăng nhập mặc định:
-
-| Trường | Giá trị |
-|---|---|
-| Tên đăng nhập | `admin@admin.com` |
-| Mật khẩu | `admin` |
-
-Chọn quy trình:
-
-```text
-ingest_nyc_taxi_stage
-```
-
-Sau đó bấm chạy quy trình để nạp dữ liệu từ `data/landing/` vào schema `stage` trong cơ sở dữ liệu DuckDB.
-
-Đường dẫn cơ sở dữ liệu dự kiến:
-
-```text
-data/duckdb/warehouse.duckdb
-```
-
-> Thông tin đăng nhập mặc định chỉ nên sử dụng trong môi trường phát triển trên máy cá nhân. Không công khai giao diện Mage.ai với thông tin đăng nhập mặc định.
-
-### Bước 3: Thực thi các lệnh dbt
-
-Dự án sử dụng dịch vụ Docker `dbt-runner` để thực thi các lệnh dbt.
-
-Thành viên không cần cài đặt Python hoặc dbt trực tiếp trên máy cá nhân.
-
-**Kiểm tra cấu hình dbt**
-
-```bash
-docker compose run --rm dbt-runner dbt debug
-```
-
-**Nạp dữ liệu seed**
-
-```bash
-docker compose run --rm dbt-runner dbt seed
-```
-
-**Xây dựng các mô hình dữ liệu**
-
-```bash
-docker compose run --rm dbt-runner dbt run
-```
-
-**Kiểm thử chất lượng dữ liệu**
-
-```bash
+docker compose run --rm dbt-runner dbt debug  
+docker compose run --rm dbt-runner dbt seed  
+docker compose run --rm dbt-runner dbt run  
 docker compose run --rm dbt-runner dbt test
 ```
 
-### Quy trình xử lý dữ liệu tổng quát
 
-```text
-Dữ liệu nguồn
-      ↓
-Landing
-      ↓
-Mage.ai - Nạp dữ liệu
-      ↓
-Schema Stage
-      ↓
-dbt - Chuyển đổi dữ liệu
-      ↓
-Kho dữ liệu đa chiều
-      ↓
-Các mô hình OLAP
-      ↓
-Xuất dữ liệu Parquet
-      ↓
-Power BI
-```
+## 4. Lưu ý kỹ thuật khi làm việc nhóm
 
-## 5. Quy tắc làm việc nhóm
+- **Quy tắc khóa file DuckDB (Single-writer lock):** DuckDB chỉ cho phép một tiến trình ghi tại một thời điểm. Luôn gõ `.quit` để thoát `duckdb` CLI (hoặc dùng cờ `duckdb data/duckdb/warehouse.duckdb -c "..."`) trước khi chạy pipeline trên Mage.ai hoặc chạy `dbt`.
 
-### 5.1. Quy trình sử dụng Git
+- **Quản lý mã nguồn trên Git:** Không commit dữ liệu trong `data/landing/`, `data/export\_parquet/`, tệp `\*.duckdb` hoặc thư mục `.mage\_data/`. Luôn chạy `git pull` trước khi bắt đầu phiên làm việc mới.
 
-Trước khi bắt đầu phiên làm việc mới, hãy đồng bộ mã nguồn từ GitHub:
-
-```bash
-git pull
-```
-
-Sau khi hoàn thành thay đổi, kiểm tra trạng thái repository:
-
-```bash
-git status
-```
-
-Thêm các file cần đưa vào commit:
-
-```bash
-git add <file-hoac-thu-muc>
-```
-
-Tạo commit:
-
-```bash
-git commit -m "describe your changes"
-```
-
-Đẩy thay đổi lên GitHub:
-
-```bash
-git push
-```
-
-### 5.2. Các file không được đẩy lên GitHub
-
-Tuyệt đối không commit các file và thư mục sau:
-
-- Dữ liệu nguồn trong `data/landing/`
-- Các file cơ sở dữ liệu DuckDB (`*.duckdb`)
-- Dữ liệu runtime của Mage.ai (`.mage_data/`)
-- File tạm, nhật ký và bộ nhớ đệm
-- Các file dữ liệu lớn được tạo ra trong quá trình xử lý và có thể tái tạo
-
-Các file này cần được loại trừ thông qua `.gitignore`.
-
-### 5.3. Tránh lỗi khóa cơ sở dữ liệu DuckDB
-
-DuckDB hỗ trợ nhiều thao tác đọc đồng thời, nhưng cần quản lý cẩn thận các thao tác ghi dữ liệu.
-
-Không chạy nhiều tiến trình ghi vào cùng một cơ sở dữ liệu DuckDB tại cùng một thời điểm.
-
-Trước khi chạy Mage.ai hoặc `dbt run`:
-
-1. Đóng các phiên DuckDB CLI đang truy cập kho dữ liệu.
-2. Nếu đang sử dụng DuckDB CLI, thoát bằng lệnh:
-
-   ```sql
-   .quit
-   ```
-
-3. Đảm bảo không còn tiến trình nào đang ghi vào cơ sở dữ liệu.
-4. Sau đó mới chạy quy trình ETL hoặc lệnh dbt.
-
-Việc này giúp hạn chế lỗi khóa cơ sở dữ liệu và tránh gián đoạn quá trình chuyển đổi dữ liệu.
-
-### 5.4. Xử lý lỗi quyền truy cập trên Linux
-
-Nếu Docker tạo file thuộc quyền sở hữu của `root`, bạn có thể gặp lỗi quyền truy cập khi sử dụng Git.
-
-Tại thư mục gốc của dự án, chạy:
-
-```bash
-sudo chown -R "$USER": .
-```
-
-Sau đó kiểm tra lại:
-
-```bash
-git status
-```
-
-Chỉ sử dụng lệnh này khi cần thiết và đảm bảo bạn đang đứng đúng thư mục dự án.
-
-## 6. Các lệnh thường dùng
-
-| Lệnh | Chức năng |
-|---|---|
-| `docker compose up -d --build` | Xây dựng image và khởi động dịch vụ |
-| `docker compose ps` | Kiểm tra trạng thái container |
-| `docker compose logs -f` | Theo dõi nhật ký dịch vụ |
-| `docker compose down` | Dừng và xóa các container |
-| `docker compose run --rm dbt-runner dbt debug` | Kiểm tra cấu hình dbt |
-| `docker compose run --rm dbt-runner dbt seed` | Nạp dữ liệu seed |
-| `docker compose run --rm dbt-runner dbt run` | Xây dựng các mô hình dbt |
-| `docker compose run --rm dbt-runner dbt test` | Kiểm thử các mô hình dữ liệu |
-
-## 7. Xử lý sự cố thường gặp
-
-### Docker không khởi động được container
-
-Đảm bảo Docker Desktop hoặc Docker Engine đang hoạt động.
-
-```bash
-docker compose ps
-```
-
-### Mage.ai không đọc được dữ liệu nguồn
-
-Kiểm tra các file dữ liệu có tồn tại trong thư mục:
-
-```text
-data/landing/
-```
-
-Đồng thời kiểm tra cấu hình ánh xạ thư mục trong `docker-compose.yml`.
-
-### DuckDB báo lỗi khóa cơ sở dữ liệu
-
-Đóng các phiên DuckDB CLI đang hoạt động và dừng những tiến trình khác có thể đang ghi vào kho dữ liệu.
-
-### Lệnh dbt thực thi thất bại
-
-Kiểm tra cấu hình môi trường dbt:
-
-```bash
-docker compose run --rm dbt-runner dbt debug
-```
-
-Xem nhật ký của dịch vụ:
-
-```bash
-docker compose logs dbt-runner
-```
-
-### Git báo lỗi quyền truy cập trên Linux
-
-Kiểm tra quyền sở hữu file và khôi phục quyền nếu Docker đã tạo file thuộc sở hữu của `root`.
-
-## 8. Phạm vi dữ liệu dự án
-
-| Thuộc tính | Mô tả |
-|---|---|
-| Bộ dữ liệu | NYC TLC Yellow Taxi Trip Records |
-| Thời gian bắt đầu | Tháng 01/2024 |
-| Thời gian kết thúc | Tháng 12/2025 |
-| Số lượng file dữ liệu theo tháng | 24 |
-| Tổng số bản ghi ước tính | 89,89 triệu |
-| Hệ quản trị cơ sở dữ liệu | DuckDB |
-| Công cụ chuyển đổi dữ liệu | dbt |
-| Công cụ điều phối ETL | Mage.ai |
-| Công cụ trực quan hóa | Power BI |
-
----
-
-**Tên dự án:** NYC Yellow Taxi Data Platform  
-**Repository:** https://github.com/tthoan23/nyc-taxi-data-platform  
-**Nguồn dữ liệu:** NYC Taxi & Limousine Commission (TLC)
-
+- **Phân quyền tệp trên Linux:** Nếu container Docker tạo tệp mới thuộc quyền `root`, chạy `sudo chown -R $USER: .` trước khi thực hiện `git add` và `git commit`.
