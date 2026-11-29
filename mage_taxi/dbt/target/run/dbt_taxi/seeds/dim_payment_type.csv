@@ -1,12 +1,10 @@
 
     
     
-    
-    create table "warehouse"."dds"."dim_payment_type" ("payment_type_key" integer,"payment_type_id" integer,"payment_type_name" text)
-  ;
+    truncate table "warehouse"."dds"."dim_payment_type";
     -- dbt seed --
     
-          COPY "warehouse"."dds"."dim_payment_type" FROM '/home/src/dbt_taxi/seeds/dim_payment_type.csv' (FORMAT CSV, HEADER TRUE, DELIMITER ',')
+          COPY "warehouse"."dds"."dim_payment_type" FROM '/home/src/mage_taxi/dbt/seeds/dim_payment_type.csv' (FORMAT CSV, HEADER TRUE, DELIMITER ',')
         
 
 ;

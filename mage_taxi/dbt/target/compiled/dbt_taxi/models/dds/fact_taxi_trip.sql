@@ -1,5 +1,5 @@
 WITH trips AS (
-    SELECT * FROM "warehouse"."stage"."int_cleaned_trips"
+    SELECT * FROM "warehouse"."stage"."clean_yellow_taxi_trip"
 )
 SELECT
     md5(t.source_file_id || '-' || CAST(t.source_row_number AS VARCHAR)) AS trip_key,
@@ -17,6 +17,7 @@ SELECT
 
     t.pu_datetime,
     t.do_datetime,
+    t.day_of_week,
 
     t.passenger_count,
     t.trip_distance,

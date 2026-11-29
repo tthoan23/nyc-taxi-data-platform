@@ -1,12 +1,10 @@
 
     
     
-    
-    create table "warehouse"."dds"."dim_rate_code" ("rate_code_key" integer,"rate_code_id" integer,"rate_code_name" text)
-  ;
+    truncate table "warehouse"."dds"."dim_rate_code";
     -- dbt seed --
     
-          COPY "warehouse"."dds"."dim_rate_code" FROM '/home/src/dbt_taxi/seeds/dim_rate_code.csv' (FORMAT CSV, HEADER TRUE, DELIMITER ',')
+          COPY "warehouse"."dds"."dim_rate_code" FROM '/home/src/mage_taxi/dbt/seeds/dim_rate_code.csv' (FORMAT CSV, HEADER TRUE, DELIMITER ',')
         
 
 ;

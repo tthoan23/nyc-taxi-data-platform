@@ -1,0 +1,146 @@
+blocks:
+- all_upstream_blocks_executed: true
+  color: null
+  configuration: {}
+  downstream_blocks:
+  - taxi_zone_csv
+  - taxi_parquet
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: get_lset_cet
+  retry_config: null
+  status: executed
+  timeout: null
+  type: data_loader
+  upstream_blocks:
+  - init_duckdb
+  uuid: get_lset_cet
+- all_upstream_blocks_executed: true
+  color: blue
+  configuration: {}
+  downstream_blocks:
+  - get_lset_cet
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: init_duckdb
+  retry_config: null
+  status: executed
+  timeout: null
+  type: custom
+  upstream_blocks: []
+  uuid: init_duckdb
+- all_upstream_blocks_executed: true
+  color: null
+  configuration: {}
+  downstream_blocks:
+  - duckdbloader
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: taxi_zone_csv
+  retry_config: null
+  status: executed
+  timeout: null
+  type: data_loader
+  upstream_blocks:
+  - get_lset_cet
+  uuid: taxi_zone_csv
+- all_upstream_blocks_executed: true
+  color: null
+  configuration: {}
+  downstream_blocks:
+  - duckdbloader
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: taxi_parquet
+  retry_config: null
+  status: executed
+  timeout: null
+  type: data_loader
+  upstream_blocks:
+  - get_lset_cet
+  uuid: taxi_parquet
+- all_upstream_blocks_executed: true
+  color: null
+  configuration: {}
+  downstream_blocks:
+  - clean_stage
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: duckdbloader
+  retry_config: null
+  status: executed
+  timeout: null
+  type: data_exporter
+  upstream_blocks:
+  - taxi_parquet
+  - taxi_zone_csv
+  uuid: duckdbloader
+- all_upstream_blocks_executed: true
+  color: null
+  configuration: {}
+  downstream_blocks:
+  - run_dbt_dds
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: clean_stage
+  retry_config: null
+  status: executed
+  timeout: null
+  type: transformer
+  upstream_blocks:
+  - duckdbloader
+  uuid: clean_stage
+- all_upstream_blocks_executed: true
+  color: teal
+  configuration:
+    file_source:
+      path: custom/run_dbt_dds.py
+  downstream_blocks: []
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: run_dbt_dds
+  retry_config: null
+  status: executed
+  timeout: null
+  type: custom
+  upstream_blocks:
+  - clean_stage
+  uuid: run_dbt_dds
+cache_block_output_in_memory: false
+callbacks: []
+concurrency_config: {}
+conditionals: []
+created_at: '2026-11-29 05:07:42.843861+00:00'
+data_integration: null
+description: null
+executor_config: {}
+executor_count: 1
+executor_type: null
+extensions: {}
+name: nyc_taxi_etl_pipeline
+notification_config: {}
+remote_variables_dir: null
+retry_config: {}
+run_pipeline_in_one_process: false
+settings:
+  triggers: null
+spark_config: {}
+tags: []
+type: python
+uuid: nyc_taxi_etl_pipeline
+variables_dir: /root/.mage_data/mage_taxi
+widgets: []
