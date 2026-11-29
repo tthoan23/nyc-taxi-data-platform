@@ -3,5 +3,5 @@ dbt_taxi:
   outputs:
     dev:
       type: duckdb
-      path: "{{ env_var(\"DUCKDB_DATABASE_PATH\", \"/home/src/warehouse.duckdb\") }}"
+      path: "{{ env_var(\"DUCKDB_DATABASE_PATH\", \"/home/src/data/duckdb/warehouse.duckdb\") }}"
       threads: 4

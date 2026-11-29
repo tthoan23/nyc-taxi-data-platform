@@ -1,3 +1,5 @@
+bash -c '
+cat << "EOF" > .gitignore
 *.duckdb
 *.duckdb.wal
 *.parquet
@@ -10,3 +12,13 @@ dbt_taxi/target/
 dbt_taxi/dbt_packages/
 dbt_taxi/logs/
 .DS_Store
+
+# Bỏ qua dữ liệu thô và file xuất, chỉ giữ lại cấu trúc thư mục
+data/landing/*
+!data/landing/.gitkeep
+data/duckdb/*
+!data/duckdb/.gitkeep
+data/export_parquet/*
+!data/export_parquet/.gitkeep
+EOF
+'

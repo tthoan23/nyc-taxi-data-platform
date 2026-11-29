@@ -10,7 +10,7 @@ services:
       - "6789:6789"
     environment:
       - USER_CODE_PATH=/home/src/mage_taxi
-      - DUCKDB_DATABASE_PATH=/home/src/warehouse.duckdb
+      - DUCKDB_DATABASE_PATH=/home/src/data/duckdb/warehouse.duckdb
       - DBT_PROFILES_DIR=/home/src/dbt_taxi
     volumes:
       - .:/home/src
@@ -20,7 +20,7 @@ services:
     image: bi_duckdb_dbt_mage:latest
     container_name: bi_dbt_runner
     environment:
-      - DUCKDB_DATABASE_PATH=/home/src/warehouse.duckdb
+      - DUCKDB_DATABASE_PATH=/home/src/data/duckdb/warehouse.duckdb
       - DBT_PROFILES_DIR=/home/src/dbt_taxi
     volumes:
       - .:/home/src
