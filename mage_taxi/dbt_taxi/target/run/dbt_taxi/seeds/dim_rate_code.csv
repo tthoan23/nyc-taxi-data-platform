@@ -1,0 +1,13 @@
+
+    
+    
+    
+    create table "warehouse"."dds"."dim_rate_code" ("rate_code_key" integer,"rate_code_id" integer,"rate_code_name" text)
+  ;
+    -- dbt seed --
+    
+          COPY "warehouse"."dds"."dim_rate_code" FROM '/home/src/dbt_taxi/seeds/dim_rate_code.csv' (FORMAT CSV, HEADER TRUE, DELIMITER ',')
+        
+
+;
+  

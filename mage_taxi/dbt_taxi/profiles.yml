@@ -5,3 +5,6 @@ dbt_taxi:
       type: duckdb
       path: "{{ env_var(\"DUCKDB_DATABASE_PATH\", \"/home/src/data/duckdb/warehouse.duckdb\") }}"
       threads: 4
+      settings:
+        memory_limit: "3GB"
+        temp_directory: "/home/src/tmp"

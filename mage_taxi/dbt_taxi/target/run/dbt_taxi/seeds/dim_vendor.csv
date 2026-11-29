@@ -1,0 +1,13 @@
+
+    
+    
+    
+    create table "warehouse"."dds"."dim_vendor" ("vendor_key" integer,"vendor_id" integer,"vendor_name" text)
+  ;
+    -- dbt seed --
+    
+          COPY "warehouse"."dds"."dim_vendor" FROM '/home/src/dbt_taxi/seeds/dim_vendor.csv' (FORMAT CSV, HEADER TRUE, DELIMITER ',')
+        
+
+;
+  

@@ -1,0 +1,13 @@
+
+    
+    
+    
+    create table "warehouse"."dds"."dim_payment_type" ("payment_type_key" integer,"payment_type_id" integer,"payment_type_name" text)
+  ;
+    -- dbt seed --
+    
+          COPY "warehouse"."dds"."dim_payment_type" FROM '/home/src/dbt_taxi/seeds/dim_payment_type.csv' (FORMAT CSV, HEADER TRUE, DELIMITER ',')
+        
+
+;
+  
