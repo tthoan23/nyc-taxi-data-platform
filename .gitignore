@@ -22,3 +22,4 @@ data/export_parquet/*
 !data/export_parquet/.gitkeep
 EOF
 '
+dbt_taxi/.user.yml
