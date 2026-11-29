@@ -1,0 +1,7 @@
+dbt_taxi:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var(\"DUCKDB_DATABASE_PATH\", \"/home/src/warehouse.duckdb\") }}"
+      threads: 4

@@ -1,0 +1,12 @@
+*.duckdb
+*.duckdb.wal
+*.parquet
+tmp/
+.venv/
+.mage_data/
+**/.logs/
+**/__pycache__/
+dbt_taxi/target/
+dbt_taxi/dbt_packages/
+dbt_taxi/logs/
+.DS_Store

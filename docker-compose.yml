@@ -1,0 +1,29 @@
+services:
+  mage:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: bi_duckdb_dbt_mage:latest
+    container_name: bi_mage_orchestrator
+    restart: unless-stopped
+    ports:
+      - "6789:6789"
+    environment:
+      - USER_CODE_PATH=/home/src/mage_taxi
+      - DUCKDB_DATABASE_PATH=/home/src/warehouse.duckdb
+      - DBT_PROFILES_DIR=/home/src/dbt_taxi
+    volumes:
+      - .:/home/src
+    command: mage start mage_taxi
+
+  dbt-runner:
+    image: bi_duckdb_dbt_mage:latest
+    container_name: bi_dbt_runner
+    environment:
+      - DUCKDB_DATABASE_PATH=/home/src/warehouse.duckdb
+      - DBT_PROFILES_DIR=/home/src/dbt_taxi
+    volumes:
+      - .:/home/src
+    working_dir: /home/src/dbt_taxi
+    profiles: ["cli"]
+    command: dbt run
