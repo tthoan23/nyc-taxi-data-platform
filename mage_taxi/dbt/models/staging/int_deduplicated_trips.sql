@@ -1,0 +1,21 @@
+WITH ranked_trips AS (
+    SELECT
+        *,
+        ROW_NUMBER() OVER (
+            PARTITION BY
+                vendor_id,
+                pu_datetime,
+                do_datetime,
+                pu_location_id,
+                do_location_id,
+                fare_amount,
+                total_amount
+            ORDER BY
+                source_file_id ASC,
+                source_row_number ASC
+        ) AS row_num
+    FROM {{ ref('stg_yellow_taxi_trip') }}
+)
+SELECT * EXCLUDE (row_num)
+FROM ranked_trips
+WHERE row_num = 1
