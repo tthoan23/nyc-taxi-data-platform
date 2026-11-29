@@ -134,3 +134,7 @@ default:
   WEAVIATE_INSTANCE_API_KEY: YOUR-WEAVIATE-API-KEY
   WEAVIATE_INFERENCE_API_KEY: YOUR-OPENAI-API-KEY
   WEAVIATE_COLLECTION: collectionn_name
+
+duckdb_warehouse:
+  DUCKDB_DATABASE: /home/src/data/duckdb/warehouse.duckdb
+  DUCKDB_SCHEMA: stage

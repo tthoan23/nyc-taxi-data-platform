@@ -5,8 +5,23 @@ config-version: 2
 profile: "dbt_taxi"
 
 model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
 clean-targets: ["target", "dbt_packages"]
+
+seeds:
+  dbt_taxi:
+    +schema: dds
 
 models:
   dbt_taxi:
-    +materialized: table
+    staging:
+      +materialized: view
+      +schema: stage
+    dds:
+      +materialized: table
+      +schema: dds
+    olap:
+      +materialized: table
+      +schema: olap

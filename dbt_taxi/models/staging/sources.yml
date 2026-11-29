@@ -1,0 +1,11 @@
+version: 2
+
+sources:
+  - name: stage
+    description: "Dữ liệu thô nạp từ Parquet và CSV vào schema stage của DuckDB"
+    schema: stage
+    tables:
+      - name: raw_yellow_taxi_trip
+        description: "Dữ liệu chuyến đi Yellow Taxi (2024-2025) kèm cột truy vết nguồn"
+      - name: raw_taxi_zone_lookup
+        description: "Bảng tra cứu 265 khu vực Taxi Zone của NYC"
