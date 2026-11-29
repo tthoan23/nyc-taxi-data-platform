@@ -11,7 +11,7 @@ services:
     environment:
       - USER_CODE_PATH=/home/src/mage_taxi
       - DUCKDB_DATABASE_PATH=/home/src/data/duckdb/warehouse.duckdb
-      - DBT_PROFILES_DIR=/home/src/mage_taxi/dbt_taxi
+      - DBT_PROFILES_DIR=/home/src/mage_taxi/dbt
     volumes:
       - .:/home/src
     command: mage start mage_taxi
@@ -21,9 +21,9 @@ services:
     container_name: bi_dbt_runner
     environment:
       - DUCKDB_DATABASE_PATH=/home/src/data/duckdb/warehouse.duckdb
-      - DBT_PROFILES_DIR=/home/src/mage_taxi/dbt_taxi
+      - DBT_PROFILES_DIR=/home/src/mage_taxi/dbt
     volumes:
       - .:/home/src
-    working_dir: /home/src/mage_taxi/dbt_taxi
+    working_dir: /home/src/mage_taxi/dbt
     profiles: ["cli"]
     command: dbt run

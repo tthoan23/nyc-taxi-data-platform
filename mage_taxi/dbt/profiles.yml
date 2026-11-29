@@ -1,9 +1,10 @@
-# https://docs.getdbt.com/docs/core/connect-data-platform/profiles.yml
-
-base:
+dbt_taxi:
+  target: dev
   outputs:
-
     dev:
       type: duckdb
-
-  target: dev
+      path: "{{ env_var(\"DUCKDB_DATABASE_PATH\", \"/home/src/data/duckdb/warehouse.duckdb\") }}"
+      threads: 4
+      settings:
+        memory_limit: "3GB"
+        temp_directory: "/home/src/tmp"
