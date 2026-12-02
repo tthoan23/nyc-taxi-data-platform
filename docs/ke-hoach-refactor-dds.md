@@ -2,7 +2,7 @@
 
 Nguồn sự thật: [bao-cao-thiet-ke-dds.md](bao-cao-thiet-ke-dds.md). Mục tiêu: refactor từ code hiện có trên `t2-merge-main`, giữ ingest, staging và incremental đã kiểm chứng. Mỗi giai đoạn commit riêng và dừng chờ duyệt.
 
-Trạng thái: GĐ0 xong và được duyệt. A1, A2, A4 đã chốt và ghi vào báo cáo (mục 3.2, 3.3, 4.4, 4.5, 5.7, 5.8); A3, A5–A15 dùng mặc định, ghi ở Phụ lục A của báo cáo (A14 chưa chốt, cần trước khi dựng dashboard). GĐ1 đang thực hiện.
+Trạng thái: GĐ0 xong và được duyệt. A1, A2, A4 đã chốt và ghi vào báo cáo (mục 3.2, 3.3, 4.4, 4.5, 5.7, 5.8); A3, A5–A15 dùng mặc định, ghi ở Phụ lục A của báo cáo; A14 đã chốt 6 bảng `agg_*` (báo cáo mục 7.1). GĐ1 đã duyệt; GĐ2 đang thực hiện.
 
 ## 1. Bảng ánh xạ: hiện tại → báo cáo
 Cột t4 chỉ để tham chiếu. Thiết kế t4 đã cũ so với báo cáo. DDS hiện tại (của main) đã gần báo cáo hơn t4, nên nhiều dòng chỉ là sửa nội dung chứ không đổi tên.
@@ -39,7 +39,7 @@ Cả ba đều đã có đáp án; không còn QĐ chưa chốt. Các quy tắc 
 
 ## 3. Chỗ báo cáo mơ hồ hoặc mâu thuẫn (cần bạn chốt; mặc định đề xuất in đậm)
 Mâu thuẫn trong chính báo cáo:
-- **A1. `is_total_inconsistent` (4.5)** nhận NULL khi có khoản thành phần trống, nhưng mục 3.2 báo 28.848.843 dòng lệch, trong đó 13.350.783 là Flex (congestion trống). Hai điều này không cùng đúng. **Đề xuất: tính theo `known_component_sum` (trống = 0) như TV08, NULL chỉ khi `total_amount` NULL.**
+- **A1. `is_total_inconsistent` (4.5)** nhận NULL khi có khoản thành phần trống, nhưng mục 3.2 từng báo dòng lệch gồm cả dòng Flex (congestion trống). Hai điều này không cùng đúng (đã chốt ở GĐ1, số đo thay cho số profiling cũ). **Đề xuất: tính theo `known_component_sum` (trống = 0) như TV08, NULL chỉ khi `total_amount` NULL.**
 - **A2. Cờ `is_suspected_duplicate` và con số 16.** Báo cáo: 16 dòng trùng 7 cột khác nội dung và 5 dòng trùng toàn bộ, tách riêng. Docs t2: 5 là tập con của 16. Cũng chưa rõ cờ đặt cho cả hai dòng của cặp hay chỉ bản sao. **Đề xuất: đo trên dữ liệu thật ở GĐ1 rồi báo bạn trước khi chốt.**
 - **A3. Cảnh báo >500 USD (4.6)** "được cảnh báo" nhưng không có cờ nào trong 13 cờ. **Đề xuất: không tạo cờ mới (13 cờ đúng báo cáo); cảnh báo là truy vấn kiểm tra.**
 - **A4. Khóa Trip Profile:** 5.8 yêu cầu seed khóa cố định, 5.7 chỉ nói "sinh một lần 72 tổ hợp", không quy định thứ tự. **Đề xuất: seed cố định, `key = (nhóm khách − 1)×18 + (nhóm quãng đường − 1)×3 + cờ lưu-gửi`, thứ tự theo bảng 5.7.**

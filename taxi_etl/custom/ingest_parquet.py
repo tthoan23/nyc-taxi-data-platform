@@ -5,7 +5,7 @@ Block Mage (Custom, Python): nạp tăng dần Parquet Yellow Taxi và Taxi Zone
 - taxi_zone_lookup.csv            -> staging.taxi_zone_lookup (mọi cột dạng text).
 - Mỗi dòng có thêm cột truy vết (mục 4.4 báo cáo): source_file, source_file_id (YYYYMM của file,
   0 cho CSV lookup), source_row_number (số dòng trong file, tính từ 0, lấy bằng file_row_number),
-  record_hash (md5 của 20 cột nguồn, kiểu UHUGEINT), source_batch_id, ingested_at.
+  record_hash (md5 của 20 cột nguồn có mã hóa độ dài, kiểu UHUGEINT), source_batch_id, ingested_at.
 - Đọc bằng SQL của DuckDB, không qua pandas.
 
 Nạp tăng dần theo audit.etl_metadata (mỗi nguồn một dòng):
@@ -87,8 +87,15 @@ create table if not exists staging.taxi_zone_lookup (
 
 
 def record_hash_sql(alias):
-    """md5 của 20 cột nguồn đã ép kiểu, theo thứ tự TRIP_COLS; NULL ghi thành '~' để vị trí không bị trượt."""
-    parts = ', '.join(f"coalesce(cast({alias}.{n} as varchar), '~')" for n, _ in TRIP_COLS)
+    """md5 của 20 cột nguồn đã ép kiểu, theo thứ tự TRIP_COLS.
+
+    Mỗi cột được mã hóa là '<độ dài>:<giá trị>', NULL là '-', các cột nối bằng '|'. Có tiền tố độ dài nên
+    không thể nhầm NULL với chuỗi bất kỳ (kể cả '-', '~', rỗng), và (NULL, 'a') khác ('a', NULL).
+    Số thực và timestamp ép sang chuỗi bằng định dạng cố định của DuckDB (số thực: dạng ngắn nhất đọc lại
+    đúng giá trị; timestamp: YYYY-MM-DD HH:MM:SS[.ffffff]), nên cùng giá trị luôn ra cùng chuỗi."""
+    parts = ', '.join(
+        f"coalesce(length(cast({alias}.{n} as varchar))::varchar || ':' || cast({alias}.{n} as varchar), '-')"
+        for n, _ in TRIP_COLS)
     return f"md5_number(concat_ws('|', {parts}))"
 
 
@@ -204,7 +211,12 @@ def load_file(con, path, checksum, batch_id, run_id, cet):
 
     con.begin()
     try:
-        con.execute(f'delete from staging.{table} where source_file = ?', [fname])
+        # Nạp lại file (checksum mới, backfill, full refresh): xóa toàn bộ dòng của file rồi chèn lại,
+        # cùng một transaction. File trips xóa theo source_file_id (YYYYMM), lookup xóa theo tên file.
+        if trips:
+            con.execute('delete from staging.yellow_trips where source_file_id = ?', [source_file_id(fname)])
+        else:
+            con.execute('delete from staging.taxi_zone_lookup where source_file = ?', [fname])
         if trips:
             # file_row_number chỉ dùng khi chèn; không đưa vào src để check_structure không coi là cột lạ
             insert_src = f"read_parquet({lit(path)}, union_by_name = true, file_row_number = true)"
