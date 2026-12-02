@@ -181,7 +181,7 @@ Các quy tắc đi kèm:
 
 * Dùng total\_amount nguồn, không tự tính lại từ các thành phần. Phần lệch được lưu thành cột amount\_residual (TV08): amount\_residual khác 0 ở 28.849.324 dòng (32,09%), trong đó lệch quá 0,01 USD ở 28.848.620 dòng. Các dòng lệch đúng 0,01 USD (704 dòng) coi là sai số làm tròn.  
 * Payment Type 3 (No Charge) và 4 (Dispute) loại khỏi Revenue, nhưng vẫn nằm trong Recorded Transaction Amount và trong số chuyến theo hình thức thanh toán của BQ03 (TV06).  
-* Revenue Eligible không xét quãng đường (TV07). Có 2.049.664 dòng có quãng đường ≤ 0 nhưng total\_amount \> 0; 1.705.185 dòng trong số đó thỏa các điều kiện doanh thu còn lại, tổng 58,58 triệu USD. Các dòng này được tính vào doanh thu nhưng không tính vào số chuyến hợp lệ, quãng đường và tốc độ.  
+* Revenue Eligible không xét quãng đường (TV07). Có 2.049.664 dòng có quãng đường ≤ 0 nhưng total\_amount \> 0; 1.705.185 dòng trong số đó thỏa các điều kiện doanh thu còn lại, tổng 58,58 triệu USD. Các số này đo trên dữ liệu thô; trong Fact là 2.049.661 và 1.705.182 dòng (tổng vẫn 58,58 triệu USD) vì 64 dòng bị loại ở TV03 và TV01 (mục 4.4). Các dòng này được tính vào doanh thu nhưng không tính vào số chuyến hợp lệ, quãng đường và tốc độ.  
 * So sánh giữa các Vendor cần kèm cảnh báo: VendorID 1 không cộng một số phụ phí vào total\_amount (mục 3.2).
 
 ## **2.3 Quy tắc thời gian và địa lý** {#2.3-quy-tắc-thời-gian-và-địa-lý}
@@ -364,7 +364,20 @@ Các lưu ý:
 * Số tiền trên 500 USD được cảnh báo nhưng vẫn tính; chỉ loại khỏi doanh thu khi vượt 1.000 USD.  
 * Ngưỡng fare\_amount ≥ 3 USD của Tip Eligible bằng mức cước khởi điểm của Yellow Taxi; chuyến có cước thấp hơn cho tip % lớn bất thường.  
 * Bản đồ dùng cùng tập với số lượt đón, trả. Zone 264 và 265 được báo cáo riêng là "ngoài bản đồ".  
-* Số dòng của từng tập sẽ được công bố sau khi chạy ETL.
+* Số dòng của từng tập, đo trên Fact sau lần chạy 24 tháng ngày 02/12/2026 (rule\_version = 1), phân theo năm của giờ đón. Đối chiếu đầy đủ ở docs/nghiem-thu-24-thang.md.
+
+| Tập (cột đếm) | 2024 | 2025 | Tổng |
+| :---- | ----: | ----: | ----: |
+| Recorded (recorded\_trip\_count) | 41.169.681 | 48.722.577 | 89.892.258 |
+| Valid (valid\_trip\_count) | 39.709.885 | 44.176.450 | 83.886.335 |
+| Revenue Eligible (revenue\_eligible\_count) | 39.807.085 | 45.078.789 | 84.885.874 |
+| Passenger Eligible (passenger\_eligible\_count) | 35.630.232 | 35.079.233 | 70.709.465 |
+| Speed Eligible (speed\_eligible\_count) | 39.524.156 | 43.837.907 | 83.362.063 |
+| Tip Eligible (tip\_eligible\_count) | 30.186.249 | 30.337.849 | 60.524.098 |
+| Pickup Eligible (pickup\_eligible\_count) | 41.169.681 | 48.722.577 | 89.892.258 |
+| Drop-off Eligible (dropoff\_eligible\_count) | 41.156.171 | 48.176.273 | 89.332.444 |
+| Spatial, lượt đón (Pickup Eligible và vùng đón có hình) | 41.023.480 | 48.619.534 | 89.643.014 |
+| Spatial, lượt trả (Drop-off Eligible và vùng trả có hình) | 40.796.228 | 47.860.471 | 88.656.699 |
 
 # **5 Dimensions và hierarchies** {#5-dimensions-và-hierarchies}
 
