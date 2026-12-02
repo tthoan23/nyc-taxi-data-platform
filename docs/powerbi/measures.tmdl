@@ -1,0 +1,737 @@
+createOrReplace
+
+	table 'Thành phần'
+		column 'Thành phần'
+			dataType: string
+			sourceColumn: [Thành phần]
+			summarizeBy: none
+			sortByColumn: 'Thứ tự'
+		column 'Thứ tự'
+			dataType: int64
+			isHidden
+			sourceColumn: [Thứ tự]
+			summarizeBy: none
+		partition 'Thành phần' = calculated
+			mode: import
+			source = ```
+				DATATABLE(
+					"Thành phần", STRING, "Thứ tự", INTEGER,
+					{
+						{"fare", 1},
+						{"extra", 2},
+						{"mta_tax", 3},
+						{"tip", 4},
+						{"tolls", 5},
+						{"improvement", 6},
+						{"congestion", 7},
+						{"airport", 8},
+						{"cbd", 9},
+						{"residual", 10}
+					}
+				)
+				```
+
+	table 'Cờ chất lượng'
+		column 'Cờ'
+			dataType: string
+			sourceColumn: [Cờ]
+			summarizeBy: none
+		column 'Mô tả'
+			dataType: string
+			sourceColumn: [Mô tả]
+			summarizeBy: none
+			sortByColumn: 'Thứ tự'
+		column 'Thứ tự'
+			dataType: int64
+			isHidden
+			sourceColumn: [Thứ tự]
+			summarizeBy: none
+		partition 'Cờ chất lượng' = calculated
+			mode: import
+			source = ```
+				DATATABLE(
+					"Cờ", STRING, "Mô tả", STRING, "Thứ tự", INTEGER,
+					{
+						{"is_flex_fare", "Flex Fare", 1},
+						{"is_cbd_applicable", "Áp dụng phí CBD", 2},
+						{"is_pickup_mappable", "Đón ngoài bản đồ", 3},
+						{"is_dropoff_mappable", "Trả ngoài bản đồ", 4},
+						{"is_negative_fare", "Fare âm", 5},
+						{"is_negative_total", "Tổng tiền âm", 6},
+						{"is_invalid_duration", "Thời lượng không hợp lệ", 7},
+						{"is_distance_outlier", "Quãng đường trên 100 dặm", 8},
+						{"is_speed_outlier", "Tốc độ trên 80 mph", 9},
+						{"is_passenger_unknown", "Số khách không rõ", 10},
+						{"is_total_inconsistent", "Tổng tiền lệch thành phần", 11},
+						{"is_fee_component_missing", "Thiếu phụ phí", 12},
+						{"is_suspected_duplicate", "Nghi trùng (TV02)", 13}
+					}
+				)
+				```
+
+	table _Measures
+
+		/// Số chuyến ghi nhận (tập Recorded, theo thời điểm đón). Đọc từ agg_pickup_daily.
+		measure 'Số chuyến' = SUM(agg_pickup_daily[recorded_trip_count])
+			formatString: #,0
+			displayFolder: 01 Tổng quan
+
+		/// Số chuyến hợp lệ (tập Valid). Đọc từ agg_pickup_daily.
+		measure 'Số chuyến hợp lệ' = SUM(agg_pickup_daily[valid_trip_count])
+			formatString: #,0
+			displayFolder: 01 Tổng quan
+
+		/// Tổng số hành khách trên tập Passenger Eligible. Đọc từ agg_pickup_daily.
+		measure 'Số hành khách' = SUM(agg_pickup_daily[passenger_sum])
+			formatString: #,0
+			displayFolder: 01 Tổng quan
+
+		/// Tỷ lệ chuyến hợp lệ có số khách dùng được (mục 6.5); kèm theo mọi so sánh số khách giữa hai năm (TV18). Đọc từ agg_pickup_daily.
+		measure 'Độ phủ số khách' = DIVIDE(SUM(agg_pickup_daily[passenger_eligible_count]), SUM(agg_pickup_daily[valid_trip_count]))
+			formatString: 0.0%
+			displayFolder: 01 Tổng quan
+
+		/// Số lượt đón (Pickup Eligible), theo ngày và zone đón. Đọc từ agg_pickup_daily.
+		measure 'Lượt đón' = SUM(agg_pickup_daily[pickup_eligible_count])
+			formatString: #,0
+			displayFolder: 01 Tổng quan
+
+		/// Số lượt trả (Drop-off Eligible), theo ngày, giờ và zone TRẢ. Đọc từ agg_dropoff_hourly.
+		measure 'Lượt trả' = SUM(agg_dropoff_hourly[dropoff_eligible_count])
+			formatString: #,0
+			displayFolder: 01 Tổng quan
+
+		/// Lượt đón ở zone có hình (Spatial Eligible). Đọc từ agg_pickup_daily.
+		measure 'Lượt đón trên bản đồ' = SUM(agg_pickup_daily[pickup_mappable_count])
+			formatString: #,0
+			displayFolder: 07 Dashboard nâng cao
+
+		/// Lượt trả ở zone có hình (Spatial Eligible). Đọc từ agg_dropoff_hourly.
+		measure 'Lượt trả trên bản đồ' = SUM(agg_dropoff_hourly[dropoff_mappable_count])
+			formatString: #,0
+			displayFolder: 07 Dashboard nâng cao
+
+		/// (Ghi nhận − Hợp lệ) ÷ Ghi nhận. Đọc từ agg_pickup_daily.
+		measure 'Tỷ lệ không hợp lệ' = DIVIDE(SUM(agg_pickup_daily[recorded_trip_count]) - SUM(agg_pickup_daily[valid_trip_count]), SUM(agg_pickup_daily[recorded_trip_count]))
+			formatString: 0.0%
+			displayFolder: 01 Tổng quan
+
+		/// Số ngày đón có chuyến trong khoảng thời gian đang chọn, bỏ qua lọc zone, Vendor, thanh toán, biểu giá. Đọc từ agg_pickup_daily.
+		measure 'Số ngày có dữ liệu' = ```
+				CALCULATE(
+				    DISTINCTCOUNT(agg_pickup_daily[date_key]),
+				    REMOVEFILTERS(dim_location), REMOVEFILTERS(dim_vendor),
+				    REMOVEFILTERS(dim_payment_type), REMOVEFILTERS(dim_rate_code)
+				)
+				```
+			formatString: #,0
+			displayFolder: 01 Tổng quan
+
+		/// Trung bình số chuyến mỗi ngày (tháng 2/2024 có 29 ngày, mục 6.8). Đọc từ agg_pickup_daily.
+		measure 'Số chuyến mỗi ngày' = DIVIDE([Số chuyến], [Số ngày có dữ liệu])
+			formatString: #,0
+			displayFolder: 01 Tổng quan
+
+		/// Tổng total_amount trên tập Revenue Eligible (USD). Đọc từ agg_pickup_daily.
+		measure 'Doanh thu' = SUM(agg_pickup_daily[revenue_amount])
+			formatString: \$#,0.00
+			displayFolder: 02 Doanh thu
+
+		/// Mẫu số của doanh thu mỗi chuyến. Đọc từ agg_pickup_daily.
+		measure 'Chuyến đủ điều kiện doanh thu' = SUM(agg_pickup_daily[revenue_eligible_count])
+			formatString: #,0
+			displayFolder: 02 Doanh thu
+
+		/// Doanh thu ÷ số chuyến Revenue Eligible (tổng ÷ tổng, không lấy trung bình các tỷ lệ). Đọc từ agg_pickup_daily.
+		measure 'Doanh thu mỗi chuyến' = DIVIDE([Doanh thu], SUM(agg_pickup_daily[revenue_eligible_count]))
+			formatString: \$#,0.00
+			displayFolder: 02 Doanh thu
+
+		/// Tổng total_amount mọi dòng, gồm số âm. Đọc từ agg_pickup_daily.
+		measure 'Tổng tiền ghi nhận' = SUM(agg_pickup_daily[recorded_amount])
+			formatString: \$#,0.00
+			displayFolder: 02 Doanh thu
+
+		/// Tổng total_amount âm (Negative Amount, TV05). Đọc từ agg_pickup_daily.
+		measure 'Tiền âm' = SUM(agg_pickup_daily[negative_amount])
+			formatString: \$#,0.00
+			displayFolder: 02 Doanh thu
+
+		/// Tỷ lệ chuyến ghi nhận thuộc tập Revenue Eligible; kèm theo mọi so sánh doanh thu giữa hai năm (TV18). Đọc từ agg_pickup_daily.
+		measure 'Độ phủ doanh thu' = DIVIDE(SUM(agg_pickup_daily[revenue_eligible_count]), SUM(agg_pickup_daily[recorded_trip_count]))
+			formatString: 0.0%
+			displayFolder: 02 Doanh thu
+
+		/// Trung bình doanh thu mỗi ngày. Đọc từ agg_pickup_daily.
+		measure 'Doanh thu mỗi ngày' = DIVIDE([Doanh thu], [Số ngày có dữ liệu])
+			formatString: \$#,0.00
+			displayFolder: 01 Tổng quan
+
+		/// Dặm mỗi chuyến, tập Valid. Đọc từ agg_pickup_daily.
+		measure 'Quãng đường TB' = DIVIDE(SUM(agg_pickup_daily[distance_sum]), SUM(agg_pickup_daily[valid_trip_count]))
+			formatString: 0.00
+			displayFolder: 05 Nhóm khách và biểu giá
+
+		/// Phút mỗi chuyến, tập Valid. Đọc từ agg_pickup_daily.
+		measure 'Thời lượng TB (phút)' = DIVIDE(SUM(agg_pickup_daily[duration_sum]), SUM(agg_pickup_daily[valid_trip_count]) * 60)
+			formatString: 0.0
+			displayFolder: 05 Nhóm khách và biểu giá
+
+		/// mph; trung bình theo từng chuyến trên tập Speed Eligible. Đọc từ agg_pickup_daily.
+		measure 'Tốc độ TB' = DIVIDE(SUM(agg_pickup_daily[speed_sum]), SUM(agg_pickup_daily[speed_eligible_count]))
+			formatString: 0.0
+			displayFolder: 05 Nhóm khách và biểu giá
+
+		/// Điểm phần trăm (18,5 nghĩa là 18,5%); trung bình theo từng chuyến trên tập Tip Eligible. Đọc từ agg_pickup_daily.
+		measure 'Tip % TB' = DIVIDE(SUM(agg_pickup_daily[tip_pct_sum]), SUM(agg_pickup_daily[tip_eligible_count]))
+			formatString: 0.00
+			displayFolder: 05 Nhóm khách và biểu giá
+
+		/// Chỉ số phụ: 100 × tổng tip ÷ tổng cước trên tập Tip Eligible. Đọc từ agg_pickup_daily.
+		measure 'Tip % (tổng/tổng)' = 100 * DIVIDE(SUM(agg_pickup_daily[tip_amount_sum]), SUM(agg_pickup_daily[fare_sum_tip]))
+			formatString: 0.00
+			displayFolder: 05 Nhóm khách và biểu giá
+
+		/// Doanh thu của tháng liền trước (cả tháng). Đọc từ agg_pickup_daily.
+		measure 'Doanh thu tháng trước' = CALCULATE([Doanh thu], PARALLELPERIOD(dim_date[full_date], -1, MONTH))
+			formatString: \$#,0.00
+			displayFolder: 01 Tổng quan
+
+		/// Doanh thu của cùng tháng năm trước. Đọc từ agg_pickup_daily.
+		measure 'Doanh thu cùng kỳ năm trước' = CALCULATE([Doanh thu], PARALLELPERIOD(dim_date[full_date], -12, MONTH))
+			formatString: \$#,0.00
+			displayFolder: 01 Tổng quan
+
+		/// Tăng trưởng so với tháng trước; BLANK khi kỳ trước không có hoặc bằng 0, hoặc khi không phải đúng một tháng. Đọc từ agg_pickup_daily.
+		measure 'MoM % Doanh thu' = ```
+				VAR _nay = [Doanh thu]
+				VAR _truoc = [Doanh thu tháng trước]
+				RETURN
+				    IF(
+				        HASONEVALUE(dim_date[year_month]) && NOT ISINSCOPE(dim_date[full_date]) && NOT ISINSCOPE(dim_date[day_of_month])
+				            && NOT ISBLANK(_truoc) && _truoc <> 0,
+				        DIVIDE(_nay - _truoc, _truoc)
+				    )
+				```
+			formatString: 0.0%
+			displayFolder: 01 Tổng quan
+
+		/// Tăng trưởng so với cùng kỳ năm trước (cấp tháng hoặc năm); chỉ có từ 01/2025. Đọc từ agg_pickup_daily.
+		measure 'YoY % Doanh thu' = ```
+				VAR _nay = [Doanh thu]
+				VAR _truoc = [Doanh thu cùng kỳ năm trước]
+				RETURN
+				    IF(
+				        NOT ISINSCOPE(dim_date[full_date]) && NOT ISINSCOPE(dim_date[day_of_month])
+				            && NOT ISBLANK(_truoc) && _truoc <> 0,
+				        DIVIDE(_nay - _truoc, _truoc)
+				    )
+				```
+			formatString: 0.0%
+			displayFolder: 01 Tổng quan
+
+		/// Số chuyến của tháng liền trước. Đọc từ agg_pickup_daily.
+		measure 'Số chuyến tháng trước' = CALCULATE([Số chuyến], PARALLELPERIOD(dim_date[full_date], -1, MONTH))
+			formatString: #,0
+			displayFolder: 01 Tổng quan
+
+		/// Số chuyến của cùng tháng năm trước. Đọc từ agg_pickup_daily.
+		measure 'Số chuyến cùng kỳ năm trước' = CALCULATE([Số chuyến], PARALLELPERIOD(dim_date[full_date], -12, MONTH))
+			formatString: #,0
+			displayFolder: 01 Tổng quan
+
+		/// Tăng trưởng số chuyến so với tháng trước. Đọc từ agg_pickup_daily.
+		measure 'MoM % Số chuyến' = ```
+				VAR _nay = [Số chuyến]
+				VAR _truoc = [Số chuyến tháng trước]
+				RETURN
+				    IF(
+				        HASONEVALUE(dim_date[year_month]) && NOT ISINSCOPE(dim_date[full_date]) && NOT ISINSCOPE(dim_date[day_of_month])
+				            && NOT ISBLANK(_truoc) && _truoc <> 0,
+				        DIVIDE(_nay - _truoc, _truoc)
+				    )
+				```
+			formatString: 0.0%
+			displayFolder: 01 Tổng quan
+
+		/// Tăng trưởng số chuyến so với cùng kỳ năm trước. Đọc từ agg_pickup_daily.
+		measure 'YoY % Số chuyến' = ```
+				VAR _nay = [Số chuyến]
+				VAR _truoc = [Số chuyến cùng kỳ năm trước]
+				RETURN
+				    IF(
+				        NOT ISINSCOPE(dim_date[full_date]) && NOT ISINSCOPE(dim_date[day_of_month])
+				            && NOT ISBLANK(_truoc) && _truoc <> 0,
+				        DIVIDE(_nay - _truoc, _truoc)
+				    )
+				```
+			formatString: 0.0%
+			displayFolder: 01 Tổng quan
+
+		/// Doanh thu theo giờ đón (trục giờ hoặc khung giờ của dim_time). Đọc từ agg_pickup_hourly.
+		measure 'Doanh thu theo giờ' = SUM(agg_pickup_hourly[revenue_amount])
+			formatString: \$#,0.00
+			displayFolder: 02 Doanh thu
+
+		/// Doanh thu mỗi chuyến theo giờ đón. Đọc từ agg_pickup_hourly.
+		measure 'Doanh thu mỗi chuyến theo giờ' = DIVIDE(SUM(agg_pickup_hourly[revenue_amount]), SUM(agg_pickup_hourly[revenue_eligible_count]))
+			formatString: \$#,0.00
+			displayFolder: 02 Doanh thu
+
+		/// Số chuyến của một hình thức ÷ tổng chuyến cùng phạm vi (bỏ lọc Payment Type). Đọc từ agg_pickup_daily.
+		measure 'Tỷ trọng thanh toán' = DIVIDE([Số chuyến], CALCULATE([Số chuyến], REMOVEFILTERS(dim_payment_type)))
+			formatString: 0.0%
+			displayFolder: 03 Thanh toán
+
+		/// Số lượt đón theo giờ đón (heatmap giờ × thứ). Đọc từ agg_pickup_hourly.
+		measure 'Lượt đón theo giờ' = SUM(agg_pickup_hourly[pickup_eligible_count])
+			formatString: #,0
+			displayFolder: 04 Heatmap giờ
+
+		/// Số chuyến theo nhóm khách, biểu giá, quãng đường (dim_trip_profile chỉ lọc được bảng này). Đọc từ agg_profile_monthly.
+		measure 'Số chuyến (hồ sơ)' = SUM(agg_profile_monthly[recorded_trip_count])
+			formatString: #,0
+			displayFolder: 05 Nhóm khách và biểu giá
+
+		/// Số chuyến hợp lệ theo hồ sơ chuyến. Đọc từ agg_profile_monthly.
+		measure 'Số chuyến hợp lệ (hồ sơ)' = SUM(agg_profile_monthly[valid_trip_count])
+			formatString: #,0
+			displayFolder: 05 Nhóm khách và biểu giá
+
+		/// Độ phủ số khách theo hồ sơ chuyến. Đọc từ agg_profile_monthly.
+		measure 'Độ phủ số khách (hồ sơ)' = DIVIDE(SUM(agg_profile_monthly[passenger_eligible_count]), SUM(agg_profile_monthly[valid_trip_count]))
+			formatString: 0.0%
+			displayFolder: 05 Nhóm khách và biểu giá
+
+		/// Tốc độ TB khi cần cắt theo nhóm quãng đường hoặc nhóm khách. Đọc từ agg_profile_monthly.
+		measure 'Tốc độ TB (hồ sơ)' = DIVIDE(SUM(agg_profile_monthly[speed_sum]), SUM(agg_profile_monthly[speed_eligible_count]))
+			formatString: 0.0
+			displayFolder: 05 Nhóm khách và biểu giá
+
+		/// Tip % TB khi cần cắt theo nhóm quãng đường hoặc nhóm khách. Đọc từ agg_profile_monthly.
+		measure 'Tip % TB (hồ sơ)' = DIVIDE(SUM(agg_profile_monthly[tip_pct_sum]), SUM(agg_profile_monthly[tip_eligible_count]))
+			formatString: 0.00
+			displayFolder: 05 Nhóm khách và biểu giá
+
+		/// Số chuyến ghi nhận theo cặp (zone đón, zone trả). Đọc từ agg_od_monthly.
+		measure 'Số chuyến (tuyến)' = SUM(agg_od_monthly[recorded_trip_count])
+			formatString: #,0
+			displayFolder: 06 Dashboard cơ bản
+
+		/// Số chuyến hợp lệ theo tuyến; thước đo xếp hạng Top N (mục 6.5). Đọc từ agg_od_monthly.
+		measure 'Số chuyến hợp lệ (tuyến)' = SUM(agg_od_monthly[valid_trip_count])
+			formatString: #,0
+			displayFolder: 06 Dashboard cơ bản
+
+		/// Chuyến của tuyến ÷ tổng chuyến hợp lệ cùng phạm vi thời gian. Đọc từ agg_od_monthly.
+		measure 'Tỷ trọng tuyến' = DIVIDE([Số chuyến hợp lệ (tuyến)], CALCULATE([Số chuyến hợp lệ (tuyến)], REMOVEFILTERS(dim_location), REMOVEFILTERS(dim_location_dropoff)))
+			formatString: 0.0%
+			displayFolder: 06 Dashboard cơ bản
+
+		/// Doanh thu tháng 5 của năm trong ngữ cảnh (đúng một năm). Đọc từ agg_pickup_daily.
+		measure 'Doanh thu tháng 5' = ```
+				VAR _nam = SELECTEDVALUE(dim_date[calendar_year])
+				RETURN
+				    IF(
+				        NOT ISBLANK(_nam),
+				        CALCULATE([Doanh thu], REMOVEFILTERS(dim_date), dim_date[calendar_year] = _nam, dim_date[month_number] = 5)
+				    )
+				```
+			formatString: \$#,0.00
+			displayFolder: 08 Biến động
+
+		/// Doanh thu tháng 6 của năm trong ngữ cảnh (đúng một năm). Đọc từ agg_pickup_daily.
+		measure 'Doanh thu tháng 6' = ```
+				VAR _nam = SELECTEDVALUE(dim_date[calendar_year])
+				RETURN
+				    IF(
+				        NOT ISBLANK(_nam),
+				        CALCULATE([Doanh thu], REMOVEFILTERS(dim_date), dim_date[calendar_year] = _nam, dim_date[month_number] = 6)
+				    )
+				```
+			formatString: \$#,0.00
+			displayFolder: 08 Biến động
+
+		/// Doanh thu tháng 5 trừ doanh thu tháng 6; dương nghĩa là tháng 5 cao hơn. Đọc từ agg_pickup_daily.
+		measure 'Chênh lệch doanh thu T5 so với T6' = IF(NOT ISBLANK([Doanh thu tháng 5]) && NOT ISBLANK([Doanh thu tháng 6]), [Doanh thu tháng 5] - [Doanh thu tháng 6])
+			formatString: \$#,0.00
+			displayFolder: 08 Biến động
+
+		/// (Doanh thu T5 − T6) ÷ T6; dương nghĩa là tháng 5 cao hơn tháng 6. Đọc từ agg_pickup_daily.
+		measure '% chênh lệch doanh thu T5 so với T6' = IF(NOT ISBLANK([Doanh thu tháng 5]) && NOT ISBLANK([Doanh thu tháng 6]), DIVIDE([Doanh thu tháng 5] - [Doanh thu tháng 6], [Doanh thu tháng 6]))
+			formatString: 0.0%
+			displayFolder: 08 Biến động
+
+		/// Doanh thu trung bình mỗi ngày của tháng 5 (31 ngày). Đọc từ agg_pickup_daily.
+		measure 'Doanh thu mỗi ngày tháng 5' = ```
+				VAR _nam = SELECTEDVALUE(dim_date[calendar_year])
+				RETURN
+				    IF(
+				        NOT ISBLANK(_nam),
+				        CALCULATE([Doanh thu mỗi ngày], REMOVEFILTERS(dim_date), dim_date[calendar_year] = _nam, dim_date[month_number] = 5)
+				    )
+				```
+			formatString: \$#,0.00
+			displayFolder: 08 Biến động
+
+		/// Doanh thu trung bình mỗi ngày của tháng 6 (30 ngày). Đọc từ agg_pickup_daily.
+		measure 'Doanh thu mỗi ngày tháng 6' = ```
+				VAR _nam = SELECTEDVALUE(dim_date[calendar_year])
+				RETURN
+				    IF(
+				        NOT ISBLANK(_nam),
+				        CALCULATE([Doanh thu mỗi ngày], REMOVEFILTERS(dim_date), dim_date[calendar_year] = _nam, dim_date[month_number] = 6)
+				    )
+				```
+			formatString: \$#,0.00
+			displayFolder: 08 Biến động
+
+		/// N0: số chuyến Revenue Eligible của tháng trước. Đọc từ agg_pickup_daily.
+		measure 'Chuyến đủ điều kiện doanh thu (tháng trước)' = CALCULATE([Chuyến đủ điều kiện doanh thu], PARALLELPERIOD(dim_date[full_date], -1, MONTH))
+			formatString: #,0
+			displayFolder: 08 Biến động
+
+		/// A0: doanh thu mỗi chuyến của tháng trước. Đọc từ agg_pickup_daily.
+		measure 'Doanh thu mỗi chuyến (tháng trước)' = CALCULATE([Doanh thu mỗi chuyến], PARALLELPERIOD(dim_date[full_date], -1, MONTH))
+			formatString: \$#,0.00
+			displayFolder: 08 Biến động
+
+		/// ΔR = R1 − R0 (mục 6.9). Đọc từ agg_pickup_daily.
+		measure 'ΔR so với tháng trước' = IF(HASONEVALUE(dim_date[year_month]) && NOT ISINSCOPE(dim_date[full_date]) && NOT ISINSCOPE(dim_date[day_of_month]) && NOT ISBLANK([Doanh thu tháng trước]), [Doanh thu] - [Doanh thu tháng trước])
+			formatString: \$#,0.00
+			displayFolder: 08 Biến động
+
+		/// Phần ΔR do thay đổi số chuyến: (N1 − N0) × A0 (mục 6.9). Đọc từ agg_pickup_daily.
+		measure 'E_volume' = ```
+				VAR _n1 = [Chuyến đủ điều kiện doanh thu]
+				VAR _n0 = [Chuyến đủ điều kiện doanh thu (tháng trước)]
+				VAR _a0 = [Doanh thu mỗi chuyến (tháng trước)]
+				RETURN
+				    IF(HASONEVALUE(dim_date[year_month]) && NOT ISINSCOPE(dim_date[full_date]) && NOT ISINSCOPE(dim_date[day_of_month]) && NOT ISBLANK(_n0) && NOT ISBLANK(_a0), (_n1 - _n0) * _a0)
+				```
+			formatString: \$#,0.00
+			displayFolder: 08 Biến động
+
+		/// Phần ΔR do thay đổi tiền mỗi chuyến: N1 × (A1 − A0) (mục 6.9). Đọc từ agg_pickup_daily.
+		measure 'E_amount' = ```
+				VAR _n1 = [Chuyến đủ điều kiện doanh thu]
+				VAR _a1 = [Doanh thu mỗi chuyến]
+				VAR _a0 = [Doanh thu mỗi chuyến (tháng trước)]
+				RETURN
+				    IF(HASONEVALUE(dim_date[year_month]) && NOT ISINSCOPE(dim_date[full_date]) && NOT ISINSCOPE(dim_date[day_of_month]) && NOT ISBLANK(_a0), _n1 * (_a1 - _a0))
+				```
+			formatString: \$#,0.00
+			displayFolder: 08 Biến động
+
+		/// Phải bằng 0 (sai số làm tròn dưới 0,01). Đọc từ agg_pickup_daily.
+		measure 'Kiểm tra ΔR − (E_volume + E_amount)' = IF(NOT ISBLANK([ΔR so với tháng trước]), [ΔR so với tháng trước] - ([E_volume] + [E_amount]))
+			formatString: 0.00
+			displayFolder: 08 Biến động
+
+		/// Khoản trung bình mỗi chuyến của thành phần đang chọn trên bảng Thành phần; khoản trống tính 0 (TV17). Đọc từ agg_pickup_daily.
+		measure 'Tiền mỗi chuyến theo thành phần' = ```
+				VAR _n = SUM(agg_pickup_daily[revenue_eligible_count])
+				VAR _c = SELECTEDVALUE('Thành phần'[Thành phần])
+				VAR _s =
+				    SWITCH(
+				        _c,
+				        "fare", SUM(agg_pickup_daily[revenue_fare_amount]),
+				        "extra", SUM(agg_pickup_daily[revenue_extra_amount]),
+				        "mta_tax", SUM(agg_pickup_daily[revenue_mta_tax]),
+				        "tip", SUM(agg_pickup_daily[revenue_tip_amount]),
+				        "tolls", SUM(agg_pickup_daily[revenue_tolls_amount]),
+				        "improvement", SUM(agg_pickup_daily[revenue_improvement_surcharge]),
+				        "congestion", SUM(agg_pickup_daily[revenue_congestion_surcharge]),
+				        "airport", SUM(agg_pickup_daily[revenue_airport_fee]),
+				        "cbd", SUM(agg_pickup_daily[revenue_cbd_congestion_fee]),
+				        "residual", SUM(agg_pickup_daily[revenue_residual])
+				    )
+				RETURN
+				    IF(NOT ISBLANK(_c), DIVIDE(COALESCE(_s, 0), _n))
+				```
+			formatString: \$#,0.00
+			displayFolder: 08 Biến động
+
+		/// Thay đổi của khoản này so với tháng trước; vẽ waterfall với trục là cột Thành phần. Đọc từ agg_pickup_daily.
+		measure 'Δ tiền mỗi chuyến theo thành phần' = ```
+				VAR _nay = [Tiền mỗi chuyến theo thành phần]
+				VAR _truoc = CALCULATE([Tiền mỗi chuyến theo thành phần], PARALLELPERIOD(dim_date[full_date], -1, MONTH))
+				RETURN
+				    IF(HASONEVALUE(dim_date[year_month]) && NOT ISINSCOPE(dim_date[full_date]) && NOT ISINSCOPE(dim_date[day_of_month]) && NOT ISBLANK(_nay) && NOT ISBLANK(_truoc), _nay - _truoc)
+				```
+			formatString: \$#,0.00
+			displayFolder: 08 Biến động
+
+		/// ΔA = A1 − A0; bằng tổng 10 thành phần. Đọc từ agg_pickup_daily.
+		measure 'Δ tiền mỗi chuyến (tổng)' = IF(HASONEVALUE(dim_date[year_month]) && NOT ISINSCOPE(dim_date[full_date]) && NOT ISINSCOPE(dim_date[day_of_month]) && NOT ISBLANK([Doanh thu mỗi chuyến (tháng trước)]), [Doanh thu mỗi chuyến] - [Doanh thu mỗi chuyến (tháng trước)])
+			formatString: \$#,0.00
+			displayFolder: 08 Biến động
+
+		/// Phải bằng 0 (sai số làm tròn dưới 0,01). Đọc từ agg_pickup_daily.
+		measure 'Kiểm tra Σ Δ thành phần − ΔA' = IF(NOT ISBLANK([Δ tiền mỗi chuyến (tổng)]), SUMX('Thành phần', [Δ tiền mỗi chuyến theo thành phần]) - [Δ tiền mỗi chuyến (tổng)])
+			formatString: 0.00
+			displayFolder: 08 Biến động
+
+		/// Phần ΔA không giải thích được bằng các khoản đã biết (TV08); ghi kèm mọi kết quả phân rã (mục 6.9). Đọc từ agg_pickup_daily.
+		measure 'Tỷ trọng residual trong ΔA' = ```
+				VAR _da = [Δ tiền mỗi chuyến (tổng)]
+				VAR _dres = CALCULATE([Δ tiền mỗi chuyến theo thành phần], 'Thành phần'[Thành phần] = "residual")
+				RETURN
+				    IF(NOT ISBLANK(_da) && _da <> 0, DIVIDE(_dres, _da))
+				```
+			formatString: 0.0%
+			displayFolder: 08 Biến động
+
+		/// Residual ÷ doanh thu của kỳ đang chọn. Đọc từ agg_pickup_daily.
+		measure 'Tỷ trọng residual trong doanh thu' = DIVIDE(SUM(agg_pickup_daily[revenue_residual]), SUM(agg_pickup_daily[revenue_amount]))
+			formatString: 0.0%
+			displayFolder: 08 Biến động
+
+		/// Số chuyến ghi nhận theo tháng và Vendor. Đọc từ agg_quality_monthly.
+		measure 'Số chuyến (chất lượng)' = SUM(agg_quality_monthly[recorded_trip_count])
+			formatString: #,0
+			displayFolder: 09 Chất lượng
+
+		/// Số chuyến hợp lệ theo tháng và Vendor. Đọc từ agg_quality_monthly.
+		measure 'Số chuyến hợp lệ (chất lượng)' = SUM(agg_quality_monthly[valid_trip_count])
+			formatString: #,0
+			displayFolder: 09 Chất lượng
+
+		/// (Ghi nhận − Hợp lệ) ÷ Ghi nhận (BQ14). Đọc từ agg_quality_monthly.
+		measure 'Tỷ lệ không hợp lệ (chất lượng)' = DIVIDE(SUM(agg_quality_monthly[recorded_trip_count]) - SUM(agg_quality_monthly[valid_trip_count]), SUM(agg_quality_monthly[recorded_trip_count]))
+			formatString: 0.0%
+			displayFolder: 09 Chất lượng
+
+		/// Chuyến vi phạm ít nhất một quy tắc loại Lỗi. Đọc từ agg_quality_monthly.
+		measure 'Số chuyến có vấn đề' = SUM(agg_quality_monthly[trips_with_issue_count])
+			formatString: #,0
+			displayFolder: 09 Chất lượng
+
+		/// Chuyến có vấn đề ÷ Ghi nhận. Đọc từ agg_quality_monthly.
+		measure 'Tỷ lệ chuyến có vấn đề' = DIVIDE(SUM(agg_quality_monthly[trips_with_issue_count]), SUM(agg_quality_monthly[recorded_trip_count]))
+			formatString: 0.0%
+			displayFolder: 09 Chất lượng
+
+		/// Tổng số quy tắc bị vi phạm (một chuyến có thể vi phạm nhiều quy tắc, TV16). Đọc từ agg_quality_monthly.
+		measure 'Tổng số vấn đề' = SUM(agg_quality_monthly[quality_issue_total])
+			formatString: #,0
+			displayFolder: 09 Chất lượng
+
+		/// Số dòng is_flex_fare = true. Đọc từ agg_quality_monthly.
+		measure 'Số dòng: Flex Fare' = SUM(agg_quality_monthly[flex_fare_count])
+			formatString: #,0
+			displayFolder: 09 Chất lượng
+
+		/// Số dòng ÷ số chuyến ghi nhận. Đọc từ agg_quality_monthly.
+		measure 'Tỷ lệ: Flex Fare' = DIVIDE(SUM(agg_quality_monthly[flex_fare_count]), SUM(agg_quality_monthly[recorded_trip_count]))
+			formatString: 0.0%
+			displayFolder: 09 Chất lượng
+
+		/// Số dòng is_cbd_applicable = true. Đọc từ agg_quality_monthly.
+		measure 'Số dòng: Áp dụng phí CBD' = SUM(agg_quality_monthly[cbd_applicable_count])
+			formatString: #,0
+			displayFolder: 09 Chất lượng
+
+		/// Số dòng ÷ số chuyến ghi nhận. Đọc từ agg_quality_monthly.
+		measure 'Tỷ lệ: Áp dụng phí CBD' = DIVIDE(SUM(agg_quality_monthly[cbd_applicable_count]), SUM(agg_quality_monthly[recorded_trip_count]))
+			formatString: 0.0%
+			displayFolder: 09 Chất lượng
+
+		/// Số dòng is_pickup_mappable = false (không có hình). Đọc từ agg_quality_monthly.
+		measure 'Số dòng: Đón ngoài bản đồ' = SUM(agg_quality_monthly[pickup_mappable_evaluated_count]) - SUM(agg_quality_monthly[pickup_mappable_count])
+			formatString: #,0
+			displayFolder: 09 Chất lượng
+
+		/// Số dòng ÷ số dòng xét được cờ. Đọc từ agg_quality_monthly.
+		measure 'Tỷ lệ: Đón ngoài bản đồ' = DIVIDE(SUM(agg_quality_monthly[pickup_mappable_evaluated_count]) - SUM(agg_quality_monthly[pickup_mappable_count]), SUM(agg_quality_monthly[pickup_mappable_evaluated_count]))
+			formatString: 0.0%
+			displayFolder: 09 Chất lượng
+
+		/// Số dòng is_dropoff_mappable = false (không có hình). Đọc từ agg_quality_monthly.
+		measure 'Số dòng: Trả ngoài bản đồ' = SUM(agg_quality_monthly[dropoff_mappable_evaluated_count]) - SUM(agg_quality_monthly[dropoff_mappable_count])
+			formatString: #,0
+			displayFolder: 09 Chất lượng
+
+		/// Số dòng ÷ số dòng xét được cờ. Đọc từ agg_quality_monthly.
+		measure 'Tỷ lệ: Trả ngoài bản đồ' = DIVIDE(SUM(agg_quality_monthly[dropoff_mappable_evaluated_count]) - SUM(agg_quality_monthly[dropoff_mappable_count]), SUM(agg_quality_monthly[dropoff_mappable_evaluated_count]))
+			formatString: 0.0%
+			displayFolder: 09 Chất lượng
+
+		/// Số dòng is_negative_fare = true. Đọc từ agg_quality_monthly.
+		measure 'Số dòng: Fare âm' = SUM(agg_quality_monthly[negative_fare_count])
+			formatString: #,0
+			displayFolder: 09 Chất lượng
+
+		/// Số dòng ÷ số chuyến ghi nhận. Đọc từ agg_quality_monthly.
+		measure 'Tỷ lệ: Fare âm' = DIVIDE(SUM(agg_quality_monthly[negative_fare_count]), SUM(agg_quality_monthly[recorded_trip_count]))
+			formatString: 0.0%
+			displayFolder: 09 Chất lượng
+
+		/// Số dòng is_negative_total = true. Đọc từ agg_quality_monthly.
+		measure 'Số dòng: Tổng tiền âm' = SUM(agg_quality_monthly[negative_total_count])
+			formatString: #,0
+			displayFolder: 09 Chất lượng
+
+		/// Số dòng ÷ số chuyến ghi nhận. Đọc từ agg_quality_monthly.
+		measure 'Tỷ lệ: Tổng tiền âm' = DIVIDE(SUM(agg_quality_monthly[negative_total_count]), SUM(agg_quality_monthly[recorded_trip_count]))
+			formatString: 0.0%
+			displayFolder: 09 Chất lượng
+
+		/// Số dòng is_invalid_duration = true. Đọc từ agg_quality_monthly.
+		measure 'Số dòng: Thời lượng không hợp lệ' = SUM(agg_quality_monthly[invalid_duration_count])
+			formatString: #,0
+			displayFolder: 09 Chất lượng
+
+		/// Số dòng ÷ số chuyến ghi nhận. Đọc từ agg_quality_monthly.
+		measure 'Tỷ lệ: Thời lượng không hợp lệ' = DIVIDE(SUM(agg_quality_monthly[invalid_duration_count]), SUM(agg_quality_monthly[recorded_trip_count]))
+			formatString: 0.0%
+			displayFolder: 09 Chất lượng
+
+		/// Số dòng is_distance_outlier = true. Đọc từ agg_quality_monthly.
+		measure 'Số dòng: Quãng đường trên 100 dặm' = SUM(agg_quality_monthly[distance_outlier_count])
+			formatString: #,0
+			displayFolder: 09 Chất lượng
+
+		/// Số dòng ÷ số chuyến ghi nhận. Đọc từ agg_quality_monthly.
+		measure 'Tỷ lệ: Quãng đường trên 100 dặm' = DIVIDE(SUM(agg_quality_monthly[distance_outlier_count]), SUM(agg_quality_monthly[recorded_trip_count]))
+			formatString: 0.0%
+			displayFolder: 09 Chất lượng
+
+		/// Số dòng is_speed_outlier = true. Đọc từ agg_quality_monthly.
+		measure 'Số dòng: Tốc độ trên 80 mph' = SUM(agg_quality_monthly[speed_outlier_count])
+			formatString: #,0
+			displayFolder: 09 Chất lượng
+
+		/// Số dòng ÷ số chuyến ghi nhận. Đọc từ agg_quality_monthly.
+		measure 'Tỷ lệ: Tốc độ trên 80 mph' = DIVIDE(SUM(agg_quality_monthly[speed_outlier_count]), SUM(agg_quality_monthly[recorded_trip_count]))
+			formatString: 0.0%
+			displayFolder: 09 Chất lượng
+
+		/// Số dòng is_passenger_unknown = true. Đọc từ agg_quality_monthly.
+		measure 'Số dòng: Số khách không rõ' = SUM(agg_quality_monthly[passenger_unknown_count])
+			formatString: #,0
+			displayFolder: 09 Chất lượng
+
+		/// Số dòng ÷ số chuyến ghi nhận. Đọc từ agg_quality_monthly.
+		measure 'Tỷ lệ: Số khách không rõ' = DIVIDE(SUM(agg_quality_monthly[passenger_unknown_count]), SUM(agg_quality_monthly[recorded_trip_count]))
+			formatString: 0.0%
+			displayFolder: 09 Chất lượng
+
+		/// Số dòng is_total_inconsistent = true. Đọc từ agg_quality_monthly.
+		measure 'Số dòng: Tổng tiền lệch thành phần' = SUM(agg_quality_monthly[total_inconsistent_count])
+			formatString: #,0
+			displayFolder: 09 Chất lượng
+
+		/// Số dòng ÷ số dòng xét được cờ. Đọc từ agg_quality_monthly.
+		measure 'Tỷ lệ: Tổng tiền lệch thành phần' = DIVIDE(SUM(agg_quality_monthly[total_inconsistent_count]), SUM(agg_quality_monthly[total_inconsistent_evaluated_count]))
+			formatString: 0.0%
+			displayFolder: 09 Chất lượng
+
+		/// Số dòng is_fee_component_missing = true. Đọc từ agg_quality_monthly.
+		measure 'Số dòng: Thiếu phụ phí' = SUM(agg_quality_monthly[fee_component_missing_count])
+			formatString: #,0
+			displayFolder: 09 Chất lượng
+
+		/// Số dòng ÷ số chuyến ghi nhận. Đọc từ agg_quality_monthly.
+		measure 'Tỷ lệ: Thiếu phụ phí' = DIVIDE(SUM(agg_quality_monthly[fee_component_missing_count]), SUM(agg_quality_monthly[recorded_trip_count]))
+			formatString: 0.0%
+			displayFolder: 09 Chất lượng
+
+		/// Số dòng is_suspected_duplicate = true. Đọc từ agg_quality_monthly.
+		measure 'Số dòng: Nghi trùng (TV02)' = SUM(agg_quality_monthly[suspected_duplicate_count])
+			formatString: #,0
+			displayFolder: 09 Chất lượng
+
+		/// Số dòng ÷ số chuyến ghi nhận. Đọc từ agg_quality_monthly.
+		measure 'Tỷ lệ: Nghi trùng (TV02)' = DIVIDE(SUM(agg_quality_monthly[suspected_duplicate_count]), SUM(agg_quality_monthly[recorded_trip_count]))
+			formatString: 0.0%
+			displayFolder: 09 Chất lượng
+
+		/// Số dòng của cờ đang chọn trên bảng Cờ chất lượng (vẽ cột theo từng cờ). Đọc từ agg_quality_monthly.
+		measure 'Số dòng theo cờ' = ```
+				SWITCH(
+				    SELECTEDVALUE('Cờ chất lượng'[Cờ]),
+				        "is_flex_fare", [Số dòng: Flex Fare],
+				        "is_cbd_applicable", [Số dòng: Áp dụng phí CBD],
+				        "is_pickup_mappable", [Số dòng: Đón ngoài bản đồ],
+				        "is_dropoff_mappable", [Số dòng: Trả ngoài bản đồ],
+				        "is_negative_fare", [Số dòng: Fare âm],
+				        "is_negative_total", [Số dòng: Tổng tiền âm],
+				        "is_invalid_duration", [Số dòng: Thời lượng không hợp lệ],
+				        "is_distance_outlier", [Số dòng: Quãng đường trên 100 dặm],
+				        "is_speed_outlier", [Số dòng: Tốc độ trên 80 mph],
+				        "is_passenger_unknown", [Số dòng: Số khách không rõ],
+				        "is_total_inconsistent", [Số dòng: Tổng tiền lệch thành phần],
+				        "is_fee_component_missing", [Số dòng: Thiếu phụ phí],
+				        "is_suspected_duplicate", [Số dòng: Nghi trùng (TV02)]
+				)
+				```
+			formatString: #,0
+			displayFolder: 09 Chất lượng
+
+		/// Tỷ lệ của cờ đang chọn trên bảng Cờ chất lượng. Đọc từ agg_quality_monthly.
+		measure 'Tỷ lệ theo cờ' = ```
+				SWITCH(
+				    SELECTEDVALUE('Cờ chất lượng'[Cờ]),
+				        "is_flex_fare", [Tỷ lệ: Flex Fare],
+				        "is_cbd_applicable", [Tỷ lệ: Áp dụng phí CBD],
+				        "is_pickup_mappable", [Tỷ lệ: Đón ngoài bản đồ],
+				        "is_dropoff_mappable", [Tỷ lệ: Trả ngoài bản đồ],
+				        "is_negative_fare", [Tỷ lệ: Fare âm],
+				        "is_negative_total", [Tỷ lệ: Tổng tiền âm],
+				        "is_invalid_duration", [Tỷ lệ: Thời lượng không hợp lệ],
+				        "is_distance_outlier", [Tỷ lệ: Quãng đường trên 100 dặm],
+				        "is_speed_outlier", [Tỷ lệ: Tốc độ trên 80 mph],
+				        "is_passenger_unknown", [Tỷ lệ: Số khách không rõ],
+				        "is_total_inconsistent", [Tỷ lệ: Tổng tiền lệch thành phần],
+				        "is_fee_component_missing", [Tỷ lệ: Thiếu phụ phí],
+				        "is_suspected_duplicate", [Tỷ lệ: Nghi trùng (TV02)]
+				)
+				```
+			formatString: 0.0%
+			displayFolder: 09 Chất lượng
+
+		/// Số chuyến ghi nhận của đúng một ô cube; BLANK khi ngữ cảnh chứa nhiều dòng cube (ô tổng). Đọc từ cube_revenue.
+		measure 'Cube: Số chuyến' = IF(COUNTROWS(cube_revenue) = 1, SUM(cube_revenue[recorded_trip_count]))
+			formatString: #,0
+			displayFolder: 10 OLAP
+
+		/// Doanh thu của đúng một ô cube. Đọc từ cube_revenue.
+		measure 'Cube: Doanh thu' = IF(COUNTROWS(cube_revenue) = 1, SUM(cube_revenue[revenue_amount]))
+			formatString: \$#,0.00
+			displayFolder: 10 OLAP
+
+		/// Doanh thu ÷ chuyến Revenue Eligible của đúng một ô cube. Đọc từ cube_revenue.
+		measure 'Cube: Doanh thu mỗi chuyến' = IF(COUNTROWS(cube_revenue) = 1, DIVIDE(SUM(cube_revenue[revenue_amount]), SUM(cube_revenue[revenue_eligible_count])))
+			formatString: \$#,0.00
+			displayFolder: 10 OLAP
+
+		/// Số chuyến ghi nhận của đúng một ô cube; BLANK khi ngữ cảnh chứa nhiều dòng cube (ô tổng). Đọc từ cube_zone.
+		measure 'Cube zone: Số chuyến' = IF(COUNTROWS(cube_zone) = 1, SUM(cube_zone[recorded_trip_count]))
+			formatString: #,0
+			displayFolder: 10 OLAP
+
+		/// Doanh thu của đúng một ô cube. Đọc từ cube_zone.
+		measure 'Cube zone: Doanh thu' = IF(COUNTROWS(cube_zone) = 1, SUM(cube_zone[revenue_amount]))
+			formatString: \$#,0.00
+			displayFolder: 10 OLAP
+
+		/// Doanh thu ÷ chuyến Revenue Eligible của đúng một ô cube. Đọc từ cube_zone.
+		measure 'Cube zone: Doanh thu mỗi chuyến' = IF(COUNTROWS(cube_zone) = 1, DIVIDE(SUM(cube_zone[revenue_amount]), SUM(cube_zone[revenue_eligible_count])))
+			formatString: \$#,0.00
+			displayFolder: 10 OLAP
+
+		/// Lượt đón của đúng một ô cube_zone. Đọc từ cube_zone.
+		measure 'Cube zone: Lượt đón' = IF(COUNTROWS(cube_zone) = 1, SUM(cube_zone[pickup_eligible_count]))
+			formatString: #,0
+			displayFolder: 10 OLAP
+
+		column _
+			dataType: int64
+			isHidden
+			sourceColumn: [_]
+			summarizeBy: none
+
+		partition _Measures = calculated
+			mode: import
+			source = ROW("_", 1)

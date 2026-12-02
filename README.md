@@ -6,11 +6,11 @@ Mage + dbt + DuckDB trong Docker. Dữ liệu NYC Yellow Taxi 01/2024–12/2025 
 |---|---|
 | `taxi_etl/` | Project Mage: `custom/fetch_reference_files.py`, `ingest_parquet.py` (nạp staging), `build_location_geometry.py`, `run_dbt_dds.py` (dbt seed/run/test, ghi `audit.test_log`), `test_olap.py`, `data_exporters/export_parquet.py`, `dbt/taxi_dbt` (liên kết tới `taxi_dbt/` cho khối DBT của Mage), `pipelines/`, `tests/` |
 | `taxi_dbt/` | Project dbt: `models/intermediate` (khử trùng TV01, cột dẫn xuất), `models/dwh` (dim, `fact_taxi_trip`), `models/olap` (schema olap: 6 bảng `agg_*` cho Power BI, 2 cube `cube_*`, `olap_manifest`), `models/acceptance`, `seeds/` (dimension mã cố định), `macros/`, `tests/` |
-| `sql/`, `scripts/` | SQL khởi tạo schema audit, `check_*.sql`, `olap_demo.sql` (5 phép OLAP); script phụ (`run_olap_demo.py`, `reconcile_main.py` đối chiếu với bản cũ, `query.py`, …) |
+| `sql/`, `scripts/` | SQL khởi tạo schema audit, `check_*.sql`, `olap_demo.sql` (5 phép OLAP); script phụ (`gen_powerbi_docs.py` sinh `docs/powerbi/`, `run_powerbi_reference.py`, `run_olap_demo.py`, `reconcile_main.py` đối chiếu với bản cũ, `query.py`, …) |
 | `data/raw/` | 24 file `yellow_tripdata_YYYY-MM.parquet`, `taxi_zone_lookup.csv`, `taxi_zones.zip` (không commit) |
 | `data/export_parquet/` | Parquet cho Power BI và `taxi_zones.topojson` (không commit) |
 | `warehouse/` | File DuckDB (không commit). Lần chạy 24 tháng dùng `taxi_24m.duckdb` (`DUCKDB_PATH` trong `docker-compose.yml`) |
-| `docs/` | `bao-cao-thiet-ke-dds.md` (nguồn sự thật), `quy-tac-chat-luong.md`, `nghiem-thu-24-thang.md`, `olap-demo-ket-qua.md`, `doi-chieu-main*.csv` |
+| `docs/` | `bao-cao-thiet-ke-dds.md` (nguồn sự thật), `quy-tac-chat-luong.md`, `nghiem-thu-24-thang.md`, `olap-demo-ket-qua.md`, `doi-chieu-main*.csv`, `powerbi/` (bộ tài liệu dựng dashboard Power BI) |
 
 ## Luồng dữ liệu
 `data/raw` → **ingest_parquet** → `staging.yellow_trips`, `staging.taxi_zone_lookup` (giữ nguyên dòng gốc, thêm `source_file`, `source_file_id`, `source_row_number`, `record_hash`, `source_batch_id`, `ingested_at`)
@@ -48,5 +48,8 @@ Schema `olap` (Topic 3, báo cáo mục 7.1 và A21):
    - Chạy `mage run` ở dòng lệnh mặc định bỏ qua hàm `@test` của khối; thêm `--test` để chạy chúng (trigger và scheduler luôn chạy test)
    - Truy vấn: `docker compose exec mage python scripts/query.py sql/check_ingest.sql`
    - Kết quả test dbt và nghiệm thu: bảng `audit.test_log`, `audit.acceptance_check`; báo cáo ở `docs/nghiem-thu-24-thang.md`.
+
+## Power BI
+Dashboard dựng trên Windows từ `data/export_parquet/` (chép sang `C:\nyc-taxi\export\`). Làm theo `docs/powerbi/huong-dan-tung-buoc.md`; tài liệu `docs/powerbi/*` (từ điển, Power Query, quan hệ, measure DAX/TMDL, 10 trang, số đối chiếu) sinh bằng `python scripts/gen_powerbi_docs.py` và `python scripts/run_powerbi_reference.py` trong container, nên cập nhật theo parquet mới chỉ cần chạy lại hai lệnh này. File `.pbix` không nằm trong git.
 
 Không commit dữ liệu hay file `.duckdb`.
