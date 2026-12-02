@@ -138,7 +138,7 @@ Kết luận: Fact mới chứa trọn tập dòng của Fact cũ. Phần Fact m
 | Giờ trả trước giờ đón | 3.624 |
 | Thời lượng > 86.400 giây (và giờ trả không trước giờ đón) | 403 |
 | Giờ đón ngoài 2024–2025 (TV03) | 58 |
-| Trùng khóa 7 cột (`rn > 1`; gồm 5 dòng TV01 và 6 dòng thuộc nhóm TV02) | 11 |
+| Trùng khóa 7 cột (`rn > 1`, không lỗi TV04 và qua các điều kiện còn lại) | 11 |
 | **Cộng** | **4.096** |
 
 Kiểm tra: 84.423.471 − 3.624 − 403 − 58 = 84.419.386 dòng thỏa mọi điều kiện trừ `rn`; trừ tiếp 11 dòng trùng cho ra đúng 84.419.375. Trong 59 dòng TV03, 58 dòng không lỗi TV04, dòng còn lại đã nằm trong 5.468.851. Trong 3.810 dòng giờ trả trước giờ đón, 3.624 dòng không lỗi TV04, 186 dòng còn lại đã nằm trong 5.468.851.
