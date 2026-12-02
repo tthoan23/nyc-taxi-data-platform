@@ -60,8 +60,8 @@ blocks:
   configuration:
     file_source:
       path: custom/run_dbt_dds.py
-  downstream_blocks: 
-  - export_parquet
+  downstream_blocks:
+  - dbt/taxi_dbt/models/olap/agg_pickup_daily
   executor_config: null
   executor_type: local_python
   has_callback: false
@@ -77,8 +77,288 @@ blocks:
 - all_upstream_blocks_executed: true
   color: null
   configuration:
+    dbt:
+      command: run
+      disable_tests: true
+    dbt_project_name: dbt/taxi_dbt
+    disable_query_preprocessing: false
+    export_write_policy: append
+    file_path: dbt/taxi_dbt/models/olap/agg_pickup_daily.sql
     file_source:
-      path: custom/export_parquet.py
+      path: dbt/taxi_dbt/models/olap/agg_pickup_daily.sql
+      project_path: dbt/taxi_dbt
+    limit: 1000
+    use_raw_sql: false
+  downstream_blocks:
+  - dbt/taxi_dbt/models/olap/agg_pickup_hourly
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: sql
+  name: agg_pickup_daily
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: dbt
+  upstream_blocks:
+  - run_dbt_dds
+  uuid: dbt/taxi_dbt/models/olap/agg_pickup_daily
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    dbt:
+      command: run
+      disable_tests: true
+    dbt_project_name: dbt/taxi_dbt
+    disable_query_preprocessing: false
+    export_write_policy: append
+    file_path: dbt/taxi_dbt/models/olap/agg_pickup_hourly.sql
+    file_source:
+      path: dbt/taxi_dbt/models/olap/agg_pickup_hourly.sql
+      project_path: dbt/taxi_dbt
+    limit: 1000
+    use_raw_sql: false
+  downstream_blocks:
+  - dbt/taxi_dbt/models/olap/agg_dropoff_hourly
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: sql
+  name: agg_pickup_hourly
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: dbt
+  upstream_blocks:
+  - dbt/taxi_dbt/models/olap/agg_pickup_daily
+  uuid: dbt/taxi_dbt/models/olap/agg_pickup_hourly
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    dbt:
+      command: run
+      disable_tests: true
+    dbt_project_name: dbt/taxi_dbt
+    disable_query_preprocessing: false
+    export_write_policy: append
+    file_path: dbt/taxi_dbt/models/olap/agg_dropoff_hourly.sql
+    file_source:
+      path: dbt/taxi_dbt/models/olap/agg_dropoff_hourly.sql
+      project_path: dbt/taxi_dbt
+    limit: 1000
+    use_raw_sql: false
+  downstream_blocks:
+  - dbt/taxi_dbt/models/olap/agg_od_monthly
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: sql
+  name: agg_dropoff_hourly
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: dbt
+  upstream_blocks:
+  - dbt/taxi_dbt/models/olap/agg_pickup_hourly
+  uuid: dbt/taxi_dbt/models/olap/agg_dropoff_hourly
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    dbt:
+      command: run
+      disable_tests: true
+    dbt_project_name: dbt/taxi_dbt
+    disable_query_preprocessing: false
+    export_write_policy: append
+    file_path: dbt/taxi_dbt/models/olap/agg_od_monthly.sql
+    file_source:
+      path: dbt/taxi_dbt/models/olap/agg_od_monthly.sql
+      project_path: dbt/taxi_dbt
+    limit: 1000
+    use_raw_sql: false
+  downstream_blocks:
+  - dbt/taxi_dbt/models/olap/agg_profile_monthly
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: sql
+  name: agg_od_monthly
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: dbt
+  upstream_blocks:
+  - dbt/taxi_dbt/models/olap/agg_dropoff_hourly
+  uuid: dbt/taxi_dbt/models/olap/agg_od_monthly
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    dbt:
+      command: run
+      disable_tests: true
+    dbt_project_name: dbt/taxi_dbt
+    disable_query_preprocessing: false
+    export_write_policy: append
+    file_path: dbt/taxi_dbt/models/olap/agg_profile_monthly.sql
+    file_source:
+      path: dbt/taxi_dbt/models/olap/agg_profile_monthly.sql
+      project_path: dbt/taxi_dbt
+    limit: 1000
+    use_raw_sql: false
+  downstream_blocks:
+  - dbt/taxi_dbt/models/olap/agg_quality_monthly
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: sql
+  name: agg_profile_monthly
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: dbt
+  upstream_blocks:
+  - dbt/taxi_dbt/models/olap/agg_od_monthly
+  uuid: dbt/taxi_dbt/models/olap/agg_profile_monthly
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    dbt:
+      command: run
+      disable_tests: true
+    dbt_project_name: dbt/taxi_dbt
+    disable_query_preprocessing: false
+    export_write_policy: append
+    file_path: dbt/taxi_dbt/models/olap/agg_quality_monthly.sql
+    file_source:
+      path: dbt/taxi_dbt/models/olap/agg_quality_monthly.sql
+      project_path: dbt/taxi_dbt
+    limit: 1000
+    use_raw_sql: false
+  downstream_blocks:
+  - dbt/taxi_dbt/models/olap/cube_revenue
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: sql
+  name: agg_quality_monthly
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: dbt
+  upstream_blocks:
+  - dbt/taxi_dbt/models/olap/agg_profile_monthly
+  uuid: dbt/taxi_dbt/models/olap/agg_quality_monthly
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    dbt:
+      command: run
+      disable_tests: true
+    dbt_project_name: dbt/taxi_dbt
+    disable_query_preprocessing: false
+    export_write_policy: append
+    file_path: dbt/taxi_dbt/models/olap/cube_revenue.sql
+    file_source:
+      path: dbt/taxi_dbt/models/olap/cube_revenue.sql
+      project_path: dbt/taxi_dbt
+    limit: 1000
+    use_raw_sql: false
+  downstream_blocks:
+  - dbt/taxi_dbt/models/olap/cube_zone
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: sql
+  name: cube_revenue
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: dbt
+  upstream_blocks:
+  - dbt/taxi_dbt/models/olap/agg_quality_monthly
+  uuid: dbt/taxi_dbt/models/olap/cube_revenue
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    dbt:
+      command: run
+      disable_tests: true
+    dbt_project_name: dbt/taxi_dbt
+    disable_query_preprocessing: false
+    export_write_policy: append
+    file_path: dbt/taxi_dbt/models/olap/cube_zone.sql
+    file_source:
+      path: dbt/taxi_dbt/models/olap/cube_zone.sql
+      project_path: dbt/taxi_dbt
+    limit: 1000
+    use_raw_sql: false
+  downstream_blocks:
+  - dbt/taxi_dbt/models/olap/olap_manifest
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: sql
+  name: cube_zone
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: dbt
+  upstream_blocks:
+  - dbt/taxi_dbt/models/olap/cube_revenue
+  uuid: dbt/taxi_dbt/models/olap/cube_zone
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    dbt:
+      command: run
+      disable_tests: true
+    dbt_project_name: dbt/taxi_dbt
+    disable_query_preprocessing: false
+    export_write_policy: append
+    file_path: dbt/taxi_dbt/models/olap/olap_manifest.sql
+    file_source:
+      path: dbt/taxi_dbt/models/olap/olap_manifest.sql
+      project_path: dbt/taxi_dbt
+    limit: 1000
+    use_raw_sql: false
+  downstream_blocks:
+  - test_olap
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: sql
+  name: olap_manifest
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: dbt
+  upstream_blocks:
+  - dbt/taxi_dbt/models/olap/cube_zone
+  uuid: dbt/taxi_dbt/models/olap/olap_manifest
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    file_source:
+      path: custom/test_olap.py
+  downstream_blocks:
+  - export_parquet
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: test_olap
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: custom
+  upstream_blocks:
+  - dbt/taxi_dbt/models/olap/olap_manifest
+  uuid: test_olap
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    file_source:
+      path: data_exporters/export_parquet.py
   downstream_blocks: []
   executor_config: null
   executor_type: local_python
@@ -88,9 +368,9 @@ blocks:
   retry_config: null
   status: not_executed
   timeout: null
-  type: custom
-  upstream_blocks: 
-  - run_dbt_dds
+  type: data_exporter
+  upstream_blocks:
+  - test_olap
   uuid: export_parquet
 cache_block_output_in_memory: false
 callbacks: []

@@ -14,7 +14,6 @@ services:
       DUCKDB_PATH: ${DUCKDB_PATH:-/home/src/warehouse/taxi_24m.duckdb}   # file mới cho lần chạy 24 tháng, không đụng file cũ
       DUCKDB_MEMORY_LIMIT: ${DUCKDB_MEMORY_LIMIT:-3GB}
       DUCKDB_THREADS: ${DUCKDB_THREADS:-2}
-      DBT_THREADS: ${DBT_THREADS:-2}
       DUCKDB_TEMP_DIR: ${DUCKDB_TEMP_DIR:-/home/src/tmp/spill_24m}     # /home/src = thư mục dự án trên /mnt/extra
       DBT_PROJECT_DIR: /home/src/taxi_dbt
       DBT_PROFILES_DIR: /home/src/taxi_dbt

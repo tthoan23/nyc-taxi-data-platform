@@ -135,3 +135,12 @@ models:
         tests:
           - not_null
           - accepted_values: {values: ['Month', 'Quarter', 'Year', 'All']}
+  - name: olap_manifest
+    tests:
+      - row_count_equals: {expected: 8}
+    columns:
+      - name: table_name
+        tests: [unique, not_null]
+      - name: row_count
+        tests:
+          - not_null

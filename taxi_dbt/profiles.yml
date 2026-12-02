@@ -4,7 +4,7 @@ dbt_taxi:
     dev:
       type: duckdb
       path: "{{ env_var('DUCKDB_PATH', '/home/src/warehouse/taxi.duckdb') }}"
-      threads: "{{ env_var('DBT_THREADS', '4') | as_number }}"
+      threads: 2        # máy 7,6 GB RAM; số cố định vì Mage render profiles.yml bằng Jinja thường (không có filter as_number)
       # temp_directory phải đặt lúc kết nối: dbt-duckdb chạy lại SET cho mỗi cursor mới, và DuckDB từ chối
       # đổi thư mục tạm sau khi đã spill ra đĩa ("Cannot switch temporary directory").
       config_options:
