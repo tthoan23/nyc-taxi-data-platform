@@ -116,3 +116,29 @@ File `warehouse/taxi_24m.duckdb`: 10,1 GiB (10,89 GB). Dung lượng từng bả
 | Mỗi bảng dim còn lại, mỗi bảng audit | – | 0,2 – 0,5 MB |
 
 Tổng Fact + staging chiếm gần như toàn bộ file. Thư mục spill `tmp/spill_24m` đạt đỉnh khoảng 3 GB và được dọn sau khi chạy.
+
+## 7. Đối chiếu với bản cũ của main (P3)
+
+Nguồn: `docs/doi-chieu-main.csv` (số của Fact cũ: 84.419.375 dòng). Script `scripts/reconcile_main.py`, kết quả chi tiết từng tháng × vendor ở `docs/doi-chieu-ket-qua.csv`.
+
+**Phương pháp.** Đếm trên `fact_taxi_trip` mới các dòng thỏa đúng điều kiện lọc cũ của main (`mage_taxi/transformers/clean_stage.py`): giữ dòng đầu của khóa 7 cột (vendor, giờ đón, giờ trả, zone đón, zone trả, fare, total, thứ tự `source_file_id`, `source_row_number`), quãng đường > 0, fare ≥ 0, total > 0, giờ trả ≥ giờ đón, thời lượng ≤ 86.400 giây, giờ đón trong 2024–2025.
+
+| Chỉ tiêu | Cũ | Mới (điều kiện cũ) | Chênh |
+|---|---:|---:|---:|
+| Số dòng | 84.419.375 | 84.419.375 | 0 |
+| Cặp tháng × vendor lệch số chuyến | – | 0 / 82 | 0 |
+| Cặp tháng × vendor lệch tổng total_amount quá 0,01 | – | 0 / 82 | 0 |
+
+Kết luận: Fact mới chứa trọn tập dòng của Fact cũ. Phần Fact mới nhiều hơn (89.892.258 − 84.419.375 = 5.472.883 dòng) là các dòng mà bản cũ loại bỏ còn bản mới giữ lại và gắn cờ (quãng đường ≤ 0, fare âm, total ≤ 0, giờ trả trước giờ đón, thời lượng > 24 giờ, trùng 7 cột), đúng theo mục 3.3 của báo cáo. Hai dim khác bản cũ đúng một dòng: `dim_date` 733 so với 732 và `dim_time` 1.441 so với 1.440, vì bản mới thêm dòng khóa 0 "Missing" (A18).
+
+**Chênh 4.096 trong phép tính 89.892.322 − 5.468.851 = 84.423.471 so với 84.419.375.** Số 5.468.851 chỉ đếm lỗi quãng đường hoặc tiền (TV04). Bản cũ còn loại thêm bốn nhóm dòng không nằm trong TV04. Đo trên staging:
+
+| Nhóm bị loại thêm (thuộc tập "không lỗi TV04") | Số dòng |
+|---|---:|
+| Giờ trả trước giờ đón | 3.624 |
+| Thời lượng > 86.400 giây (và giờ trả không trước giờ đón) | 403 |
+| Giờ đón ngoài 2024–2025 (TV03) | 58 |
+| Trùng khóa 7 cột (`rn > 1`; gồm 5 dòng TV01 và 6 dòng thuộc nhóm TV02) | 11 |
+| **Cộng** | **4.096** |
+
+Kiểm tra: 84.423.471 − 3.624 − 403 − 58 = 84.419.386 dòng thỏa mọi điều kiện trừ `rn`; trừ tiếp 11 dòng trùng cho ra đúng 84.419.375. Trong 59 dòng TV03, 58 dòng không lỗi TV04, dòng còn lại đã nằm trong 5.468.851. Trong 3.810 dòng giờ trả trước giờ đón, 3.624 dòng không lỗi TV04, 186 dòng còn lại đã nằm trong 5.468.851.

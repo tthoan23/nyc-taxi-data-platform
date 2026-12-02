@@ -1,5 +1,7 @@
 # Trạng thái hiện tại (kiểm kê 02/12/2026, chỉ đọc)
 
+> Bản chụp trước lần chạy 24 tháng. Kết quả chạy, nghiệm thu và đối chiếu bản cũ: xem `docs/nghiem-thu-24-thang.md`.
+
 Worktree `~/Documents/02-Du-an/nyc-taxi-merge`, nhánh `t2-merge-main`. Container `bi_mage_hoc` đang chạy, không dừng. Số liệu mục 3 và 5 lấy từ DB thử 2 tháng `tmp/gd4/taxi.duckdb` (mở chỉ đọc), vì DB chính chưa có bảng.
 
 ## 1. Git
