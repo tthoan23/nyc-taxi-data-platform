@@ -3,7 +3,8 @@ Block Mage (Custom, Python): nạp tăng dần Parquet Yellow Taxi và Taxi Zone
 
 - yellow_tripdata_YYYY-MM.parquet -> staging.yellow_trips (giữ tên cột gốc, kể cả Airport_fee).
 - taxi_zone_lookup.csv            -> staging.taxi_zone_lookup (mọi cột dạng text).
-- Mỗi dòng có thêm 3 cột truy vết: source_file, source_batch_id, ingested_at.
+- Mỗi dòng có thêm 4 cột truy vết: source_file, source_row_number (số dòng trong file, tính từ 0),
+  source_batch_id, ingested_at.
 - Đọc bằng SQL của DuckDB, không qua pandas.
 
 Nạp tăng dần theo audit.etl_metadata (mỗi nguồn một dòng):
@@ -62,7 +63,8 @@ OPTIONAL_COLS = {'cbd_congestion_fee'}
 
 TRIPS_DDL = ('create table if not exists staging.yellow_trips (\n'
              + ',\n'.join(f'    {n} {t}' for n, t in TRIP_COLS)
-             + ',\n    source_file varchar,\n    source_batch_id varchar,\n    ingested_at timestamp\n)')
+             + ',\n    source_file varchar,\n    source_row_number bigint,\n    source_batch_id varchar,\n    ingested_at timestamp\n)')
+TRIPS_ADD_ROW_NUMBER = 'alter table staging.yellow_trips add column if not exists source_row_number bigint'
 LOOKUP_DDL = """
 create table if not exists staging.taxi_zone_lookup (
     LocationID      varchar,
@@ -70,6 +72,7 @@ create table if not exists staging.taxi_zone_lookup (
     Zone            varchar,
     service_zone    varchar,
     source_file     varchar,
+    source_row_number bigint,
     source_batch_id varchar,
     ingested_at     timestamp
 )"""
@@ -179,13 +182,21 @@ def load_file(con, path, checksum, batch_id, run_id, cet):
     else:
         select_list = '*'
 
+    if trips:
+        # file_row_number chỉ dùng khi chèn; không đưa vào src để check_structure không coi là cột lạ
+        insert_src = f"read_parquet({lit(path)}, union_by_name = true, file_row_number = true)"
+        row_no = 'file_row_number'
+    else:
+        insert_src, row_no = src, 'null::bigint'
+
     con.begin()
     try:
         con.execute(f'delete from staging.{table} where source_file = ?', [fname])
         rows_loaded = con.execute(f"""
             insert into staging.{table} by name
-            select {select_list}, ? as source_file, ? as source_batch_id, now()::timestamp as ingested_at
-            from {src}
+            select {select_list}, ? as source_file, {row_no} as source_row_number,
+                   ? as source_batch_id, now()::timestamp as ingested_at
+            from {insert_src}
         """, [fname, batch_id]).fetchone()[0]
         if rows_loaded != file_rows:
             raise RuntimeError(f'{fname}: đọc {file_rows} dòng nhưng nạp {rows_loaded}')
@@ -257,7 +268,9 @@ def ingest_parquet(*args, **kwargs):
         with open(SCHEMA_SQL, encoding='utf-8') as f:
             con.execute(f.read())
         con.execute(TRIPS_DDL)
+        con.execute(TRIPS_ADD_ROW_NUMBER)   # bảng tạo từ bản cũ chưa có cột này
         con.execute(LOOKUP_DDL)
+        con.execute('alter table staging.taxi_zone_lookup add column if not exists source_row_number bigint')
         if full_refresh:
             con.execute("update audit.etl_metadata set lset = ? where source_name = 'yellow_trips'", [EPOCH])
         lset = con.execute("select lset from audit.etl_metadata where source_name = 'yellow_trips'").fetchone()[0]

@@ -1,0 +1,24 @@
+# Kho dữ liệu và dữ liệu thô: không commit
+*.duckdb
+*.duckdb.wal
+*.parquet
+data/raw/*
+!data/raw/.gitkeep
+data/export_parquet/*
+!data/export_parquet/.gitkeep
+tmp/*
+!tmp/.gitkeep
+
+# Mage và dbt sinh ra khi chạy
+mage_data/
+.mage_home/
+.mage_data/
+**/.logs/
+**/__pycache__/
+taxi_dbt/target/
+taxi_dbt/dbt_packages/
+taxi_dbt/logs/
+taxi_dbt/.user.yml
+
+.venv/
+.DS_Store

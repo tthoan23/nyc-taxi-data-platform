@@ -1,0 +1,11 @@
+version: 2
+
+sources:
+  - name: staging
+    description: 'Bảng thô do block ingest_parquet của Mage nạp vào schema staging'
+    schema: staging
+    tables:
+      - name: yellow_trips
+        description: 'Chuyến Yellow Taxi giữ nguyên tên cột gốc, kèm source_file, source_row_number, source_batch_id, ingested_at'
+      - name: taxi_zone_lookup
+        description: 'Bảng tra cứu 265 khu vực Taxi Zone của NYC (mọi cột dạng text)'

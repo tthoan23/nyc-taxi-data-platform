@@ -1,0 +1,10 @@
+dbt_taxi:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('DUCKDB_PATH', '/home/src/warehouse/taxi.duckdb') }}"
+      threads: 4
+      settings:
+        memory_limit: "3GB"
+        temp_directory: "/home/src/tmp"

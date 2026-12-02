@@ -1,8 +1,10 @@
 # Hệ thống BI Taxi: Mage (nạp dữ liệu, điều phối) + dbt + DuckDB, tất cả trong một container.
 services:
   mage:
-    # Mage 0.9.79, ghim theo digest, giống bản Olist (có sẵn dbt-duckdb 1.8.4, duckdb 1.0.0)
-    image: mageai/mageai@sha256:440970d14b6e1c66e879650c35564cf5125cbbed56032c0fb8337808fdf012fe
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: taxi_bi_mage:latest
     container_name: taxi-mage
     command: mage start taxi_etl
     user: "${UID:-1000}:${GID:-1000}"
