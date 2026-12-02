@@ -9,3 +9,11 @@ select * from {{ model }} where not coalesce({{ expression }}, false)
 {% test row_count_equals(model, expected) %}
 select count(*) as actual_rows from {{ model }} having count(*) <> {{ expected }}
 {% endtest %}
+
+{# Mỗi tổ hợp cột chỉ xuất hiện một lần: kiểm tra grain của bảng tổng hợp (mục 7.1) #}
+{% test unique_combination_of_columns(model, columns) %}
+select {{ columns | join(', ') }}, count(*) as n_rows
+from {{ model }}
+group by {{ columns | join(', ') }}
+having count(*) > 1
+{% endtest %}

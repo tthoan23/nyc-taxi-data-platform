@@ -130,12 +130,13 @@ def run_dbt_dds(*args, **kwargs):
         dbt(['seed'], base_vars)
         incremental = [m for m in dbt(['ls', '--resource-type', 'model', '--select', 'config.materialized:incremental',
                                        '--output', 'name', '--quiet']).stdout.split() if m and not m.startswith('[')]
-        dbt(['run', '--exclude'] + incremental + ['tag:acceptance'], base_vars)
+        dbt(['run', '--exclude'] + incremental + ['tag:agg', 'tag:acceptance'], base_vars)   # agg_* dựng sau khi Fact nạp xong
         for model in incremental:
             ids = all_files if (full_refresh or not table_exists(model)) else files
             for i, file_id in enumerate(ids):
                 flags = ['--full-refresh'] if (full_refresh and i == 0) else []
                 dbt(['run', '--select', model] + flags, dict(base_vars, source_file_ids=[file_id]))
+        dbt(['run', '--select', 'tag:agg'], base_vars)    # bảng tổng hợp mục 7.1 dựng lại từ Fact mới
         tested = dbt(['test', '--exclude', 'tag:acceptance'], base_vars, check=False)
         if log_batch:
             print(f'audit.test_log: {log_tests(log_batch, "STRUCTURE")} dòng cho batch {log_batch}')

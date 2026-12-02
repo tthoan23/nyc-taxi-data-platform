@@ -1,0 +1,115 @@
+version: 2
+
+# Bảng tổng hợp cho Power BI (GĐ5, báo cáo mục 7.1, A14, A21). Mọi test ở mức error.
+
+models:
+  - name: agg_pickup_daily
+    tests:
+      - unique_combination_of_columns:
+          columns: [pickup_date_key, pickup_location_key, vendor_key, payment_type_key, rate_code_key]
+    columns:
+      - name: pickup_date_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_date'), field: date_key}
+      - name: pickup_location_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_location'), field: location_key}
+      - name: vendor_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_vendor'), field: vendor_key}
+      - name: payment_type_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_payment_type'), field: payment_type_key}
+      - name: rate_code_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_rate_code'), field: rate_code_key}
+  - name: agg_pickup_hourly
+    tests:
+      - expression_is_true: {expression: "pickup_hour between 0 and 23"}
+      - unique_combination_of_columns:
+          columns: [pickup_date_key, pickup_hour, pickup_location_key, vendor_key]
+    columns:
+      - name: pickup_date_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_date'), field: date_key}
+      - name: pickup_hour
+        tests:
+          - not_null
+      - name: pickup_location_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_location'), field: location_key}
+      - name: vendor_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_vendor'), field: vendor_key}
+  - name: agg_dropoff_hourly
+    tests:
+      - expression_is_true: {expression: "dropoff_hour between 0 and 23"}
+      - unique_combination_of_columns:
+          columns: [dropoff_date_key, dropoff_hour, dropoff_location_key]
+    columns:
+      - name: dropoff_date_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_date'), field: date_key}
+      - name: dropoff_hour
+        tests:
+          - not_null
+      - name: dropoff_location_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_location'), field: location_key}
+  - name: agg_od_monthly
+    tests:
+      - unique_combination_of_columns:
+          columns: [month_date_key, pickup_location_key, dropoff_location_key]
+    columns:
+      - name: month_date_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_date'), field: date_key}
+      - name: pickup_location_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_location'), field: location_key}
+      - name: dropoff_location_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_location'), field: location_key}
+  - name: agg_profile_monthly
+    tests:
+      - unique_combination_of_columns:
+          columns: [month_date_key, rate_code_key, trip_profile_key]
+    columns:
+      - name: month_date_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_date'), field: date_key}
+      - name: rate_code_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_rate_code'), field: rate_code_key}
+      - name: trip_profile_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_trip_profile'), field: trip_profile_key}
+  - name: agg_quality_monthly
+    tests:
+      - unique_combination_of_columns:
+          columns: [month_date_key, vendor_key]
+    columns:
+      - name: month_date_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_date'), field: date_key}
+      - name: vendor_key
+        tests:
+          - not_null
+          - relationships: {to: ref('dim_vendor'), field: vendor_key}
