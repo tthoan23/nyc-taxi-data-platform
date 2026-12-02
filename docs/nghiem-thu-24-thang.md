@@ -142,3 +142,25 @@ Kết luận: Fact mới chứa trọn tập dòng của Fact cũ. Phần Fact m
 | **Cộng** | **4.096** |
 
 Kiểm tra: 84.423.471 − 3.624 − 403 − 58 = 84.419.386 dòng thỏa mọi điều kiện trừ `rn`; trừ tiếp 11 dòng trùng cho ra đúng 84.419.375. Trong 59 dòng TV03, 58 dòng không lỗi TV04, dòng còn lại đã nằm trong 5.468.851. Trong 3.810 dòng giờ trả trước giờ đón, 3.624 dòng không lỗi TV04, 186 dòng còn lại đã nằm trong 5.468.851.
+
+## 8. Bảng tổng hợp và xuất parquet (GĐ5)
+
+Sau lần chạy 24 tháng, tôi thêm 6 bảng `agg_*` (mục 7.1, cột ở A21) và block `export_parquet`, rồi chạy lại toàn bộ pipeline `nyc_taxi_etl_pipeline` bằng `mage run` trên cùng file `taxi_24m.duckdb`.
+
+| Bảng | Grain | Số dòng | File parquet |
+|---|---|---:|---:|
+| agg_pickup_daily | ngày đón × zone đón × Vendor × Payment × Rate Code | 1.465.096 | 64,7 MB |
+| agg_pickup_hourly | ngày đón × giờ đón × zone đón × Vendor | 4.128.824 | 147,3 MB |
+| agg_dropoff_hourly | ngày trả × giờ trả × zone trả | 3.134.080 | 10,4 MB |
+| agg_od_monthly | tháng × zone đón × zone trả | 834.467 | 11,9 MB |
+| agg_profile_monthly | tháng × Rate Code × Trip Profile | 4.294 | 0,2 MB |
+| agg_quality_monthly | tháng × Vendor | 82 | 0,01 MB |
+
+Cùng thư mục `data/export_parquet/` (tổng 225 MB) có 8 file dimension (`dim_date` … `dim_trip_profile`, `dim_location_geometry`) và `taxi_zones.topojson`. Fact không xuất.
+
+- **Dựng agg:** mỗi bảng 11–40 giây (2 luồng, 3 GB).
+- **Test:** thêm 47 test cho `agg_*` (grain duy nhất, khóa không NULL, khóa ngoại tới dimension, giờ 0–23, và singular test `agg_reconciliation`: tổng recorded, valid, revenue_eligible, pickup/dropoff_eligible, revenue_amount, recorded_amount của từng bảng bằng Fact). Tổng 139 test cấu trúc, đạt hết.
+- **Kiểm chéo:** doanh thu mỗi chuyến và tốc độ trung bình theo tháng tính từ `agg_pickup_daily` khớp tính trực tiếp từ Fact (khác nhau chỉ ở chữ số thập phân thứ 12 của số thực). `agg_quality_monthly` cộng lại ra Flex 15.703.126, `is_total_inconsistent` 15.497.906, `is_suspected_duplicate` 22, đúng bảng nghiệm thu.
+- **Chạy lại pipeline:** 5 phút 34 giây (11:57:20 – 12:02:54 UTC), 24 file staging bỏ qua vì không đổi (SKIPPED), Fact không bị động tới (vẫn 89.892.258 dòng), không batch nào lỗi. `audit.test_log` nay có 231 dòng `STRUCTURE` đạt: 92 của lần chạy đầu và 139 của lần chạy lại.
+- **Test Python:** 17 test đạt (`python -m unittest discover -s taxi_etl/tests`), gồm 3 test mới cho `export_parquet`.
+- File DuckDB sau khi thêm agg: 10,9 GiB (11,66 GB).
