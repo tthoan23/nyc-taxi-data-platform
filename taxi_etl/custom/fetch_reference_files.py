@@ -148,5 +148,6 @@ def fetch_reference_files(*args, **kwargs):
 
 
 @test
-def test_output(output, *args) -> None:
-    assert output is not None and len(output) == len(REFERENCE_FILES), 'Thiếu file tham chiếu'
+def test_output(*outputs) -> None:
+    # Mage giải list kết quả thành từng đối số khi chạy test (trong scheduler), nên gom lại bằng *outputs
+    assert len(outputs) == len(REFERENCE_FILES) and all(o is not None for o in outputs), 'Thiếu file tham chiếu'
