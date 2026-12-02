@@ -1,10 +1,18 @@
 """
-Block Mage (Custom, Python): chạy dbt seed + dbt run, rồi đóng batch nạp là SUCCESS.
+Block Mage (Custom, Python): chạy dbt seed, run, test rồi đóng đúng các batch mà lần chạy này xử lý.
 
-Thứ tự model: intermediate.clean_yellow_taxi_trip, audit.duplicate_log, rồi dim/fact trong schema dwh.
-Batch do ingest_parquet mở ở trạng thái INGESTED; chỉ khi dbt chạy xong mới chuyển sang SUCCESS.
-Từ GĐ2: schema dwh gồm các dimension (Fact được thêm ở GĐ3).
+Các bước:
+  1. Chụp danh sách batch đang INGESTED và các source_file_id của chúng (batch_ids, source_file_ids).
+     Batch nạp thêm sau thời điểm chụp không bị đóng nhầm.
+  2. dbt seed; dbt run cho mọi model, trừ model incremental.
+  3. Với mỗi model incremental (Fact): chạy từng file một, dbt run --select <model> --vars
+     '{"source_file_ids": [id], "batch_ids": [...]}'. Fact xóa rồi chèn lại theo source_file_id, không dùng
+     mốc thời gian; chạy từng file giữ bộ nhớ nhỏ và nối theo thứ tự thời gian. Model chưa có bảng thì
+     dựng từ mọi file trong staging. full_refresh = true dựng lại từ đầu.
+  4. dbt test. Tất cả qua thì chuyển ĐÚNG các batch đã chụp sang SUCCESS.
+Nếu có bước lỗi: lần chạy (etl_run) ghi FAILED kèm lỗi, batch giữ INGESTED để lần sau chạy lại.
 """
+import json
 import os
 import subprocess
 
@@ -17,45 +25,87 @@ if 'test' not in globals():
 
 DBT_DIR = os.environ.get('DBT_PROJECT_DIR', '/home/src/taxi_dbt')
 DUCKDB_PATH = os.environ.get('DUCKDB_PATH', '/home/src/warehouse/taxi.duckdb')
+EXPECTED_DWH = {'dim_date', 'dim_time', 'dim_location', 'dim_vendor', 'dim_rate_code', 'dim_payment_type',
+                'dim_trip_profile', 'dim_location_geometry'}   # Fact được thêm ở GĐ3
 
 
-def close_batch(status, error=None):
-    """Đổi mọi batch đang INGESTED (và lần chạy của chúng) sang SUCCESS hoặc FAILED.
+def dbt(args, vars_=None):
+    cmd = ['dbt'] + args + (['--vars', json.dumps(vars_)] if vars_ else [])
+    env = dict(os.environ, DBT_PROFILES_DIR=DBT_DIR)
+    result = subprocess.run(cmd, cwd=DBT_DIR, env=env, capture_output=True, text=True)
+    print(result.stdout)
+    if result.returncode != 0:
+        raise RuntimeError(f"Lệnh {' '.join(cmd)} thất bại:\n{result.stderr or result.stdout}")
+    return result.stdout
 
-    dbt luôn dựng từ toàn bộ staging nên một lần dbt xong là phủ mọi batch đã nạp trước đó."""
+
+def snapshot():
+    """Batch đang INGESTED và các file (source_file_id) mà chúng đã nạp."""
+    con = duckdb.connect(DUCKDB_PATH, read_only=True)
+    try:
+        batches = [b for (b,) in con.execute(
+            "select batch_id from audit.etl_batch where status = 'INGESTED' order by batch_seq").fetchall()]
+        files = []
+        if batches:
+            files = [f for (f,) in con.execute(
+                "select distinct source_file_id from staging.yellow_trips where source_batch_id in "
+                f"({','.join('?' for _ in batches)}) order by 1", batches).fetchall()]
+        all_files = [f for (f,) in con.execute(
+            'select distinct source_file_id from staging.yellow_trips order by 1').fetchall()]
+        return batches, files, all_files
+    finally:
+        con.close()
+
+
+def table_exists(name):
+    con = duckdb.connect(DUCKDB_PATH, read_only=True)
+    try:
+        return con.execute('select count(*) from information_schema.tables where table_name = ?', [name]).fetchone()[0] > 0
+    finally:
+        con.close()
+
+
+def finish(batches, status, error=None):
+    """Đổi trạng thái đúng các batch trong danh sách (và lần chạy của chúng)."""
+    if not batches:
+        return
+    marks = ','.join('?' for _ in batches)
     con = duckdb.connect(DUCKDB_PATH)
     try:
-        con.execute("update audit.etl_batch set status = ?, ended_at = now() where status = 'INGESTED'", [status])
-        con.execute("""
-            update audit.etl_run set status = ?, ended_at = now(), error_message = ?
-            where status = 'INGESTED'
-        """, [status, error])
+        if status == 'SUCCESS':
+            con.execute(f"update audit.etl_batch set status = 'SUCCESS', ended_at = now() where batch_id in ({marks})", batches)
+        con.execute(f"""update audit.etl_run set status = ?, ended_at = now(), error_message = ?
+                        where batch_id in ({marks}) and status = 'INGESTED'""", [status, error] + batches)
     finally:
         con.close()
 
 
 @custom
 def run_dbt_dds(*args, **kwargs):
-    env = os.environ.copy()
-    env['DBT_PROFILES_DIR'] = DBT_DIR
-
-    for cmd in [['dbt', 'seed'], ['dbt', 'run']]:
-        result = subprocess.run(cmd, cwd=DBT_DIR, env=env, capture_output=True, text=True)
-        print(result.stdout)
-        if result.returncode != 0:
-            msg = f"Lệnh {' '.join(cmd)} thất bại:\n{result.stderr or result.stdout}"
-            close_batch('FAILED', msg[:2000])
-            raise RuntimeError(msg)
-
-    close_batch('SUCCESS')
+    full_refresh = str(kwargs.get('full_refresh', 'false')).lower() == 'true'
+    batches, files, all_files = snapshot()
+    base_vars = {'batch_ids': batches}
+    try:
+        dbt(['seed'], base_vars)
+        incremental = [m for m in dbt(['ls', '--resource-type', 'model', '--select', 'config.materialized:incremental',
+                                       '--output', 'name', '--quiet']).split() if m and not m.startswith('[')]
+        dbt(['run'] + (['--exclude'] + incremental if incremental else []), base_vars)
+        for model in incremental:
+            ids = all_files if (full_refresh or not table_exists(model)) else files
+            for i, file_id in enumerate(ids):
+                flags = ['--full-refresh'] if (full_refresh and i == 0) else []
+                dbt(['run', '--select', model] + flags, dict(base_vars, source_file_ids=[file_id]))
+        dbt(['test'], base_vars)
+    except Exception as ex:
+        finish(batches, 'FAILED', str(ex)[:2000])    # batch giữ INGESTED để chạy lại
+        raise
+    finish(batches, 'SUCCESS')
 
     con = duckdb.connect(DUCKDB_PATH, read_only=True)
     try:
         return con.execute("""
-            select table_schema, table_name
-            from information_schema.tables
-            where table_schema in ('intermediate', 'dwh', 'audit')
-            order by table_schema, table_name
+            select table_schema, table_name from information_schema.tables
+            where table_schema in ('intermediate', 'dwh', 'audit') order by table_schema, table_name
         """).df()
     finally:
         con.close()
@@ -64,7 +114,5 @@ def run_dbt_dds(*args, **kwargs):
 @test
 def test_output(output, *args) -> None:
     assert output is not None, 'Output is undefined'
-    expected = {'dim_date', 'dim_time', 'dim_location', 'dim_vendor', 'dim_rate_code', 'dim_payment_type',
-                'dim_trip_profile', 'dim_location_geometry'}
-    missing = expected - set(output['table_name'].values)
-    assert not missing, f'Thiếu bảng trong dwh: {sorted(missing)}'   # Fact được thêm ở GĐ3
+    missing = EXPECTED_DWH - set(output['table_name'].values)
+    assert not missing, f'Thiếu bảng trong dwh: {sorted(missing)}'

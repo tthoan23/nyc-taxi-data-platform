@@ -92,3 +92,17 @@ create table if not exists audit.data_profile (
     profiled_at             timestamp default current_timestamp,
     primary key (batch_id, source_file)
 );
+
+-- File tham chiếu tải từ TLC (Taxi Zones Lookup, Taxi Zones Boundary): nguồn, checksum, lần kiểm tra gần nhất.
+create table if not exists audit.reference_file (
+    source_name        varchar primary key,        -- tên file trong data/raw
+    url                varchar not null,
+    local_path         varchar not null,
+    sha256             varchar not null,
+    size_bytes         bigint not null,
+    http_etag          varchar,
+    http_last_modified varchar,
+    action             varchar not null,           -- DOWNLOADED (tải trong lần chạy này) hoặc EXISTING (đã có sẵn, đã kiểm)
+    first_seen_at      timestamp not null,
+    checked_at         timestamp not null
+);

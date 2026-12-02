@@ -1,0 +1,28 @@
+version: 2
+
+# Khóa của các dimension nạp từ seed (báo cáo mục 5.8). Test relationships thêm ở GĐ4.
+seeds:
+  - name: dim_vendor
+    columns:
+      - name: vendor_key
+        tests: [unique, not_null]
+      - name: vendor_id
+        tests: [unique]            # NULL chỉ ở khóa 0 (Missing)
+  - name: dim_rate_code
+    columns:
+      - name: rate_code_key
+        tests: [unique, not_null]
+      - name: rate_code_id
+        tests: [unique]
+  - name: dim_payment_type
+    columns:
+      - name: payment_type_key
+        tests: [unique, not_null]
+      - name: payment_type_id
+        tests: [unique]
+  - name: dim_location
+    columns:
+      - name: location_key
+        tests: [unique, not_null]
+      - name: location_id
+        tests: [unique]

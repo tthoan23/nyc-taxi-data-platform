@@ -4,7 +4,7 @@ Mage + dbt + DuckDB trong Docker. Dữ liệu NYC Yellow Taxi 01/2024–12/2025.
 ## Cấu trúc thư mục
 | Thư mục | Nội dung |
 |---|---|
-| `taxi_etl/` | Project Mage: `custom/ingest_parquet.py` (nạp staging), `custom/run_dbt_dds.py` (chạy dbt), `pipelines/` |
+| `taxi_etl/` | Project Mage: `custom/fetch_reference_files.py`, `ingest_parquet.py` (nạp staging), `build_location_geometry.py`, `run_dbt_dds.py` (dbt seed/run/test), `pipelines/`, `tests/` |
 | `taxi_dbt/` | Project dbt: `models/intermediate` (làm sạch), `models/dwh` (dim, fact), `seeds/` |
 | `sql/`, `scripts/` | SQL khởi tạo schema audit, truy vấn kiểm tra, script phụ |
 | `data/raw/` | 24 file `yellow_tripdata_YYYY-MM.parquet` và `taxi_zone_lookup.csv` (không commit) |
@@ -22,7 +22,12 @@ Nạp tăng dần theo `audit.etl_metadata` (LSET/CET) và checksum SHA-256: fil
 Batch ở trạng thái `INGESTED` sau khi nạp, chuyển `SUCCESS` khi dbt chạy xong.
 
 ## Chạy
-1. Copy dữ liệu từ Drive nhóm (`02_Do an Taxi/Data Profilling/Data`) vào `data/raw/`.
+1. Dữ liệu vào `data/raw/`:
+   - 24 file `yellow_tripdata_YYYY-MM.parquet`: copy từ Drive nhóm (`02_Do an Taxi/Data Profilling/Data`).
+   - `taxi_zone_lookup.csv` và `taxi_zones.zip` (shapefile): block `fetch_reference_files` tự tải từ TLC
+     (`d37ci6vzurychx.cloudfront.net/misc`), kiểm tra cấu trúc và ghi URL, SHA-256 vào `audit.reference_file`.
+     Không tải được (mất mạng) thì tải tay hai file này từ trang TLC Trip Record Data vào `data/raw/` rồi chạy lại;
+     block sẽ kiểm tra và ghi checksum. Tải lại bằng `--runtime-vars '{"force_download":"true"}'`.
 2. `docker compose up -d --build`, mở http://localhost:6789.
 3. Pipeline `nyc_taxi_etl_pipeline` = ingest + dbt. Pipeline `ingest_taxi` chỉ nạp staging.
    - Chạy đủ: `docker compose exec mage mage run taxi_etl nyc_taxi_etl_pipeline`

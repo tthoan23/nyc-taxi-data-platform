@@ -9,3 +9,12 @@ sources:
         description: 'Chuyến Yellow Taxi giữ nguyên tên cột gốc, kèm source_file, source_row_number, source_batch_id, ingested_at'
       - name: taxi_zone_lookup
         description: 'Bảng tra cứu 265 khu vực Taxi Zone của NYC (mọi cột dạng text)'
+
+  - name: dwh_python
+    description: 'Bảng của schema dwh do block Mage dựng bằng GeoPandas (không phải model dbt)'
+    schema: dwh
+    tables:
+      - name: dim_location_geometry
+        columns:
+          - name: location_key
+            tests: [unique, not_null]

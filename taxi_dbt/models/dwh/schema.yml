@@ -1,0 +1,19 @@
+version: 2
+
+models:
+  - name: dim_date
+    columns:
+      - name: date_key
+        tests: [unique, not_null]
+      - name: full_date
+        tests: [unique]            # NULL chỉ ở khóa 0
+  - name: dim_time
+    columns:
+      - name: time_key
+        tests: [unique, not_null]
+      - name: minute_of_day
+        tests: [unique]
+  - name: dim_trip_profile
+    columns:
+      - name: trip_profile_key
+        tests: [unique, not_null]

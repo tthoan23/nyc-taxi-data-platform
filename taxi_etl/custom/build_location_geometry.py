@@ -9,7 +9,8 @@ Block Mage (Custom, Python): dựng dwh.dim_location_geometry từ shapefile b�
 - Xuất TopoJSON cho Shape Map của Power BI (thuộc tính: location_key, zone_name, borough_name).
 
 Biến của pipeline (đều tùy chọn):
-  shapefile_zip  mặc định /home/src/data/raw/taxi_zones.zip
+  raw_dir        mặc định /home/src/data/raw (file taxi_zones.zip do block fetch_reference_files đưa vào)
+  shapefile_zip  mặc định <raw_dir>/taxi_zones.zip
   topojson_path  mặc định /home/src/data/export_parquet/taxi_zones.topojson
 """
 import os
@@ -74,7 +75,8 @@ def build_tables(zones):
 
 @custom
 def build_location_geometry(*args, **kwargs):
-    zip_path = kwargs.get('shapefile_zip', '/home/src/data/raw/taxi_zones.zip')
+    raw_dir = kwargs.get('raw_dir', '/home/src/data/raw')
+    zip_path = kwargs.get('shapefile_zip', os.path.join(raw_dir, 'taxi_zones.zip'))
     topo_path = kwargs.get('topojson_path', '/home/src/data/export_parquet/taxi_zones.topojson')
     zones = load_zones(zip_path)
     df, topo_src = build_tables(zones)
