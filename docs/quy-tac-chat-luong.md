@@ -51,15 +51,16 @@ Mỗi cột đếm là 0/1 và **không bao giờ NULL**; cờ chất lượng �
 | `tip_eligible_count` | Tip Eligible | 30.186.249 / 30.337.849 / 60.524.098 |
 | `dropoff_eligible_count` | Drop-off Eligible | 41.156.171 / 48.176.273 / 89.332.444 |
 
-13 cờ: `is_flex_fare` (TV13), `is_cbd_applicable` (TV17), `is_pickup_mappable`, `is_dropoff_mappable` (TV15), `is_negative_fare`, `is_negative_total` (TV05), `is_invalid_duration` (TV10), `is_distance_outlier` (TV09), `is_speed_outlier` (TV10), `is_passenger_unknown` (TV12), `is_total_inconsistent` (TV08), `is_fee_component_missing` (TV13, A16), `is_suspected_duplicate` (TV02). Đếm từng cờ theo tháng và Vendor: `dwh.agg_quality_monthly`.
+13 cờ: `is_flex_fare` (TV13), `is_cbd_applicable` (TV17), `is_pickup_mappable`, `is_dropoff_mappable` (TV15), `is_negative_fare`, `is_negative_total` (TV05), `is_invalid_duration` (TV10), `is_distance_outlier` (TV09), `is_speed_outlier` (TV10), `is_passenger_unknown` (TV12), `is_total_inconsistent` (TV08), `is_fee_component_missing` (TV13, A16), `is_suspected_duplicate` (TV02). Đếm từng cờ theo tháng và Vendor: `olap.agg_quality_monthly`.
 
 ## 4. Kiểm thử
 
-Thực hiện trong `run_dbt_dds` (Mage), kết quả mỗi test ghi vào `audit.test_log` (cột `suite`).
+Thực hiện trong pipeline Mage (`run_dbt_dds` và `test_olap`), kết quả mỗi test ghi vào `audit.test_log` (cột `suite`).
 
 | Bộ | Mức | Nội dung | Kết quả trên 24 tháng |
 |---|---|---|---|
-| `STRUCTURE` | error | Khóa duy nhất và not null; khóa ngoại của Fact và `agg_*` tới dimension; số dòng dimension; ràng buộc từng dòng của Fact (cột đếm không NULL, `pickup_eligible_count = recorded_trip_count`, Passenger/Speed/Tip Eligible ≤ Valid, `quality_issue_count` bằng tổng các cờ loại Lỗi); grain của `agg_*`; singular test `agg_reconciliation` (tổng `agg_*` bằng Fact) | đạt toàn bộ (139 test) |
+| `STRUCTURE` | error | Khóa duy nhất và not null; khóa ngoại của Fact tới dimension; số dòng dimension; ràng buộc từng dòng của Fact (cột đếm không NULL, `pickup_eligible_count = recorded_trip_count`, Passenger/Speed/Tip Eligible ≤ Valid, `quality_issue_count` bằng tổng các cờ loại Lỗi). Chạy trong `run_dbt_dds` | 92/92 đạt |
+| `OLAP` | error | Schema `olap`: grain của `agg_*` và `cube_*`, khóa không NULL, khóa ngoại tới dimension, giờ 0–23, nhãn `date_level`/`geo_level`, `olap_manifest`; singular test `agg_reconciliation` (tổng mỗi `agg_*` bằng Fact) và `cube_reconciliation` (mỗi grouping set của cube cộng lại bằng Fact). Chạy trong block `test_olap`, lỗi thì không xuất parquet | 60/60 đạt |
 | `ACCEPTANCE` | warn | `tests/acceptance_profiling.sql` đối soát số liệu profiling của báo cáo với staging và Fact, kết quả chi tiết ở `audit.acceptance_check`. Chỉ chạy một lần khi nạp đủ 24 tháng (`run_acceptance=true`) | 6 lệch, đều do 64 dòng TV03/TV01; xem `docs/nghiem-thu-24-thang.md` |
 
 Test Python (Mage): `python -m unittest discover -s taxi_etl/tests` trong container.

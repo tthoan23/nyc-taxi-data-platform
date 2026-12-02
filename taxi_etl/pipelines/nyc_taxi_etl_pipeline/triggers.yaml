@@ -1,13 +1,17 @@
-# Trigger Run@once (Topic 3, bước 5): chạy pipeline đúng một lần ngay khi scheduler đồng bộ file này.
-# Chạy lại: tạo trigger @once mới trên giao diện Mage (Triggers > Run@once) hoặc dùng `mage run` ở dòng lệnh.
 triggers:
-- name: run_once_olap_export
-  schedule_type: time
+- description: "D\u1EF1ng schema olap (agg_*, cube_*), ki\u1EC3m th\u1EED, xu\u1EA5\
+    t parquet cho Power BI"
+  envs: []
+  last_enabled_at: 2026-12-02 12:19:16.206289+00:00
+  name: run_once_olap_export_v2
+  pipeline_uuid: nyc_taxi_etl_pipeline
   schedule_interval: '@once'
+  schedule_type: time
+  settings:
+    allow_blocks_to_fail: false
+    skip_if_previous_running: true
+  sla: null
   start_time: 2026-12-02 00:00:00
   status: active
+  token: null
   variables: {}
-  settings:
-    skip_if_previous_running: true
-    allow_blocks_to_fail: false
-  description: Dựng schema olap (agg_*, cube_*), kiểm thử, xuất parquet cho Power BI
