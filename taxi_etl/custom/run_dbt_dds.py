@@ -3,6 +3,7 @@ Block Mage (Custom, Python): chạy dbt seed + dbt run, rồi đóng batch nạp
 
 Thứ tự model: intermediate.clean_yellow_taxi_trip, audit.duplicate_log, rồi dim/fact trong schema dwh.
 Batch do ingest_parquet mở ở trạng thái INGESTED; chỉ khi dbt chạy xong mới chuyển sang SUCCESS.
+Từ GĐ2: schema dwh gồm các dimension (Fact được thêm ở GĐ3).
 """
 import os
 import subprocess
@@ -19,22 +20,16 @@ DUCKDB_PATH = os.environ.get('DUCKDB_PATH', '/home/src/warehouse/taxi.duckdb')
 
 
 def close_batch(status, error=None):
-    """Đổi batch INGESTED gần nhất (và lần chạy của nó) sang SUCCESS hoặc FAILED."""
+    """Đổi mọi batch đang INGESTED (và lần chạy của chúng) sang SUCCESS hoặc FAILED.
+
+    dbt luôn dựng từ toàn bộ staging nên một lần dbt xong là phủ mọi batch đã nạp trước đó."""
     con = duckdb.connect(DUCKDB_PATH)
     try:
-        row = con.execute("""
-            select batch_id from audit.etl_batch where status = 'INGESTED'
-            order by batch_seq desc limit 1
-        """).fetchone()
-        if row is None:
-            return
-        batch_id = row[0]
-        con.execute("update audit.etl_batch set status = ?, ended_at = now() where batch_id = ?",
-                    [status, batch_id])
+        con.execute("update audit.etl_batch set status = ?, ended_at = now() where status = 'INGESTED'", [status])
         con.execute("""
             update audit.etl_run set status = ?, ended_at = now(), error_message = ?
-            where batch_id = ? and status = 'INGESTED'
-        """, [status, error, batch_id])
+            where status = 'INGESTED'
+        """, [status, error])
     finally:
         con.close()
 
@@ -69,4 +64,7 @@ def run_dbt_dds(*args, **kwargs):
 @test
 def test_output(output, *args) -> None:
     assert output is not None, 'Output is undefined'
-    assert 'fact_taxi_trip' in output['table_name'].values, 'Thiếu bảng dwh.fact_taxi_trip'
+    expected = {'dim_date', 'dim_time', 'dim_location', 'dim_vendor', 'dim_rate_code', 'dim_payment_type',
+                'dim_trip_profile', 'dim_location_geometry'}
+    missing = expected - set(output['table_name'].values)
+    assert not missing, f'Thiếu bảng trong dwh: {sorted(missing)}'   # Fact được thêm ở GĐ3

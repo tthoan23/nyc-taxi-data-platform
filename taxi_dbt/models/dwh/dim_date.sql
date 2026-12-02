@@ -1,37 +1,54 @@
-WITH date_spine AS (
-    SELECT unnest(generate_series(DATE '2024-01-01', DATE '2025-12-31', INTERVAL 1 DAY))::DATE AS full_date
+-- Dim Date (mục 5.2): 731 ngày 2024-2025, ngày 01/01/2026 (chuyến đón cuối năm trả sau nửa đêm) và khóa 0 Missing.
+-- is_holiday theo lịch nghỉ lễ liên bang Mỹ: 11 ngày mỗi năm và 01/01/2026. Type 0.
+with spine as (
+    select unnest(generate_series(date '2024-01-01', date '2026-01-01', interval 1 day))::date as full_date
+),
+holidays(full_date, holiday_name) as (
+    values
+        (date '2024-01-01', 'New Year''s Day'), (date '2024-01-15', 'Martin Luther King Jr. Day'),
+        (date '2024-02-19', 'Washington''s Birthday'), (date '2024-05-27', 'Memorial Day'),
+        (date '2024-06-19', 'Juneteenth National Independence Day'), (date '2024-07-04', 'Independence Day'),
+        (date '2024-09-02', 'Labor Day'), (date '2024-10-14', 'Columbus Day'),
+        (date '2024-11-11', 'Veterans Day'), (date '2024-11-28', 'Thanksgiving Day'),
+        (date '2024-12-25', 'Christmas Day'),
+        (date '2025-01-01', 'New Year''s Day'), (date '2025-01-20', 'Martin Luther King Jr. Day'),
+        (date '2025-02-17', 'Washington''s Birthday'), (date '2025-05-26', 'Memorial Day'),
+        (date '2025-06-19', 'Juneteenth National Independence Day'), (date '2025-07-04', 'Independence Day'),
+        (date '2025-09-01', 'Labor Day'), (date '2025-10-13', 'Columbus Day'),
+        (date '2025-11-11', 'Veterans Day'), (date '2025-11-27', 'Thanksgiving Day'),
+        (date '2025-12-25', 'Christmas Day'),
+        (date '2026-01-01', 'New Year''s Day')
 )
-SELECT
-    0 AS date_key,
-    NULL::DATE AS full_date,
-    0 AS year,
-    0 AS quarter,
-    0 AS month,
-    0 AS day,
-    0 AS day_of_week,
-    'Unknown' AS day_name,
-    FALSE AS is_weekend,
-    FALSE AS is_holiday
-UNION ALL
-SELECT
-    CAST(strftime(full_date, '%Y%m%d') AS INTEGER) AS date_key,
-    full_date,
-    EXTRACT(YEAR FROM full_date)::INTEGER AS year,
-    EXTRACT(QUARTER FROM full_date)::INTEGER AS quarter,
-    EXTRACT(MONTH FROM full_date)::INTEGER AS month,
-    EXTRACT(DAY FROM full_date)::INTEGER AS day,
-    EXTRACT(ISODOW FROM full_date)::INTEGER AS day_of_week,
-    strftime(full_date, '%A') AS day_name,
-    CASE WHEN EXTRACT(ISODOW FROM full_date) IN (6, 7) THEN TRUE ELSE FALSE END AS is_weekend,
-    CASE
-        WHEN full_date IN (
-            DATE '2024-01-01', DATE '2024-01-15', DATE '2024-02-19', DATE '2024-05-27',
-            DATE '2024-06-19', DATE '2024-07-04', DATE '2024-09-02', DATE '2024-10-14',
-            DATE '2024-11-11', DATE '2024-11-28', DATE '2024-12-25',
-            DATE '2025-01-01', DATE '2025-01-20', DATE '2025-02-17', DATE '2025-05-26',
-            DATE '2025-06-19', DATE '2025-07-04', DATE '2025-09-01', DATE '2025-10-13',
-            DATE '2025-11-11', DATE '2025-11-27', DATE '2025-12-25'
-        ) THEN TRUE
-        ELSE FALSE
-    END AS is_holiday
-FROM date_spine
+select
+    0::integer as date_key,
+    null::date as full_date,
+    null::integer as day_of_month,
+    null::integer as day_of_week_number,
+    'Missing' as day_of_week_name,
+    null::integer as month_number,
+    'Missing' as month_name,
+    null::integer as quarter_number,
+    null::integer as calendar_year,
+    'Missing' as year_month,
+    'Missing' as year_quarter,
+    false as is_weekend,
+    false as is_holiday,
+    null::varchar as holiday_name
+union all
+select
+    cast(strftime(s.full_date, '%Y%m%d') as integer),
+    s.full_date,
+    extract(day from s.full_date)::integer,
+    extract(isodow from s.full_date)::integer,
+    strftime(s.full_date, '%A'),
+    extract(month from s.full_date)::integer,
+    strftime(s.full_date, '%B'),
+    extract(quarter from s.full_date)::integer,
+    extract(year from s.full_date)::integer,
+    strftime(s.full_date, '%Y-%m'),
+    extract(year from s.full_date)::varchar || '-Q' || extract(quarter from s.full_date)::varchar,
+    extract(isodow from s.full_date) in (6, 7),
+    h.full_date is not null,
+    h.holiday_name
+from spine s
+left join holidays h using (full_date)

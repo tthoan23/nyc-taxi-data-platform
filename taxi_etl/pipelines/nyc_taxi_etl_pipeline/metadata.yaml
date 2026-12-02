@@ -5,7 +5,7 @@ blocks:
     file_source:
       path: custom/ingest_parquet.py
   downstream_blocks: 
-  - run_dbt_dds
+  - build_location_geometry
   executor_config: null
   executor_type: local_python
   has_callback: false
@@ -17,6 +17,25 @@ blocks:
   type: custom
   upstream_blocks: []
   uuid: ingest_parquet
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    file_source:
+      path: custom/build_location_geometry.py
+  downstream_blocks: 
+  - run_dbt_dds
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: build_location_geometry
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: custom
+  upstream_blocks: 
+  - ingest_parquet
+  uuid: build_location_geometry
 - all_upstream_blocks_executed: true
   color: null
   configuration:
@@ -33,7 +52,7 @@ blocks:
   timeout: null
   type: custom
   upstream_blocks: 
-  - ingest_parquet
+  - build_location_geometry
   uuid: run_dbt_dds
 cache_block_output_in_memory: false
 callbacks: []

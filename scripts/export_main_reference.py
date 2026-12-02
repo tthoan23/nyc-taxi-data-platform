@@ -52,7 +52,7 @@ if 'dds.fact_taxi_trip' in have and 'dds.dim_vendor' in have:
         rows.append(('fact_by_month_vendor', 'dds.fact_taxi_trip', ym, v, 'total_amount_sum', rev))
 
 with open(out_path, 'w', newline='', encoding='utf-8') as f:
-    w = csv.writer(f)
+    w = csv.writer(f, lineterminator='\n')
     w.writerow(['section', 'object', 'year_month', 'vendor_id', 'metric', 'value'])
     w.writerows(rows)
 print(f'Đã ghi {len(rows)} dòng vào {out_path}')

@@ -1,41 +1,23 @@
-WITH pax_groups AS (
-    SELECT * FROM (VALUES
-        (1, 'Unknown / 0 Pax'),
-        (2, 'Solo (1 Pax)'),
-        (3, 'Couple (2 Pax)'),
-        (4, 'Group (3+ Pax)')
-    ) AS t(pax_id, passenger_group)
+-- Dim Trip Profile (mục 5.7, 5.8): junk dimension 4 x 6 x 3 = 72 tổ hợp và khóa 0 Missing. Type 0.
+-- trip_profile_key = (passenger_order - 1) * 18 + (distance_order - 1) * 3 + saf_order, từ 1 đến 72.
+-- Các cột *_order cũng là cột sắp xếp trong Power BI.
+with passenger(passenger_order, passenger_group) as (
+    values (1, 'Solo'), (2, 'Small Group'), (3, 'Large Group'), (4, 'Unknown')
 ),
-dist_groups AS (
-    SELECT * FROM (VALUES
-        (1, 'Short (< 2 mi)'),
-        (2, 'Medium (2 - 5 mi)'),
-        (3, 'Long (5 - 15 mi)'),
-        (4, 'Extra Long (> 15 mi)'),
-        (5, 'Airport Flat/Long'),
-        (6, 'Invalid / Zero')
-    ) AS t(dist_id, distance_bucket)
+distance(distance_order, distance_band) as (
+    values (1, 'Short'), (2, 'Medium'), (3, 'Long'), (4, 'Very Long'), (5, 'Outlier'), (6, 'Invalid')
 ),
-flag_groups AS (
-    SELECT * FROM (VALUES
-        (1, 'N', 'Real-time Meter'),
-        (2, 'Y', 'Store and Forward'),
-        (3, 'U', 'Unknown Flag')
-    ) AS t(flag_id, store_and_fwd_code, store_and_fwd_desc)
+saf(saf_order, store_and_forward) as (
+    values (1, 'Y'), (2, 'N'), (3, 'Unknown')
 )
-SELECT
-    0 AS trip_profile_key,
-    'Unknown' AS passenger_group,
-    'Unknown' AS distance_bucket,
-    'U' AS store_and_fwd_code,
-    'Unknown Flag' AS store_and_fwd_desc
-UNION ALL
-SELECT
-    ((p.pax_id - 1) * 18 + (d.dist_id - 1) * 3 + f.flag_id) AS trip_profile_key,
-    p.passenger_group,
-    d.distance_bucket,
-    f.store_and_fwd_code,
-    f.store_and_fwd_desc
-FROM pax_groups p
-CROSS JOIN dist_groups d
-CROSS JOIN flag_groups f
+select 0::integer as trip_profile_key,
+       'Missing' as passenger_group, 0::integer as passenger_order,
+       'Missing' as distance_band, 0::integer as distance_order,
+       'Missing' as store_and_forward, 0::integer as saf_order
+union all
+select
+    ((p.passenger_order - 1) * 18 + (d.distance_order - 1) * 3 + s.saf_order)::integer,
+    p.passenger_group, p.passenger_order::integer,
+    d.distance_band, d.distance_order::integer,
+    s.store_and_forward, s.saf_order::integer
+from passenger p cross join distance d cross join saf s
