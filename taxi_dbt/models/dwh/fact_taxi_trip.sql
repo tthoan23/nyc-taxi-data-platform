@@ -112,9 +112,9 @@ flagged as (
          or (cbd_applicable and cbd_congestion_fee is null)) as is_fee_component_missing,        -- TV13
         false as is_suspected_duplicate,                       -- TV02: macro reconcile_suspected_duplicates đặt sau khi chèn
         -- Các tập dòng tính KPI (mục 4.6), cột đếm 0/1
-        (in_valid and passenger_count between 1 and 6) as in_passenger,                          -- TV12
-        (in_valid and trip_duration_seconds >= 60 and trip_distance >= 0.1 and trip_speed_mph <= 80) as in_speed,   -- TV10
-        (in_valid and payment_type = 1 and fare_amount >= 3 and tip_amount >= 0) as in_tip,      -- TV11
+        coalesce(in_valid and passenger_count between 1 and 6, false) as in_passenger,           -- TV12 (cột đếm không NULL)
+        coalesce(in_valid and trip_duration_seconds >= 60 and trip_distance >= 0.1 and trip_speed_mph <= 80, false) as in_speed,   -- TV10
+        coalesce(in_valid and payment_type = 1 and fare_amount >= 3 and tip_amount >= 0, false) as in_tip,      -- TV11
         coalesce(total_amount > 0 and total_amount <= 1000 and fare_amount >= 0 and fare_amount <= 1000
                  and coalesce(payment_type, -1) not in (3, 4), false) as in_revenue              -- TV05, TV06, TV07
     from measured
