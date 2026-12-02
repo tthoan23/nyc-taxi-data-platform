@@ -1,37 +1,38 @@
-SELECT count(*) AS n_staging FROM staging.yellow_trips;
+-- Kiểm tra chất lượng sau khi chạy pipeline (chỉ đọc). Chạy: python scripts/query.py sql/check_quality.sql
+-- Quy tắc: docs/quy-tac-chat-luong.md. Kỳ vọng trên 24 tháng ghi ở cuối mỗi câu.
 
-SELECT source_file, count(*) AS n_rows FROM staging.yellow_trips GROUP BY 1 ORDER BY 1;
+-- 1. Staging = Fact + TV03 + TV01 (89.892.322 = 89.892.258 + 59 + 5)
+select (select count(*) from staging.yellow_trips) as staging,
+       (select count(*) from dwh.fact_taxi_trip) as fact,
+       (select count(*) from audit.duplicate_log) as tv01_removed;
 
-SELECT reject_reason, count(*) AS n_reject FROM audit.trip_reject GROUP BY 1 ORDER BY 1;
+-- 2. Cột đếm không bao giờ NULL (kỳ vọng 0)
+select count(*) as null_count_columns from dwh.fact_taxi_trip
+where recorded_trip_count is null or valid_trip_count is null or revenue_eligible_count is null
+   or passenger_eligible_count is null or speed_eligible_count is null or tip_eligible_count is null
+   or pickup_eligible_count is null or dropoff_eligible_count is null;
 
-SELECT count(*) AS n_valid FROM dwh.fact_trip;
+-- 3. Số dòng từng tập KPI theo năm đón (mục 4.6)
+select year(pickup_ts) as year, count(*) as recorded, sum(valid_trip_count) as valid,
+       sum(revenue_eligible_count) as revenue, sum(passenger_eligible_count) as passenger,
+       sum(speed_eligible_count) as speed, sum(tip_eligible_count) as tip
+from dwh.fact_taxi_trip group by rollup(year(pickup_ts)) order by 1;
 
-WITH flagged AS (
-  SELECT
-    tpep_pickup_datetime < TIMESTAMP '2024-01-01'
-      OR tpep_pickup_datetime >= TIMESTAMP '2026-01-01'
-      OR tpep_dropoff_datetime < tpep_pickup_datetime
-      OR date_diff('second', tpep_pickup_datetime, tpep_dropoff_datetime) > 86400 AS is_r1,
-    trip_distance <= 0 OR fare_amount < 0 OR total_amount <= 0 AS is_r2
-  FROM staging.yellow_trips
-)
-SELECT
-  count(*) FILTER (WHERE is_r1) AS n_r1,
-  count(*) FILTER (WHERE is_r2) AS n_r2,
-  count(*) FILTER (WHERE is_r1 AND is_r2) AS n_overlap,
-  count(*) FILTER (WHERE is_r1 OR is_r2) AS n_union
-FROM flagged;
+-- 4. Số cờ chính (Flex 15.703.126; không nhất quán 15.497.906; TV02 22 dòng)
+select count(*) filter (where is_flex_fare) as flex, count(*) filter (where is_total_inconsistent) as total_inconsistent,
+       count(*) filter (where is_suspected_duplicate) as tv02_rows,
+       count(*) filter (where is_distance_outlier) as distance_outlier
+from dwh.fact_taxi_trip;
 
-SELECT
-  count(*) FILTER (WHERE payment_type = 0) AS n_flex,
-  count(*) FILTER (WHERE payment_type = 1) AS n_card,
-  count(*) FILTER (WHERE trip_distance > 100) AS n_distance_outlier,
-  count(*) FILTER (WHERE abs(total_amount - component_sum_amount) > 0.01) AS n_inconsistent
-FROM (
-  SELECT *,
-    coalesce(fare_amount, 0) + coalesce(extra, 0) + coalesce(mta_tax, 0)
-      + coalesce(tip_amount, 0) + coalesce(tolls_amount, 0)
-      + coalesce(improvement_surcharge, 0) + coalesce(congestion_surcharge, 0)
-      + coalesce(airport_fee, 0) + coalesce(cbd_congestion_fee, 0) AS component_sum_amount
-  FROM staging.yellow_trips
-);
+-- 5. Bảng tổng hợp cộng lại bằng Fact (kỳ vọng mỗi dòng recorded = 89.892.258)
+select 'agg_pickup_daily' as model, sum(recorded_trip_count) as recorded from dwh.agg_pickup_daily
+union all select 'agg_pickup_hourly', sum(recorded_trip_count) from dwh.agg_pickup_hourly
+union all select 'agg_dropoff_hourly', sum(recorded_trip_count) from dwh.agg_dropoff_hourly
+union all select 'agg_od_monthly', sum(recorded_trip_count) from dwh.agg_od_monthly
+union all select 'agg_profile_monthly', sum(recorded_trip_count) from dwh.agg_profile_monthly
+union all select 'agg_quality_monthly', sum(recorded_trip_count) from dwh.agg_quality_monthly;
+
+-- 6. Kết quả nghiệm thu còn lệch (6 dòng, đều do 64 dòng TV03/TV01) và kết quả test
+select code, description, expected, actual_staging, actual_fact, explanation
+from audit.acceptance_check where status <> 'OK' order by code;
+select suite, status, count(*) as n from audit.test_log group by 1, 2 order by 1, 2;

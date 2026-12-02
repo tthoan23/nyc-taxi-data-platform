@@ -64,7 +64,7 @@ Thực hiện trong `run_dbt_dds` (Mage), kết quả mỗi test ghi vào `audit
 
 Test Python (Mage): `python -m unittest discover -s taxi_etl/tests` trong container.
 
-## 5. Truy vấn tự kiểm tra (chạy trong container, chỉ đọc)
+## 5. Truy vấn tự kiểm tra (chạy trong container, chỉ đọc; đủ bộ ở `sql/check_quality.sql`)
 
 ```sql
 -- Staging = Fact + TV03 + TV01
