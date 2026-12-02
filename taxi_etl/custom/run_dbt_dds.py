@@ -26,7 +26,7 @@ if 'test' not in globals():
 DBT_DIR = os.environ.get('DBT_PROJECT_DIR', '/home/src/taxi_dbt')
 DUCKDB_PATH = os.environ.get('DUCKDB_PATH', '/home/src/warehouse/taxi.duckdb')
 EXPECTED_DWH = {'dim_date', 'dim_time', 'dim_location', 'dim_vendor', 'dim_rate_code', 'dim_payment_type',
-                'dim_trip_profile', 'dim_location_geometry'}   # Fact được thêm ở GĐ3
+                'dim_trip_profile', 'dim_location_geometry', 'fact_taxi_trip'}
 
 
 def dbt(args, vars_=None):
