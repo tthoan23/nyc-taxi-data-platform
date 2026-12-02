@@ -3,8 +3,9 @@ Block Mage (Custom, Python): nạp tăng dần Parquet Yellow Taxi và Taxi Zone
 
 - yellow_tripdata_YYYY-MM.parquet -> staging.yellow_trips (giữ tên cột gốc, kể cả Airport_fee).
 - taxi_zone_lookup.csv            -> staging.taxi_zone_lookup (mọi cột dạng text).
-- Mỗi dòng có thêm 4 cột truy vết: source_file, source_row_number (số dòng trong file, tính từ 0),
-  source_batch_id, ingested_at.
+- Mỗi dòng có thêm cột truy vết (mục 4.4 báo cáo): source_file, source_file_id (YYYYMM của file,
+  0 cho CSV lookup), source_row_number (số dòng trong file, tính từ 0, lấy bằng file_row_number),
+  record_hash (md5 của 20 cột nguồn, kiểu UHUGEINT), source_batch_id, ingested_at.
 - Đọc bằng SQL của DuckDB, không qua pandas.
 
 Nạp tăng dần theo audit.etl_metadata (mỗi nguồn một dòng):
@@ -42,7 +43,8 @@ if 'custom' not in globals():
 
 DUCKDB_PATH = os.environ.get('DUCKDB_PATH', '/home/src/warehouse/taxi.duckdb')
 SCHEMA_SQL = '/home/src/sql/00_schemas_audit.sql'
-MEMORY_LIMIT = '3GB'
+MEMORY_LIMIT = os.environ.get('DUCKDB_MEMORY_LIMIT', '3GB')
+TEMP_DIR = os.environ.get('DUCKDB_TEMP_DIR', '/home/src/tmp')
 LOOKUP_FILE = 'taxi_zone_lookup.csv'
 TRIP_RE = re.compile(r'^yellow_tripdata_(\d{4}-\d{2})\.parquet$')
 NULL_SENTINEL = '__NULL__'   # khác chuỗi rỗng, để chuỗi 'N/A' không bị hiểu thành NULL
@@ -63,8 +65,12 @@ OPTIONAL_COLS = {'cbd_congestion_fee'}
 
 TRIPS_DDL = ('create table if not exists staging.yellow_trips (\n'
              + ',\n'.join(f'    {n} {t}' for n, t in TRIP_COLS)
-             + ',\n    source_file varchar,\n    source_row_number bigint,\n    source_batch_id varchar,\n    ingested_at timestamp\n)')
-TRIPS_ADD_ROW_NUMBER = 'alter table staging.yellow_trips add column if not exists source_row_number bigint'
+             + ',\n    source_file varchar,\n    source_file_id integer,\n    source_row_number bigint,\n    record_hash uhugeint,\n    source_batch_id varchar,\n    ingested_at timestamp\n)')
+ADD_TRACE_COLS = [   # bảng tạo từ bản cũ chưa có các cột truy vết này
+    f'alter table staging.{t} add column if not exists {c}'
+    for t in ('yellow_trips', 'taxi_zone_lookup')
+    for c in ('source_file_id integer', 'source_row_number bigint', 'record_hash uhugeint')
+]
 LOOKUP_DDL = """
 create table if not exists staging.taxi_zone_lookup (
     LocationID      varchar,
@@ -72,10 +78,24 @@ create table if not exists staging.taxi_zone_lookup (
     Zone            varchar,
     service_zone    varchar,
     source_file     varchar,
+    source_file_id  integer,
     source_row_number bigint,
+    record_hash     uhugeint,
     source_batch_id varchar,
     ingested_at     timestamp
 )"""
+
+
+def record_hash_sql(alias):
+    """md5 của 20 cột nguồn đã ép kiểu, theo thứ tự TRIP_COLS; NULL ghi thành '~' để vị trí không bị trượt."""
+    parts = ', '.join(f"coalesce(cast({alias}.{n} as varchar), '~')" for n, _ in TRIP_COLS)
+    return f"md5_number(concat_ws('|', {parts}))"
+
+
+def source_file_id(fname):
+    """yellow_tripdata_2024-01.parquet -> 202401; file lookup -> 0."""
+    m = TRIP_RE.match(fname)
+    return int(m.group(1).replace('-', '')) if m else 0
 
 
 def lit(path):
@@ -182,22 +202,27 @@ def load_file(con, path, checksum, batch_id, run_id, cet):
     else:
         select_list = '*'
 
-    if trips:
-        # file_row_number chỉ dùng khi chèn; không đưa vào src để check_structure không coi là cột lạ
-        insert_src = f"read_parquet({lit(path)}, union_by_name = true, file_row_number = true)"
-        row_no = 'file_row_number'
-    else:
-        insert_src, row_no = src, 'null::bigint'
-
     con.begin()
     try:
         con.execute(f'delete from staging.{table} where source_file = ?', [fname])
-        rows_loaded = con.execute(f"""
-            insert into staging.{table} by name
-            select {select_list}, ? as source_file, {row_no} as source_row_number,
-                   ? as source_batch_id, now()::timestamp as ingested_at
-            from {insert_src}
-        """, [fname, batch_id]).fetchone()[0]
+        if trips:
+            # file_row_number chỉ dùng khi chèn; không đưa vào src để check_structure không coi là cột lạ
+            insert_src = f"read_parquet({lit(path)}, union_by_name = true, file_row_number = true)"
+            rows_loaded = con.execute(f"""
+                insert into staging.yellow_trips by name
+                select t.* exclude (file_row_number), {record_hash_sql('t')} as record_hash,
+                       ? as source_file, ? as source_file_id, t.file_row_number as source_row_number,
+                       ? as source_batch_id, now()::timestamp as ingested_at
+                from (select {select_list}, file_row_number from {insert_src}) t
+            """, [fname, source_file_id(fname), batch_id]).fetchone()[0]
+        else:
+            rows_loaded = con.execute(f"""
+                insert into staging.taxi_zone_lookup by name
+                select t.*, null::uhugeint as record_hash, ? as source_file, 0 as source_file_id,
+                       null::bigint as source_row_number, ? as source_batch_id,
+                       now()::timestamp as ingested_at
+                from {src} t
+            """, [fname, batch_id]).fetchone()[0]
         if rows_loaded != file_rows:
             raise RuntimeError(f'{fname}: đọc {file_rows} dòng nhưng nạp {rows_loaded}')
         if trips:
@@ -262,15 +287,17 @@ def ingest_parquet(*args, **kwargs):
     con = duckdb.connect(DUCKDB_PATH)
     try:
         con.execute(f"set memory_limit = '{MEMORY_LIMIT}'")
+        os.makedirs(TEMP_DIR, exist_ok=True)
+        con.execute(f"set temp_directory = '{TEMP_DIR}'")
         con.execute('set preserve_insertion_order = false')
 
         # 1) Tạo schema, bảng audit, bảng staging nếu chưa có
         with open(SCHEMA_SQL, encoding='utf-8') as f:
             con.execute(f.read())
         con.execute(TRIPS_DDL)
-        con.execute(TRIPS_ADD_ROW_NUMBER)   # bảng tạo từ bản cũ chưa có cột này
         con.execute(LOOKUP_DDL)
-        con.execute('alter table staging.taxi_zone_lookup add column if not exists source_row_number bigint')
+        for ddl in ADD_TRACE_COLS:
+            con.execute(ddl)
         if full_refresh:
             con.execute("update audit.etl_metadata set lset = ? where source_name = 'yellow_trips'", [EPOCH])
         lset = con.execute("select lset from audit.etl_metadata where source_name = 'yellow_trips'").fetchone()[0]

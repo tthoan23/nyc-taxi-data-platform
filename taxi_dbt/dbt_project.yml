@@ -10,6 +10,11 @@ test-paths: ["tests"]
 macro-paths: ["macros"]
 clean-targets: ["target", "dbt_packages"]
 
+vars:
+  rule_version: 1                    # tăng khi một quy tắc TV đổi (báo cáo mục 3.3)
+  period_start: "2024-01-01"         # TV03: giờ đón trong [period_start, period_end)
+  period_end: "2026-01-01"
+
 seeds:
   dbt_taxi:
     +schema: dwh

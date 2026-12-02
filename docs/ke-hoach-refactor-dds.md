@@ -2,7 +2,7 @@
 
 Nguồn sự thật: [bao-cao-thiet-ke-dds.md](bao-cao-thiet-ke-dds.md). Mục tiêu: refactor từ code hiện có trên `t2-merge-main`, giữ ingest, staging và incremental đã kiểm chứng. Mỗi giai đoạn commit riêng và dừng chờ duyệt.
 
-Trạng thái: GĐ0 xong (tài liệu này). Các mục A1–A15 ở phần 3 chờ chốt; mặc định đề xuất in đậm sẽ được dùng nếu không có ý kiến khác.
+Trạng thái: GĐ0 xong và được duyệt. A1, A2, A4 đã chốt và ghi vào báo cáo (mục 3.2, 3.3, 4.4, 4.5, 5.7, 5.8); A3, A5–A15 dùng mặc định, ghi ở Phụ lục A của báo cáo (A14 chưa chốt, cần trước khi dựng dashboard). GĐ1 đang thực hiện.
 
 ## 1. Bảng ánh xạ: hiện tại → báo cáo
 Cột t4 chỉ để tham chiếu. Thiết kế t4 đã cũ so với báo cáo. DDS hiện tại (của main) đã gần báo cáo hơn t4, nên nhiều dòng chỉ là sửa nội dung chứ không đổi tên.
