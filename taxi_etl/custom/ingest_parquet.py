@@ -45,6 +45,7 @@ DUCKDB_PATH = os.environ.get('DUCKDB_PATH', '/home/src/warehouse/taxi.duckdb')
 SCHEMA_SQL = '/home/src/sql/00_schemas_audit.sql'
 MEMORY_LIMIT = os.environ.get('DUCKDB_MEMORY_LIMIT', '3GB')
 TEMP_DIR = os.environ.get('DUCKDB_TEMP_DIR', '/home/src/tmp')
+THREADS = os.environ.get('DUCKDB_THREADS', '3')
 LOOKUP_FILE = 'taxi_zone_lookup.csv'
 TRIP_RE = re.compile(r'^yellow_tripdata_(\d{4}-\d{2})\.parquet$')
 NULL_SENTINEL = '__NULL__'   # khác chuỗi rỗng, để chuỗi 'N/A' không bị hiểu thành NULL
@@ -299,6 +300,7 @@ def ingest_parquet(*args, **kwargs):
     con = duckdb.connect(DUCKDB_PATH)
     try:
         con.execute(f"set memory_limit = '{MEMORY_LIMIT}'")
+        con.execute(f'set threads = {int(THREADS)}')
         os.makedirs(TEMP_DIR, exist_ok=True)
         con.execute(f"set temp_directory = '{TEMP_DIR}'")
         con.execute('set preserve_insertion_order = false')

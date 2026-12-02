@@ -9,7 +9,10 @@ Các bước:
      '{"source_file_ids": [id], "batch_ids": [...]}'. Fact xóa rồi chèn lại theo source_file_id, không dùng
      mốc thời gian; chạy từng file giữ bộ nhớ nhỏ và nối theo thứ tự thời gian. Model chưa có bảng thì
      dựng từ mọi file trong staging. full_refresh = true dựng lại từ đầu.
-  4. dbt test. Tất cả qua thì chuyển ĐÚNG các batch đã chụp sang SUCCESS.
+  4. dbt test (bỏ tag acceptance). Kết quả từng test ghi vào audit.test_log, gắn với batch mới nhất của lần chạy,
+     kể cả khi có test lỗi. Tất cả qua thì chuyển ĐÚNG các batch đã chụp sang SUCCESS.
+  5. run_acceptance = true: dựng audit.acceptance_check và chạy test nghiệm thu đối soát profiling (mức warn,
+     không làm lần chạy thất bại), ghi vào audit.test_log với suite ACCEPTANCE. Dùng một lần sau khi nạp đủ 24 tháng.
 Nếu có bước lỗi: lần chạy (etl_run) ghi FAILED kèm lỗi, batch giữ INGESTED để lần sau chạy lại.
 """
 import json
@@ -29,14 +32,14 @@ EXPECTED_DWH = {'dim_date', 'dim_time', 'dim_location', 'dim_vendor', 'dim_rate_
                 'dim_trip_profile', 'dim_location_geometry', 'fact_taxi_trip'}
 
 
-def dbt(args, vars_=None):
+def dbt(args, vars_=None, check=True):
     cmd = ['dbt'] + args + (['--vars', json.dumps(vars_)] if vars_ else [])
     env = dict(os.environ, DBT_PROFILES_DIR=DBT_DIR)
     result = subprocess.run(cmd, cwd=DBT_DIR, env=env, capture_output=True, text=True)
     print(result.stdout)
-    if result.returncode != 0:
+    if check and result.returncode != 0:
         raise RuntimeError(f"Lệnh {' '.join(cmd)} thất bại:\n{result.stderr or result.stdout}")
-    return result.stdout
+    return result
 
 
 def snapshot():
@@ -65,6 +68,42 @@ def table_exists(name):
         con.close()
 
 
+def log_tests(batch_id, suite):
+    """Ghi kết quả của lần dbt test vừa chạy (target/run_results.json) vào audit.test_log, mỗi test một dòng."""
+    with open(os.path.join(DBT_DIR, 'target', 'run_results.json'), encoding='utf-8') as f:
+        run_results = json.load(f)
+    with open(os.path.join(DBT_DIR, 'target', 'manifest.json'), encoding='utf-8') as f:
+        nodes = json.load(f)['nodes']
+    invocation = run_results['metadata']['invocation_id']
+    rows = []
+    for r in run_results['results']:
+        node = nodes.get(r['unique_id'], {})
+        if node.get('resource_type') != 'test':
+            continue
+        attached = (node.get('attached_node') or '').split('.')[-1] or None
+        rows.append([batch_id, suite, invocation, node.get('name', r['unique_id']), attached, node.get('column_name'),
+                     r['status'], r.get('failures'), r.get('execution_time'), (r.get('message') or None)])
+    if not rows:
+        return 0
+    con = duckdb.connect(DUCKDB_PATH)
+    try:
+        con.executemany("""insert into audit.test_log (batch_id, suite, dbt_invocation_id, test_name, model_name,
+                              column_name, status, failures, execution_seconds, message)
+                              values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""", rows)
+    finally:
+        con.close()
+    return len(rows)
+
+
+def latest_batch():
+    con = duckdb.connect(DUCKDB_PATH, read_only=True)
+    try:
+        row = con.execute('select batch_id from audit.etl_batch order by batch_seq desc limit 1').fetchone()
+        return row[0] if row else None
+    finally:
+        con.close()
+
+
 def finish(batches, status, error=None):
     """Đổi trạng thái đúng các batch trong danh sách (và lần chạy của chúng)."""
     if not batches:
@@ -83,23 +122,34 @@ def finish(batches, status, error=None):
 @custom
 def run_dbt_dds(*args, **kwargs):
     full_refresh = str(kwargs.get('full_refresh', 'false')).lower() == 'true'
+    run_acceptance = str(kwargs.get('run_acceptance', 'false')).lower() == 'true'
     batches, files, all_files = snapshot()
     base_vars = {'batch_ids': batches}
+    log_batch = batches[-1] if batches else latest_batch()
     try:
         dbt(['seed'], base_vars)
         incremental = [m for m in dbt(['ls', '--resource-type', 'model', '--select', 'config.materialized:incremental',
-                                       '--output', 'name', '--quiet']).split() if m and not m.startswith('[')]
-        dbt(['run'] + (['--exclude'] + incremental if incremental else []), base_vars)
+                                       '--output', 'name', '--quiet']).stdout.split() if m and not m.startswith('[')]
+        dbt(['run', '--exclude'] + incremental + ['tag:acceptance'], base_vars)
         for model in incremental:
             ids = all_files if (full_refresh or not table_exists(model)) else files
             for i, file_id in enumerate(ids):
                 flags = ['--full-refresh'] if (full_refresh and i == 0) else []
                 dbt(['run', '--select', model] + flags, dict(base_vars, source_file_ids=[file_id]))
-        dbt(['test'], base_vars)
+        tested = dbt(['test', '--exclude', 'tag:acceptance'], base_vars, check=False)
+        if log_batch:
+            print(f'audit.test_log: {log_tests(log_batch, "STRUCTURE")} dòng cho batch {log_batch}')
+        if tested.returncode != 0:
+            raise RuntimeError(f"dbt test thất bại:\n{tested.stderr or tested.stdout}")
     except Exception as ex:
         finish(batches, 'FAILED', str(ex)[:2000])    # batch giữ INGESTED để chạy lại
         raise
     finish(batches, 'SUCCESS')
+
+    if run_acceptance:   # mức warn: test lệch không làm lần chạy thất bại, chi tiết ở audit.acceptance_check
+        dbt(['run', '--select', 'tag:acceptance'], base_vars)
+        dbt(['test', '--select', 'tag:acceptance'], base_vars)
+        print(f'audit.test_log: {log_tests(log_batch, "ACCEPTANCE")} dòng cho batch {log_batch}')
 
     con = duckdb.connect(DUCKDB_PATH, read_only=True)
     try:

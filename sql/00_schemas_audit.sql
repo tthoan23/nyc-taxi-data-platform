@@ -9,6 +9,7 @@ create schema if not exists audit;         -- nhật ký các lần nạp
 create sequence if not exists audit.seq_batch start 1;
 create sequence if not exists audit.seq_run start 1;
 create sequence if not exists audit.seq_log start 1;
+create sequence if not exists audit.seq_test start 1;
 
 -- Mỗi lần chạy pipeline là một batch (mã tự sinh, dạng LOAD_yyyymmdd_hhmmss).
 create table if not exists audit.etl_batch (
@@ -105,4 +106,20 @@ create table if not exists audit.reference_file (
     action             varchar not null,           -- DOWNLOADED (tải trong lần chạy này) hoặc EXISTING (đã có sẵn, đã kiểm)
     first_seen_at      timestamp not null,
     checked_at         timestamp not null
+);
+
+-- Kết quả dbt test (đọc từ run_results.json), mỗi lần chạy gắn với một batch, mỗi test một dòng.
+create table if not exists audit.test_log (
+    test_log_id       integer primary key default nextval('audit.seq_test'),
+    batch_id          varchar not null,
+    suite             varchar not null,            -- STRUCTURE (dbt test sau mỗi lần nạp) hoặc ACCEPTANCE (đối soát profiling)
+    dbt_invocation_id varchar,
+    test_name         varchar not null,
+    model_name        varchar,
+    column_name       varchar,
+    status            varchar not null,            -- pass, fail, warn, error
+    failures          bigint,                      -- số dòng vi phạm
+    execution_seconds double,
+    message           varchar,
+    logged_at         timestamp not null default current_timestamp
 );

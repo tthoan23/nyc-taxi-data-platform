@@ -11,4 +11,5 @@ dbt_taxi:
         temp_directory: "{{ env_var('DUCKDB_TEMP_DIR', '/home/src/tmp') }}"
       settings:
         memory_limit: "{{ env_var('DUCKDB_MEMORY_LIMIT', '3GB') }}"
+        threads: "{{ env_var('DUCKDB_THREADS', '3') }}"     # máy 7,6 GB RAM: ít luồng thì ít vùng nhớ đệm hơn
         preserve_insertion_order: false

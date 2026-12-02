@@ -1,26 +1,34 @@
 version: 2
 
-# Khóa của các dimension nạp từ seed (báo cáo mục 5.8). Test relationships thêm ở GĐ4.
+# Khóa của các dimension nạp từ seed (báo cáo mục 5.8). Test relationships của Fact nằm ở models/dwh/schema.yml.
 seeds:
   - name: dim_vendor
+    tests:
+      - row_count_equals: {expected: 5}
     columns:
       - name: vendor_key
         tests: [unique, not_null]
       - name: vendor_id
         tests: [unique]            # NULL chỉ ở khóa 0 (Missing)
   - name: dim_rate_code
+    tests:
+      - row_count_equals: {expected: 8}
     columns:
       - name: rate_code_key
         tests: [unique, not_null]
       - name: rate_code_id
         tests: [unique]
   - name: dim_payment_type
+    tests:
+      - row_count_equals: {expected: 8}
     columns:
       - name: payment_type_key
         tests: [unique, not_null]
       - name: payment_type_id
         tests: [unique]
   - name: dim_location
+    tests:
+      - row_count_equals: {expected: 266}
     columns:
       - name: location_key
         tests: [unique, not_null]
