@@ -1,11 +1,12 @@
-{{ config(materialized='table', schema='dwh', tags=['agg']) }}
+{{ config(materialized='table', schema='olap', tags=['olap']) }}
 
--- A14, mục 7.1: tháng đón × Vendor, đếm từng cờ chất lượng (BQ14). Mỗi cột *_count đếm dòng có cờ = true.
--- Ba cờ có thể NULL (không đánh giá được) có thêm cột *_evaluated_count làm mẫu số: chỉ dòng cờ không NULL.
+-- Mục 7.1, A21: tháng đón × Vendor, đếm từng cờ chất lượng. Phục vụ BQ14 (tỷ lệ không hợp lệ = (recorded - valid) / recorded).
+-- Mỗi cột *_count đếm dòng có cờ = true. Ba cờ có thể NULL có thêm *_evaluated_count làm mẫu số (chỉ dòng cờ không NULL).
 select
-    {{ month_key('pickup_date_key') }} as month_date_key,
+    {{ month_key('pickup_date_key') }} as date_key,
     vendor_key,
     sum(recorded_trip_count)::bigint as recorded_trip_count,
+    sum(valid_trip_count)::bigint as valid_trip_count,
     count(*) filter (where is_flex_fare) as flex_fare_count,                         -- TV13
     count(*) filter (where is_cbd_applicable) as cbd_applicable_count,               -- TV17
     count(*) filter (where is_pickup_mappable) as pickup_mappable_count,             -- TV15

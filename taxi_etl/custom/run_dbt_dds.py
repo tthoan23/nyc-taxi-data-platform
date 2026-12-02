@@ -4,12 +4,12 @@ Block Mage (Custom, Python): chạy dbt seed, run, test rồi đóng đúng các
 Các bước:
   1. Chụp danh sách batch đang INGESTED và các source_file_id của chúng (batch_ids, source_file_ids).
      Batch nạp thêm sau thời điểm chụp không bị đóng nhầm.
-  2. dbt seed; dbt run cho mọi model, trừ model incremental.
+  2. dbt seed; dbt run cho mọi model, trừ model incremental và schema olap (agg_*, cube_*: các khối DBT của Mage dựng sau Fact).
   3. Với mỗi model incremental (Fact): chạy từng file một, dbt run --select <model> --vars
      '{"source_file_ids": [id], "batch_ids": [...]}'. Fact xóa rồi chèn lại theo source_file_id, không dùng
      mốc thời gian; chạy từng file giữ bộ nhớ nhỏ và nối theo thứ tự thời gian. Model chưa có bảng thì
      dựng từ mọi file trong staging. full_refresh = true dựng lại từ đầu.
-  4. dbt test (bỏ tag acceptance). Kết quả từng test ghi vào audit.test_log, gắn với batch mới nhất của lần chạy,
+  4. dbt test (bỏ tag acceptance và test của schema olap, chạy ở block test_olap). Kết quả từng test ghi vào audit.test_log, gắn với batch mới nhất của lần chạy,
      kể cả khi có test lỗi. Tất cả qua thì chuyển ĐÚNG các batch đã chụp sang SUCCESS.
   5. run_acceptance = true: dựng audit.acceptance_check và chạy test nghiệm thu đối soát profiling (mức warn,
      không làm lần chạy thất bại), ghi vào audit.test_log với suite ACCEPTANCE. Dùng một lần sau khi nạp đủ 24 tháng.
@@ -130,14 +130,13 @@ def run_dbt_dds(*args, **kwargs):
         dbt(['seed'], base_vars)
         incremental = [m for m in dbt(['ls', '--resource-type', 'model', '--select', 'config.materialized:incremental',
                                        '--output', 'name', '--quiet']).stdout.split() if m and not m.startswith('[')]
-        dbt(['run', '--exclude'] + incremental + ['tag:agg', 'tag:acceptance'], base_vars)   # agg_* dựng sau khi Fact nạp xong
+        dbt(['run', '--exclude'] + incremental + ['tag:olap', 'tag:acceptance'], base_vars)   # schema olap do các khối DBT của Mage dựng sau
         for model in incremental:
             ids = all_files if (full_refresh or not table_exists(model)) else files
             for i, file_id in enumerate(ids):
                 flags = ['--full-refresh'] if (full_refresh and i == 0) else []
                 dbt(['run', '--select', model] + flags, dict(base_vars, source_file_ids=[file_id]))
-        dbt(['run', '--select', 'tag:agg'], base_vars)    # bảng tổng hợp mục 7.1 dựng lại từ Fact mới
-        tested = dbt(['test', '--exclude', 'tag:acceptance'], base_vars, check=False)
+        tested = dbt(['test', '--exclude', 'tag:acceptance', 'path:models/olap', 'path:tests/olap'], base_vars, check=False)   # test olap chạy ở test_olap
         if log_batch:
             print(f'audit.test_log: {log_tests(log_batch, "STRUCTURE")} dòng cho batch {log_batch}')
         if tested.returncode != 0:

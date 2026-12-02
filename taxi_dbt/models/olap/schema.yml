@@ -1,18 +1,18 @@
 version: 2
 
-# Bảng tổng hợp cho Power BI (GĐ5, báo cáo mục 7.1, A14, A21). Mọi test ở mức error.
+# Schema olap (Topic 3, báo cáo mục 7.1, A21). Mọi test ở mức error; chạy ở block test_olap của pipeline.
 
 models:
   - name: agg_pickup_daily
     tests:
       - unique_combination_of_columns:
-          columns: [pickup_date_key, pickup_location_key, vendor_key, payment_type_key, rate_code_key]
+          columns: [date_key, location_key, vendor_key, payment_type_key, rate_code_key]
     columns:
-      - name: pickup_date_key
+      - name: date_key
         tests:
           - not_null
           - relationships: {to: ref('dim_date'), field: date_key}
-      - name: pickup_location_key
+      - name: location_key
         tests:
           - not_null
           - relationships: {to: ref('dim_location'), field: location_key}
@@ -30,18 +30,18 @@ models:
           - relationships: {to: ref('dim_rate_code'), field: rate_code_key}
   - name: agg_pickup_hourly
     tests:
-      - expression_is_true: {expression: "pickup_hour between 0 and 23"}
       - unique_combination_of_columns:
-          columns: [pickup_date_key, pickup_hour, pickup_location_key, vendor_key]
+          columns: [date_key, time_key, location_key, vendor_key]
     columns:
-      - name: pickup_date_key
+      - name: date_key
         tests:
           - not_null
           - relationships: {to: ref('dim_date'), field: date_key}
-      - name: pickup_hour
+      - name: time_key
         tests:
           - not_null
-      - name: pickup_location_key
+          - relationships: {to: ref('dim_time'), field: time_key}
+      - name: location_key
         tests:
           - not_null
           - relationships: {to: ref('dim_location'), field: location_key}
@@ -51,27 +51,27 @@ models:
           - relationships: {to: ref('dim_vendor'), field: vendor_key}
   - name: agg_dropoff_hourly
     tests:
-      - expression_is_true: {expression: "dropoff_hour between 0 and 23"}
       - unique_combination_of_columns:
-          columns: [dropoff_date_key, dropoff_hour, dropoff_location_key]
+          columns: [date_key, time_key, location_key]
     columns:
-      - name: dropoff_date_key
+      - name: date_key
         tests:
           - not_null
           - relationships: {to: ref('dim_date'), field: date_key}
-      - name: dropoff_hour
+      - name: time_key
         tests:
           - not_null
-      - name: dropoff_location_key
+          - relationships: {to: ref('dim_time'), field: time_key}
+      - name: location_key
         tests:
           - not_null
           - relationships: {to: ref('dim_location'), field: location_key}
   - name: agg_od_monthly
     tests:
       - unique_combination_of_columns:
-          columns: [month_date_key, pickup_location_key, dropoff_location_key]
+          columns: [date_key, pickup_location_key, dropoff_location_key]
     columns:
-      - name: month_date_key
+      - name: date_key
         tests:
           - not_null
           - relationships: {to: ref('dim_date'), field: date_key}
@@ -86,9 +86,9 @@ models:
   - name: agg_profile_monthly
     tests:
       - unique_combination_of_columns:
-          columns: [month_date_key, rate_code_key, trip_profile_key]
+          columns: [date_key, rate_code_key, trip_profile_key]
     columns:
-      - name: month_date_key
+      - name: date_key
         tests:
           - not_null
           - relationships: {to: ref('dim_date'), field: date_key}
@@ -103,9 +103,9 @@ models:
   - name: agg_quality_monthly
     tests:
       - unique_combination_of_columns:
-          columns: [month_date_key, vendor_key]
+          columns: [date_key, vendor_key]
     columns:
-      - name: month_date_key
+      - name: date_key
         tests:
           - not_null
           - relationships: {to: ref('dim_date'), field: date_key}
@@ -113,3 +113,25 @@ models:
         tests:
           - not_null
           - relationships: {to: ref('dim_vendor'), field: vendor_key}
+  - name: cube_revenue
+    tests:
+      - unique_combination_of_columns:
+          columns: [date_level, year, quarter, month, day, borough, vendor_name]
+    columns:
+      - name: date_level
+        tests:
+          - not_null
+          - accepted_values: {values: ['Day', 'Month', 'Quarter', 'Year', 'All']}
+  - name: cube_zone
+    tests:
+      - unique_combination_of_columns:
+          columns: [geo_level, date_level, location_group, borough, zone_name, year, quarter, month]
+    columns:
+      - name: geo_level
+        tests:
+          - not_null
+          - accepted_values: {values: ['Zone', 'Borough', 'Location Group', 'All']}
+      - name: date_level
+        tests:
+          - not_null
+          - accepted_values: {values: ['Month', 'Quarter', 'Year', 'All']}
