@@ -5,20 +5,20 @@ services:
       context: .
       dockerfile: docker/Dockerfile
     image: taxi_bi_mage:latest
-    container_name: taxi-mage
+    container_name: taxi-mage-t3
     command: mage start taxi_etl
     user: "${UID:-1000}:${GID:-1000}"
     environment:
       HOME: /home/src/.mage_home
       USER_CODE_PATH: /home/src/taxi_etl
-      DUCKDB_PATH: ${DUCKDB_PATH:-/home/src/warehouse/taxi_24m.duckdb}   # file mới cho lần chạy 24 tháng, không đụng file cũ
-      DUCKDB_MEMORY_LIMIT: ${DUCKDB_MEMORY_LIMIT:-3GB}
+      DUCKDB_PATH: ${DUCKDB_PATH:-/home/src/warehouse/taxi_t3.duckdb}
+      DUCKDB_MEMORY_LIMIT: ${DUCKDB_MEMORY_LIMIT:-2GB}
       DUCKDB_THREADS: ${DUCKDB_THREADS:-2}
-      DUCKDB_TEMP_DIR: ${DUCKDB_TEMP_DIR:-/home/src/tmp/spill_24m}     # /home/src = thư mục dự án trên /mnt/extra
+      DUCKDB_TEMP_DIR: ${DUCKDB_TEMP_DIR:-/home/src/tmp}
       DBT_PROJECT_DIR: /home/src/taxi_dbt
       DBT_PROFILES_DIR: /home/src/taxi_dbt
     ports:
-      - "6789:6789"
+      - "6791:6789"
     volumes:
       - ./:/home/src
     restart: unless-stopped

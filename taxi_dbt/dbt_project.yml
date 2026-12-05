@@ -17,7 +17,7 @@ vars:
 
 seeds:
   dbt_taxi:
-    +schema: dwh
+    +schema: dds
     # Khóa ghi cứng trong seed (mục 5.8); kiểu cột khai báo rõ để NULL của khóa 0 không làm đổi kiểu
     dim_vendor:
       +column_types: {vendor_key: integer, vendor_id: integer, vendor_name: varchar, vendor_label: varchar, is_assignment_vendor: integer}
@@ -25,14 +25,9 @@ seeds:
       +column_types: {rate_code_key: integer, rate_code_id: integer, rate_code_name: varchar, rate_code_group: varchar}
     dim_payment_type:
       +column_types: {payment_type_key: integer, payment_type_id: integer, payment_type_name: varchar, payment_group: varchar}
-    dim_location:
-      +column_types: {location_key: integer, location_id: integer, zone_name: varchar, borough_name: varchar, service_zone: varchar, location_group: varchar, is_airport: integer, has_geometry: integer, dw_updated_at: timestamp}
 
 models:
   dbt_taxi:
-    intermediate:
+    dds:
       +materialized: table
-      +schema: intermediate
-    dwh:
-      +materialized: table
-      +schema: dwh
+      +schema: dds

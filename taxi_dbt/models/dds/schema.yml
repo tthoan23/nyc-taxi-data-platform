@@ -1,0 +1,94 @@
+version: 2
+
+models:
+  - name: dim_date
+    columns:
+      - name: date_key
+        tests: [unique, not_null]
+
+  - name: dim_time
+    columns:
+      - name: time_key
+        tests: [unique, not_null]
+
+  - name: dim_trip_profile
+    columns:
+      - name: trip_profile_key
+        tests: [unique, not_null]
+
+  - name: dim_location
+    columns:
+      - name: location_key
+        tests: [unique, not_null]
+
+  - name: dim_location_geometry
+    columns:
+      - name: location_key
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_location')
+                field: location_key
+
+  - name: fact_taxi_trip
+    columns:
+      - name: trip_key
+        tests: [unique, not_null]
+      - name: pickup_date_key
+        tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_date'), field: date_key}}
+      - name: dropoff_date_key
+        tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_date'), field: date_key}}
+      - name: pickup_time_key
+        tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_time'), field: time_key}}
+      - name: dropoff_time_key
+        tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_time'), field: time_key}}
+      - name: pickup_location_key
+        tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_location'), field: location_key}}
+      - name: dropoff_location_key
+        tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_location'), field: location_key}}
+      - name: vendor_key
+        tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_vendor'), field: vendor_key}}
+      - name: rate_code_key
+        tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_rate_code'), field: rate_code_key}}
+      - name: payment_type_key
+        tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_payment_type'), field: payment_type_key}}
+      - name: trip_profile_key
+        tests:
+          - not_null
+          - relationships: {arguments: {to: ref('dim_trip_profile'), field: trip_profile_key}}
+      - name: recorded_trip_count
+        tests: [not_null, {accepted_values: {arguments: {values: [0, 1], quote: false}}}]
+      - name: valid_trip_count
+        tests: [not_null, {accepted_values: {arguments: {values: [0, 1], quote: false}}}]
+      - name: revenue_eligible_count
+        tests: [not_null, {accepted_values: {arguments: {values: [0, 1], quote: false}}}]
+      - name: passenger_eligible_count
+        tests: [not_null, {accepted_values: {arguments: {values: [0, 1], quote: false}}}]
+      - name: speed_eligible_count
+        tests: [not_null, {accepted_values: {arguments: {values: [0, 1], quote: false}}}]
+      - name: tip_eligible_count
+        tests: [not_null, {accepted_values: {arguments: {values: [0, 1], quote: false}}}]
+      - name: pickup_eligible_count
+        tests: [not_null, {accepted_values: {arguments: {values: [0, 1], quote: false}}}]
+      - name: dropoff_eligible_count
+        tests: [not_null, {accepted_values: {arguments: {values: [0, 1], quote: false}}}]
