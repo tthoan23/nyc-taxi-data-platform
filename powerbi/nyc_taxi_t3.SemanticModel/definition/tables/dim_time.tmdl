@@ -1,0 +1,50 @@
+table dim_time
+	lineageTag: 4a04d00c-40b8-56b6-b934-aab6d4315930
+
+	column time_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 7a808115-05a9-5443-aa9c-bd2fafc27297
+		summarizeBy: none
+		sourceColumn: time_key
+
+	column minute_of_day
+		dataType: int64
+		formatString: 0
+		lineageTag: 1155c8b9-a5eb-58fb-a978-c91af3c3167a
+		summarizeBy: none
+		sourceColumn: minute_of_day
+
+	column full_time
+		dataType: string
+		lineageTag: 740fec1e-19e0-520b-88e2-533ec8531a22
+		summarizeBy: none
+		sourceColumn: full_time
+
+	column hour_number
+		dataType: int64
+		formatString: 0
+		lineageTag: d717e70c-0dbf-5720-b09a-a17c76720cf7
+		summarizeBy: none
+		sourceColumn: hour_number
+
+	column minute_number
+		dataType: int64
+		formatString: 0
+		lineageTag: b7021cfa-221c-57ce-aa8c-4e51b628c193
+		summarizeBy: none
+		sourceColumn: minute_number
+
+	column time_period
+		dataType: string
+		lineageTag: e3d3f245-d5ba-5ad9-9876-0289063dbb00
+		summarizeBy: none
+		sourceColumn: time_period
+
+	partition dim_time = m
+		mode: import
+		source =
+			let
+			    Source = Parquet.Document(File.Contents(DataFolder & "\dim_time.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+			in
+			    Source

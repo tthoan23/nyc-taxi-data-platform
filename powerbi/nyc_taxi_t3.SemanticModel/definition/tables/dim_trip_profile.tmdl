@@ -1,0 +1,35 @@
+table dim_trip_profile
+	lineageTag: 8a2f55e5-a671-5b23-bfc2-430f34231cfe
+
+	column trip_profile_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 73187098-6980-5910-a964-b939c22eafea
+		summarizeBy: none
+		sourceColumn: trip_profile_key
+
+	column passenger_group
+		dataType: string
+		lineageTag: 671e026b-d690-5f7b-a608-7b950284027a
+		summarizeBy: none
+		sourceColumn: passenger_group
+
+	column distance_band
+		dataType: string
+		lineageTag: 24c6744b-2611-56fc-8256-d1880861db91
+		summarizeBy: none
+		sourceColumn: distance_band
+
+	column store_and_fwd_flag
+		dataType: string
+		lineageTag: f453757e-47ce-54c4-bfef-57a4cafb31f3
+		summarizeBy: none
+		sourceColumn: store_and_fwd_flag
+
+	partition dim_trip_profile = m
+		mode: import
+		source =
+			let
+			    Source = Parquet.Document(File.Contents(DataFolder & "\dim_trip_profile.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+			in
+			    Source

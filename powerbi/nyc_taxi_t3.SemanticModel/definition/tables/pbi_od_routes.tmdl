@@ -1,0 +1,52 @@
+table pbi_od_routes
+	lineageTag: 601a4857-db4d-5765-a04e-63a44bb256a0
+
+	column calendar_year
+		dataType: int64
+		formatString: 0
+		lineageTag: f58b9934-eb61-58c2-aa30-1b30b00cc418
+		summarizeBy: none
+		sourceColumn: calendar_year
+
+	column pickup_location_key
+		dataType: int64
+		formatString: 0
+		lineageTag: b91fc1ed-9cae-51bf-957f-bcbf7a5349ff
+		summarizeBy: none
+		sourceColumn: pickup_location_key
+
+	column dropoff_location_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 3f260562-e983-5baa-981a-79889f582d05
+		summarizeBy: none
+		sourceColumn: dropoff_location_key
+
+	column valid_trip_count
+		dataType: double
+		formatString: #,0
+		lineageTag: 7af7b622-9af1-5588-af9a-1b08dde189b7
+		summarizeBy: none
+		sourceColumn: valid_trip_count
+
+	column revenue_eligible_count
+		dataType: double
+		formatString: #,0
+		lineageTag: e12556c5-d8d7-59d3-9bce-279f3e6b02c2
+		summarizeBy: none
+		sourceColumn: revenue_eligible_count
+
+	column revenue_amount
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: bcb4bb57-f9ec-5910-962f-012611f44c92
+		summarizeBy: none
+		sourceColumn: revenue_amount
+
+	partition pbi_od_routes = m
+		mode: import
+		source =
+			let
+			    Source = Parquet.Document(File.Contents(DataFolder & "\pbi_od_routes.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+			in
+			    Source

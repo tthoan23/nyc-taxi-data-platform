@@ -1,0 +1,43 @@
+table dim_vendor
+	lineageTag: e8a6c0c9-4613-5861-9461-3f01e559b081
+
+	column vendor_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 4ca5c41c-1ee5-571c-84f4-8a004fe14549
+		summarizeBy: none
+		sourceColumn: vendor_key
+
+	column vendor_id
+		dataType: int64
+		formatString: 0
+		lineageTag: af182487-d1ea-53fb-928a-8dc5f9df272e
+		summarizeBy: none
+		sourceColumn: vendor_id
+
+	column vendor_name
+		dataType: string
+		lineageTag: 155da7e0-98da-5b21-8114-9fd0d79e2dbd
+		summarizeBy: none
+		sourceColumn: vendor_name
+
+	column vendor_label
+		dataType: string
+		lineageTag: f3dd9fea-1700-50d1-bfca-ea8f76e863df
+		summarizeBy: none
+		sourceColumn: vendor_label
+
+	column is_assignment_vendor
+		dataType: int64
+		formatString: 0
+		lineageTag: 6fb25d6e-3d4c-587f-b7d0-f7e32afcbf45
+		summarizeBy: none
+		sourceColumn: is_assignment_vendor
+
+	partition dim_vendor = m
+		mode: import
+		source =
+			let
+			    Source = Parquet.Document(File.Contents(DataFolder & "\dim_vendor.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+			in
+			    Source

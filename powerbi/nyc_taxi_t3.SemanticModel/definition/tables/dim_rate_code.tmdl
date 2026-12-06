@@ -1,0 +1,36 @@
+table dim_rate_code
+	lineageTag: c377646d-b075-5701-8ce8-98e1aa7f40a9
+
+	column rate_code_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 07451a38-7763-5147-8de8-35d2d608d021
+		summarizeBy: none
+		sourceColumn: rate_code_key
+
+	column rate_code_id
+		dataType: int64
+		formatString: 0
+		lineageTag: a6e8117b-205b-5788-844a-d5779e835edb
+		summarizeBy: none
+		sourceColumn: rate_code_id
+
+	column rate_code_name
+		dataType: string
+		lineageTag: 4b01e28c-e95a-528a-a9df-b04153d1af70
+		summarizeBy: none
+		sourceColumn: rate_code_name
+
+	column rate_code_group
+		dataType: string
+		lineageTag: e5a389c8-5a91-5a58-9de9-c3e1786a630e
+		summarizeBy: none
+		sourceColumn: rate_code_group
+
+	partition dim_rate_code = m
+		mode: import
+		source =
+			let
+			    Source = Parquet.Document(File.Contents(DataFolder & "\dim_rate_code.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+			in
+			    Source

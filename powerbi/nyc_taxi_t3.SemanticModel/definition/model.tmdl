@@ -1,0 +1,22 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+
+ref table cube_monthly_detail
+ref table cube_taxi_trip
+ref table pbi_hourly
+ref table pbi_trip_profile
+ref table pbi_od_routes
+ref table pbi_zone_map
+ref table dim_date
+ref table dim_time
+ref table dim_location
+ref table dim_location_dropoff
+ref table dim_location_geometry
+ref table dim_vendor
+ref table dim_rate_code
+ref table dim_payment_type
+ref table dim_trip_profile
+
+ref expression DataFolder

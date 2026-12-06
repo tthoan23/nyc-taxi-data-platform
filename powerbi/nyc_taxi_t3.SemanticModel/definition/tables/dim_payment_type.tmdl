@@ -1,0 +1,36 @@
+table dim_payment_type
+	lineageTag: 7262f89f-d80a-5216-9af3-dbc91d128419
+
+	column payment_type_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 6f5268dd-9114-55bd-9c89-8f31db438cf8
+		summarizeBy: none
+		sourceColumn: payment_type_key
+
+	column payment_type_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 39785af4-bb3a-5940-b597-3de7e9f8d49e
+		summarizeBy: none
+		sourceColumn: payment_type_id
+
+	column payment_type_name
+		dataType: string
+		lineageTag: 7fadaf7b-f189-5a36-8a24-c8ec11256bcf
+		summarizeBy: none
+		sourceColumn: payment_type_name
+
+	column payment_group
+		dataType: string
+		lineageTag: e63fede1-a90b-503a-bd8e-9defa73935cb
+		summarizeBy: none
+		sourceColumn: payment_group
+
+	partition dim_payment_type = m
+		mode: import
+		source =
+			let
+			    Source = Parquet.Document(File.Contents(DataFolder & "\dim_payment_type.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+			in
+			    Source

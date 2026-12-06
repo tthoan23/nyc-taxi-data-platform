@@ -1,0 +1,27 @@
+relationship 35e6a686-db7a-5a4b-ab90-d0eb755a65a5
+	fromColumn: cube_monthly_detail.month_date
+	toColumn: dim_date.full_date
+
+relationship 96447cae-31ba-50a9-b1fd-6fec5a6f0eb0
+	fromColumn: pbi_trip_profile.trip_profile_key
+	toColumn: dim_trip_profile.trip_profile_key
+
+relationship 8b1aab14-840f-513e-8440-3b477e3645a5
+	fromColumn: pbi_trip_profile.rate_code_key
+	toColumn: dim_rate_code.rate_code_key
+
+relationship 553afb85-db3f-5a0e-87a3-c4834ce0bafd
+	fromColumn: pbi_zone_map.location_key
+	toColumn: dim_location.location_key
+
+relationship f5a837ab-fabc-54fd-a2a1-ee084207a5bd
+	fromColumn: dim_location_geometry.location_key
+	toColumn: dim_location.location_key
+
+relationship 4d69fccb-1047-5fdd-8181-47b25f742ea5
+	fromColumn: pbi_od_routes.pickup_location_key
+	toColumn: dim_location.location_key
+
+relationship 185e54c6-c5b1-559a-8336-0f1a63f4220f
+	fromColumn: pbi_od_routes.dropoff_location_key
+	toColumn: dim_location_dropoff.location_key

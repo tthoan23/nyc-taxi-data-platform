@@ -1,0 +1,45 @@
+table dim_location_geometry
+	lineageTag: 66469152-fef0-5d74-b106-082be4e5393b
+
+	column location_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 2c5c1cdc-8b52-57b0-b267-0b305bf57e7d
+		summarizeBy: none
+		sourceColumn: location_key
+
+	column geometry
+		dataType: string
+		lineageTag: f8c6a707-099b-5cb6-8adf-5c6036c53d33
+		summarizeBy: none
+		sourceColumn: geometry
+
+	column geometry_type
+		dataType: string
+		lineageTag: 78c742ef-cda9-5f85-b24f-0c866b61e32f
+		summarizeBy: none
+		sourceColumn: geometry_type
+
+	column centroid_lat
+		dataType: double
+		formatString: 0.000000
+		lineageTag: 0d5b43ac-0f7f-58e9-9947-7435321f3b41
+		summarizeBy: none
+		sourceColumn: centroid_lat
+		dataCategory: Latitude
+
+	column centroid_lon
+		dataType: double
+		formatString: 0.000000
+		lineageTag: e2ad386a-a35f-5233-8cf5-fb973822da43
+		summarizeBy: none
+		sourceColumn: centroid_lon
+		dataCategory: Longitude
+
+	partition dim_location_geometry = m
+		mode: import
+		source =
+			let
+			    Source = Parquet.Document(File.Contents(DataFolder & "\dim_location_geometry.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+			in
+			    Source

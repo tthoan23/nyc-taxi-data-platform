@@ -1,0 +1,68 @@
+table dim_location_dropoff
+	lineageTag: 92a69da0-2997-539d-8232-f74eb239d3e4
+
+	column location_key
+		dataType: int64
+		formatString: 0
+		lineageTag: c57ad88a-7bde-58fa-96fd-bbec8a14c02f
+		summarizeBy: none
+		sourceColumn: location_key
+
+	column location_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 6db81069-73a6-562e-b618-bfe2b4571f3c
+		summarizeBy: none
+		sourceColumn: location_id
+
+	column zone_name
+		dataType: string
+		lineageTag: 5804d8b0-8eb3-56e8-b3cf-ab6c5a94085b
+		summarizeBy: none
+		sourceColumn: zone_name
+
+	column borough_name
+		dataType: string
+		lineageTag: ca2f0411-8249-5451-a4b9-31694135ddf8
+		summarizeBy: none
+		sourceColumn: borough_name
+
+	column service_zone
+		dataType: string
+		lineageTag: 42ff461d-f978-597e-aa2a-9554670593b3
+		summarizeBy: none
+		sourceColumn: service_zone
+
+	column location_group
+		dataType: string
+		lineageTag: 6478164f-c799-596c-95f0-9ad8cb5fea8a
+		summarizeBy: none
+		sourceColumn: location_group
+
+	column is_airport
+		dataType: int64
+		formatString: 0
+		lineageTag: a14a0156-0e3f-58b1-8d0d-ae1cc395304d
+		summarizeBy: none
+		sourceColumn: is_airport
+
+	column has_geometry
+		dataType: int64
+		formatString: 0
+		lineageTag: 3d24d039-d789-5f5d-bbed-edafc6f9ba01
+		summarizeBy: none
+		sourceColumn: has_geometry
+
+	column dw_updated_at
+		dataType: dateTime
+		lineageTag: 1f755829-1ee5-54a6-8350-736b907cebd6
+		summarizeBy: none
+		sourceColumn: dw_updated_at
+
+	partition dim_location_dropoff = m
+		mode: import
+		source =
+			let
+			    Source = Parquet.Document(File.Contents(DataFolder & "\dim_location.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+			in
+			    Source

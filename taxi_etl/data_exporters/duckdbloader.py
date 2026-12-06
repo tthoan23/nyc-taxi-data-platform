@@ -43,13 +43,13 @@ def export_data(df_files, df_zone, df_shape, *args, **kwargs):
         con.register('df_shape_view', df_shape)
         con.execute('create or replace table stage.taxi_zone_shape as select * from df_shape_view')
 
-        new_cet = max(lset, df_files['month_end'].max().to_pydatetime()) if len(df_files) > 0 else lset
-        con.execute("update etl.metadata set cet = ? where source_name = 'taxi_parquet'", [new_cet])
-
         total_rows = 0
         for row in df_files.itertuples(index=False):
             t0 = time.monotonic()
             cols = [c[0] for c in con.execute('describe select * from read_parquet(?)', [row.file_path]).fetchall()]
+            missing = set(RAW_COLS) - set(cols)
+            if missing:
+                raise ValueError(f'{row.source_file} thiếu cột bắt buộc: {sorted(missing)}')
             cbd_expr = 'cbd_congestion_fee' if 'cbd_congestion_fee' in cols else 'cast(null as double) as cbd_congestion_fee'  # TV17
             select_cols = ', '.join(RAW_COLS + [cbd_expr])
 
@@ -64,9 +64,9 @@ def export_data(df_files, df_zone, df_shape, *args, **kwargs):
                 n_rows = con.execute('select count(*) from stage.yellow_trip where source_file_id = ?', [row.source_file_id]).fetchall()[0][0]
                 elapsed = round(time.monotonic() - t0, 2)
                 con.execute("""
-                    insert or replace into audit.source_manifest (batch_id, source_file, source_checksum, row_count, column_list)
-                    values (?, ?, ?, ?, ?)
-                """, [batch_id, row.source_file, row.source_checksum, n_rows, ','.join(cols)])
+                    insert into audit.source_manifest (batch_id, source_file_id, source_file, source_checksum, row_count, column_list)
+                    values (?, ?, ?, ?, ?, ?)
+                """, [batch_id, row.source_file_id, row.source_file, row.source_checksum, n_rows, ','.join(cols)])
                 con.execute("""
                     insert into audit.etl_step_log (batch_id, step, table_name, rows_read, rows_loaded, rows_rejected, status, error_message)
                     values (?, 'duckdbloader', ?, ?, ?, 0, 'SUCCESS', ?)
@@ -77,6 +77,9 @@ def export_data(df_files, df_zone, df_shape, *args, **kwargs):
                 con.execute('rollback')
                 con.execute("insert into audit.etl_step_log (batch_id, step, table_name, status, error_message) values (?, 'duckdbloader', ?, 'FAILED', ?)", [batch_id, row.source_file, str(exc)[:500]])
                 raise
+
+        new_cet = max(lset, df_files['month_end'].max().to_pydatetime()) if len(df_files) > 0 else lset
+        con.execute("update etl.metadata set cet = ? where source_name = 'taxi_parquet'", [new_cet])
     finally:
         con.close()
     return {

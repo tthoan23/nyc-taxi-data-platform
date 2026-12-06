@@ -1,0 +1,2 @@
+expression DataFolder = "C:\\nyc-taxi\\export_parquet" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: b1b88b0d-bae8-55ad-a3bd-cd4a91dfc7ae

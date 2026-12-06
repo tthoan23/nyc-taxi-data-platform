@@ -39,7 +39,7 @@ def load_data(df_meta, *args, **kwargs):
         }
         if month_end > lset:
             new_files.append({**row, 'is_reposted': False})
-        elif name in manifest and row['source_checksum'] != manifest[name]:
+        elif name not in manifest or row['source_checksum'] != manifest[name]:
             reposted.append({**row, 'is_reposted': True})
 
     cols = ['file_path', 'source_file', 'source_file_id', 'month_end', 'source_checksum', 'is_reposted']

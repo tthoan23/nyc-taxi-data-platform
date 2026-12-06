@@ -1,0 +1,102 @@
+table dim_date
+	lineageTag: c3419485-16d2-5536-997e-1bb7ad17b426
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 10242064-824a-5265-bd66-62193e1a75c1
+		summarizeBy: none
+		sourceColumn: date_key
+
+	column full_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 1027777e-2b6e-52cc-9a5d-cb5efef2e45b
+		summarizeBy: none
+		sourceColumn: full_date
+
+	column day_of_month
+		dataType: int64
+		formatString: 0
+		lineageTag: 57c0ada7-9931-597f-93e0-10d8f74691ea
+		summarizeBy: none
+		sourceColumn: day_of_month
+
+	column day_of_week_number
+		dataType: int64
+		formatString: 0
+		lineageTag: a92ca4c2-984b-5a17-ae2a-a62537393732
+		summarizeBy: none
+		sourceColumn: day_of_week_number
+
+	column day_of_week_name
+		dataType: string
+		lineageTag: d4268ab9-161c-51cf-bbac-d1ee1224e8d2
+		summarizeBy: none
+		sourceColumn: day_of_week_name
+
+	column month_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 0561adab-8336-5418-b8e3-21a5108f705f
+		summarizeBy: none
+		sourceColumn: month_number
+
+	column month_name
+		dataType: string
+		lineageTag: f43e1799-8e63-5efd-bc39-e67868a5be2c
+		summarizeBy: none
+		sourceColumn: month_name
+
+	column quarter_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 330d7683-8d6e-590a-b3ef-ab442a024d94
+		summarizeBy: none
+		sourceColumn: quarter_number
+
+	column calendar_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 4a88adab-34e7-5718-9c87-803d6cf3ae38
+		summarizeBy: none
+		sourceColumn: calendar_year
+
+	column year_month
+		dataType: string
+		lineageTag: abb9a156-686e-53c2-b24e-8741b48ab100
+		summarizeBy: none
+		sourceColumn: year_month
+
+	column year_quarter
+		dataType: string
+		lineageTag: efc93312-9bc2-5bb6-91ca-7653a1953c91
+		summarizeBy: none
+		sourceColumn: year_quarter
+
+	column is_weekend
+		dataType: boolean
+		lineageTag: 6ca5b538-5f95-57aa-89d7-c75f68d14779
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+	column is_holiday
+		dataType: boolean
+		lineageTag: e75304ce-0702-55e5-aac2-48a2dc4866ea
+		summarizeBy: none
+		sourceColumn: is_holiday
+
+	column holiday_name
+		dataType: string
+		lineageTag: 16b8bb7f-64f7-567b-8584-a818b991ab0f
+		summarizeBy: none
+		sourceColumn: holiday_name
+
+	partition dim_date = m
+		mode: import
+		source =
+			let
+			    Source = Parquet.Document(File.Contents(DataFolder & "\dim_date.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null]),
+			    ValidDates = Table.SelectRows(Source, each [date_key] <> 0)
+			in
+			    ValidDates

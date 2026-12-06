@@ -1,0 +1,52 @@
+table pbi_trip_profile
+	lineageTag: 0b8a5703-15b3-5e82-829a-92c66735b778
+
+	column calendar_year
+		dataType: int64
+		formatString: 0
+		lineageTag: a90ef0f9-1b30-5d73-aa53-1f2f4d32dc8b
+		summarizeBy: none
+		sourceColumn: calendar_year
+
+	column trip_profile_key
+		dataType: int64
+		formatString: 0
+		lineageTag: ce1b2161-f389-5758-ab19-f8930031ec7e
+		summarizeBy: none
+		sourceColumn: trip_profile_key
+
+	column rate_code_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 0302901d-c209-5b0f-8725-57313a9cc9ff
+		summarizeBy: none
+		sourceColumn: rate_code_key
+
+	column valid_trip_count
+		dataType: double
+		formatString: #,0
+		lineageTag: edc8503d-6b0a-5195-aec4-e2c39092eeb6
+		summarizeBy: none
+		sourceColumn: valid_trip_count
+
+	column passenger_sum
+		dataType: double
+		formatString: #,0
+		lineageTag: ba2c2f19-12ee-59a3-a693-bf20f2e9bb28
+		summarizeBy: none
+		sourceColumn: passenger_sum
+
+	column distance_sum
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 8fd19ed1-8ca5-5a36-b0b4-9223e7acd433
+		summarizeBy: none
+		sourceColumn: distance_sum
+
+	partition pbi_trip_profile = m
+		mode: import
+		source =
+			let
+			    Source = Parquet.Document(File.Contents(DataFolder & "\pbi_trip_profile.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+			in
+			    Source

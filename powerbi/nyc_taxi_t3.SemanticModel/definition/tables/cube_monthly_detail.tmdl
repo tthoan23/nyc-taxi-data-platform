@@ -1,0 +1,367 @@
+table cube_monthly_detail
+	lineageTag: 1f2a08bf-38ce-5f67-8eac-332d80fb8606
+
+	measure 'Số chuyến' = SUM(cube_monthly_detail[recorded_trip_count])
+		formatString: #,0
+		lineageTag: 56a29a7a-648d-5a25-b522-fbc6038e6fd5
+	measure 'Số chuyến hợp lệ' = SUM(cube_monthly_detail[valid_trip_count])
+		formatString: #,0
+		lineageTag: 01ae406c-88e5-5f20-903a-c3279f203fe7
+	measure 'Số hành khách' = SUM(cube_monthly_detail[passenger_sum])
+		formatString: #,0
+		lineageTag: 8bc1829c-7aaf-540d-ace2-ff8fce9ed0f4
+	measure 'Doanh thu' = SUM(cube_monthly_detail[revenue_amount])
+		formatString: #,0.00
+		lineageTag: aad4a485-a5f2-5f4f-94cf-ba5a7fa982cb
+	measure 'Doanh thu mỗi chuyến' = DIVIDE([Doanh thu], SUM(cube_monthly_detail[revenue_eligible_count]))
+		formatString: #,0.0000
+		lineageTag: 8441a35e-2049-5293-996c-533b7af7cb53
+	measure 'Tiền âm' = SUM(cube_monthly_detail[negative_amount])
+		formatString: #,0.00
+		lineageTag: 763c7e3f-f446-5285-a4ee-1df64559f139
+	measure 'Độ phủ doanh thu (%)' = 100 * DIVIDE(SUM(cube_monthly_detail[revenue_eligible_count]), [Số chuyến])
+		formatString: 0.0000
+		lineageTag: 4321d3b4-9c70-595c-86b0-45fcec40dfb2
+	measure 'Độ phủ số khách (%)' = 100 * DIVIDE(SUM(cube_monthly_detail[passenger_eligible_count]), [Số chuyến hợp lệ])
+		formatString: 0.0000
+		lineageTag: 385f87c4-9972-5316-b9df-4f03ecb8430a
+	measure 'Tỷ lệ không hợp lệ (%)' = 100 * DIVIDE([Số chuyến] - [Số chuyến hợp lệ], [Số chuyến])
+		formatString: 0.0000
+		lineageTag: be5c1053-2771-5454-bc24-56a80785ea5f
+	measure 'Tỷ lệ Flex Fare (%)' = 100 * DIVIDE(SUM(cube_monthly_detail[flex_fare_count]), [Số chuyến])
+		formatString: 0.0000
+		lineageTag: 2f25e95f-8e5b-523d-a020-10cb81a69467
+	measure 'Tốc độ TB (mph)' = DIVIDE(SUM(cube_monthly_detail[speed_sum]), SUM(cube_monthly_detail[speed_eligible_count]))
+		formatString: 0.0000
+		lineageTag: e0c97a58-892e-5183-91b6-70453761d38a
+	measure 'Tip % TB' = DIVIDE(SUM(cube_monthly_detail[tip_pct_sum]), SUM(cube_monthly_detail[tip_eligible_count]))
+		formatString: 0.0000
+		lineageTag: ac85bd96-3711-552a-b7fe-0163f8524559
+	measure 'Tip % (tổng/tổng)' = 100 * DIVIDE(SUM(cube_monthly_detail[tip_amount_tip_sum]), SUM(cube_monthly_detail[fare_amount_tip_sum]))
+		formatString: 0.0000
+		lineageTag: 1663257a-b3c4-531f-9187-b7ff300abed7
+	measure 'Doanh thu tháng trước' = CALCULATE([Doanh thu], DATEADD(dim_date[full_date], -1, MONTH))
+		formatString: #,0.00
+		lineageTag: e71a05c6-3b20-5bbe-b463-519d113e9a1c
+	measure 'Doanh thu cùng kỳ năm trước' = CALCULATE([Doanh thu], DATEADD(dim_date[full_date], -1, YEAR))
+		formatString: #,0.00
+		lineageTag: 8f756cb3-6803-5206-881f-c662110dd6bb
+	measure 'MoM % Doanh thu' = 100 * DIVIDE([Doanh thu] - [Doanh thu tháng trước], [Doanh thu tháng trước])
+		formatString: 0.0000
+		lineageTag: 0f86d3b2-0c72-5a55-b9ae-d5dde09dd073
+	measure 'YoY % Doanh thu' = 100 * DIVIDE([Doanh thu] - [Doanh thu cùng kỳ năm trước], [Doanh thu cùng kỳ năm trước])
+		formatString: 0.0000
+		lineageTag: 502433ec-7169-5865-89e0-31dd6f38a0ab
+	measure 'E_volume' =
+			VAR N1 = SUM(cube_monthly_detail[revenue_eligible_count])
+			VAR N0 = CALCULATE(SUM(cube_monthly_detail[revenue_eligible_count]), DATEADD(dim_date[full_date], -1, MONTH))
+			VAR A0 = DIVIDE([Doanh thu tháng trước], N0)
+			RETURN (N1 - N0) * A0
+		formatString: #,0.00
+		lineageTag: 0734e213-f733-598d-abcf-b064d0231d1a
+	measure 'E_amount' =
+			VAR N1 = SUM(cube_monthly_detail[revenue_eligible_count])
+			VAR N0 = CALCULATE(SUM(cube_monthly_detail[revenue_eligible_count]), DATEADD(dim_date[full_date], -1, MONTH))
+			VAR A0 = DIVIDE([Doanh thu tháng trước], N0)
+			RETURN N1 * ([Doanh thu mỗi chuyến] - A0)
+		formatString: #,0.00
+		lineageTag: 96ad540b-c75c-5430-8708-a90ef77c7eda
+	measure 'Tỷ trọng Residual trong ΔA (%)' =
+			VAR N1 = SUM(cube_monthly_detail[revenue_eligible_count])
+			VAR N0 = CALCULATE(SUM(cube_monthly_detail[revenue_eligible_count]), DATEADD(dim_date[full_date], -1, MONTH))
+			VAR Res1 = DIVIDE(SUM(cube_monthly_detail[revenue_residual]), N1)
+			VAR Res0 = DIVIDE(CALCULATE(SUM(cube_monthly_detail[revenue_residual]), DATEADD(dim_date[full_date], -1, MONTH)), N0)
+			VAR dA = [Doanh thu mỗi chuyến] - DIVIDE([Doanh thu tháng trước], N0)
+			RETURN 100 * DIVIDE(Res1 - Res0, dA)
+		formatString: 0.00
+		lineageTag: 32c4155f-380a-508d-9236-45c807ec0d6a
+	measure 'Lượt đón bản đồ' = CALCULATE(SUM(pbi_zone_map[pickup_count]), dim_location[has_geometry] = 1)
+		formatString: #,0
+		lineageTag: 06df12ba-184e-55f7-865a-a771ffd07723
+	measure 'Lượt đón ngoài bản đồ' = CALCULATE(SUM(pbi_zone_map[pickup_count]), dim_location[has_geometry] = 0)
+		formatString: #,0
+		lineageTag: edbd5c97-8905-53cf-9008-723861d7ba70
+	measure 'Số chuyến tuyến' = SUM(pbi_od_routes[valid_trip_count])
+		formatString: #,0
+		lineageTag: 76dbee20-aaa0-5435-93c9-a1d56215bdfb
+	measure 'Tỷ trọng tuyến (%)' = 100 * DIVIDE([Số chuyến tuyến], CALCULATE([Số chuyến tuyến], ALL(dim_location), ALL(dim_location_dropoff)))
+		formatString: 0.0000
+		lineageTag: 44161b12-8fc7-5020-9df2-e74bfaed58cf
+
+	column time_level
+		dataType: string
+		lineageTag: 02fbfbd9-b7e3-53fe-afb0-5e3556fd8115
+		summarizeBy: none
+		sourceColumn: time_level
+
+	column calendar_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 9bc1f341-1355-5fcf-a9c0-bc654fea48a6
+		summarizeBy: none
+		sourceColumn: calendar_year
+
+	column quarter_number
+		dataType: int64
+		formatString: 0
+		lineageTag: d5ce7456-f6e8-5576-a139-cdd19a0c98e5
+		summarizeBy: none
+		sourceColumn: quarter_number
+
+	column month_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 3841ae28-6c00-52a7-8436-4f6a82edc8da
+		summarizeBy: none
+		sourceColumn: month_number
+
+	column borough_name
+		dataType: string
+		lineageTag: fb322090-be7e-5cc9-a953-3e8945dea5e9
+		summarizeBy: none
+		sourceColumn: borough_name
+
+	column vendor_label
+		dataType: string
+		lineageTag: 24224d61-8047-55a0-b67d-71464b77f97e
+		summarizeBy: none
+		sourceColumn: vendor_label
+
+	column payment_type_name
+		dataType: string
+		lineageTag: a6f930b8-d728-53c9-a4a8-afd610c41e20
+		summarizeBy: none
+		sourceColumn: payment_type_name
+
+	column rate_code_name
+		dataType: string
+		lineageTag: dc8c5d8a-b639-5af2-b572-5a5e19e20e99
+		summarizeBy: none
+		sourceColumn: rate_code_name
+
+	column recorded_trip_count
+		dataType: double
+		formatString: #,0
+		lineageTag: 6c23d1cc-a533-5cf7-a33d-1aeda31939fc
+		summarizeBy: none
+		sourceColumn: recorded_trip_count
+
+	column valid_trip_count
+		dataType: double
+		formatString: #,0
+		lineageTag: 58d45632-5ac1-50bc-991c-417896c0484f
+		summarizeBy: none
+		sourceColumn: valid_trip_count
+
+	column revenue_eligible_count
+		dataType: double
+		formatString: #,0
+		lineageTag: 8e52e1ad-1274-551c-8ef1-ddbdda1d8afb
+		summarizeBy: none
+		sourceColumn: revenue_eligible_count
+
+	column passenger_eligible_count
+		dataType: double
+		formatString: #,0
+		lineageTag: 47b95384-8217-5f23-a129-4810d94a1d8a
+		summarizeBy: none
+		sourceColumn: passenger_eligible_count
+
+	column speed_eligible_count
+		dataType: double
+		formatString: #,0
+		lineageTag: fc6ee974-78ca-5eb7-90f1-a4ad9480aa77
+		summarizeBy: none
+		sourceColumn: speed_eligible_count
+
+	column tip_eligible_count
+		dataType: double
+		formatString: #,0
+		lineageTag: d76e9680-60bf-5fe0-8f37-37bedbe9872e
+		summarizeBy: none
+		sourceColumn: tip_eligible_count
+
+	column pickup_eligible_count
+		dataType: double
+		formatString: #,0
+		lineageTag: 70451772-d4c7-5344-9d5c-aa1f575c6e5b
+		summarizeBy: none
+		sourceColumn: pickup_eligible_count
+
+	column dropoff_eligible_count
+		dataType: double
+		formatString: #,0
+		lineageTag: d234bbba-5fa9-535d-86c8-0da13f2b4940
+		summarizeBy: none
+		sourceColumn: dropoff_eligible_count
+
+	column passenger_sum
+		dataType: double
+		formatString: #,0
+		lineageTag: 49f9cfd1-aef8-5832-a304-76584323b892
+		summarizeBy: none
+		sourceColumn: passenger_sum
+
+	column distance_sum
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 1674e225-b6b1-5ba5-989e-935ac4f79001
+		summarizeBy: none
+		sourceColumn: distance_sum
+
+	column duration_seconds_sum
+		dataType: double
+		formatString: #,0
+		lineageTag: 294c23ee-d12f-569d-b47b-3fb188ce64a6
+		summarizeBy: none
+		sourceColumn: duration_seconds_sum
+
+	column speed_sum
+		dataType: double
+		formatString: #,0.00
+		lineageTag: d402e041-f60f-5c7f-9692-44ddec2e42bf
+		summarizeBy: none
+		sourceColumn: speed_sum
+
+	column tip_pct_sum
+		dataType: double
+		formatString: #,0.00
+		lineageTag: dc7ff2ed-861b-5947-9b09-255e8d0938c8
+		summarizeBy: none
+		sourceColumn: tip_pct_sum
+
+	column tip_amount_tip_sum
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 894798fa-0c7f-511a-8877-fbad9940f07f
+		summarizeBy: none
+		sourceColumn: tip_amount_tip_sum
+
+	column fare_amount_tip_sum
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: a1acf162-5539-5368-9320-014d40dfb086
+		summarizeBy: none
+		sourceColumn: fare_amount_tip_sum
+
+	column recorded_amount
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: b67cb35f-36e1-51f8-86f0-f3ecb6ebefec
+		summarizeBy: none
+		sourceColumn: recorded_amount
+
+	column negative_amount
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: d06582ae-853c-5b77-96b6-e46b99f4c613
+		summarizeBy: none
+		sourceColumn: negative_amount
+
+	column revenue_amount
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 92f54cfc-e2d6-596b-9d55-abbfe32be842
+		summarizeBy: none
+		sourceColumn: revenue_amount
+
+	column revenue_fare_amount
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 6fafb5b7-faa3-5d64-90ee-22ef3994bdb0
+		summarizeBy: none
+		sourceColumn: revenue_fare_amount
+
+	column revenue_extra_amount
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 11251990-8bcd-5ff6-90f2-59881403ef98
+		summarizeBy: none
+		sourceColumn: revenue_extra_amount
+
+	column revenue_mta_tax
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 9fa7dfd0-37b7-5ab7-a62e-5500642ef954
+		summarizeBy: none
+		sourceColumn: revenue_mta_tax
+
+	column revenue_tip_amount
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 1a3f3867-d780-5c5b-8b8a-6271d242a3c9
+		summarizeBy: none
+		sourceColumn: revenue_tip_amount
+
+	column revenue_tolls_amount
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: be0f87d8-07ee-5dee-bfe6-fe52402aec42
+		summarizeBy: none
+		sourceColumn: revenue_tolls_amount
+
+	column revenue_improvement_surcharge
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 4bb42948-d07e-57ad-8479-b2d2cb76a0ce
+		summarizeBy: none
+		sourceColumn: revenue_improvement_surcharge
+
+	column revenue_congestion_surcharge
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 6d2b70df-4ed6-59da-9154-cc5e0d0978ba
+		summarizeBy: none
+		sourceColumn: revenue_congestion_surcharge
+
+	column revenue_airport_fee
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: d9b2dd99-49df-505c-ae82-7f73f6c3b28c
+		summarizeBy: none
+		sourceColumn: revenue_airport_fee
+
+	column revenue_cbd_congestion_fee
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: a190561c-b45a-5527-adf1-4a65736207c7
+		summarizeBy: none
+		sourceColumn: revenue_cbd_congestion_fee
+
+	column revenue_residual
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 9839e299-6cb3-5e10-a3b7-7c5f4c8e4ee0
+		summarizeBy: none
+		sourceColumn: revenue_residual
+
+	column trips_with_issue_count
+		dataType: double
+		formatString: #,0
+		lineageTag: 5060c6c2-3de9-5b4b-b489-272b9eb4d140
+		summarizeBy: none
+		sourceColumn: trips_with_issue_count
+
+	column flex_fare_count
+		dataType: double
+		formatString: #,0
+		lineageTag: 90f3940a-700c-531b-82ee-02c864fb8c20
+		summarizeBy: none
+		sourceColumn: flex_fare_count
+
+	column month_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: a73d2f29-9a93-59b5-a6d5-3a45ff2c90d7
+		summarizeBy: none
+		sourceColumn: month_date
+
+	partition cube_monthly_detail = m
+		mode: import
+		source =
+			let
+			    Source = Parquet.Document(File.Contents(DataFolder & "\cube_taxi_trip.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null]),
+			    Filtered = Table.SelectRows(Source, each [time_level] = "Month" and [borough_name] <> "ALL" and [vendor_label] <> "ALL" and [payment_type_name] <> "ALL" and [rate_code_name] <> "ALL"),
+			    WithDate = Table.AddColumn(Filtered, "month_date", each #date([calendar_year], [month_number], 1), type date)
+			in
+			    WithDate

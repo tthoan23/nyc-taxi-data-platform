@@ -1,0 +1,271 @@
+table cube_taxi_trip
+	lineageTag: 3fc3f2a9-1220-5e59-9c22-8a30c34c30eb
+
+	column time_level
+		dataType: string
+		lineageTag: bf26e830-a550-5551-9198-c58234c4faba
+		summarizeBy: none
+		sourceColumn: time_level
+
+	column calendar_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 540df34a-ccc5-5b38-bd6e-f893a32a649c
+		summarizeBy: none
+		sourceColumn: calendar_year
+
+	column quarter_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 34f6fdbc-9caa-5ce2-bab9-e2872629ffe2
+		summarizeBy: none
+		sourceColumn: quarter_number
+
+	column month_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 9acc0a62-cf90-5184-91b6-914cee4a7d95
+		summarizeBy: none
+		sourceColumn: month_number
+
+	column borough_name
+		dataType: string
+		lineageTag: c328b890-28dd-58ea-85ab-812a25d238c7
+		summarizeBy: none
+		sourceColumn: borough_name
+
+	column vendor_label
+		dataType: string
+		lineageTag: 8656201e-3dae-5d96-a1a0-a3c79eb370b5
+		summarizeBy: none
+		sourceColumn: vendor_label
+
+	column payment_type_name
+		dataType: string
+		lineageTag: 905a5ad6-613e-5e72-9e76-26eb5c2d9427
+		summarizeBy: none
+		sourceColumn: payment_type_name
+
+	column rate_code_name
+		dataType: string
+		lineageTag: 064429fe-8ec1-5743-bd93-8fa471a24788
+		summarizeBy: none
+		sourceColumn: rate_code_name
+
+	column recorded_trip_count
+		dataType: double
+		formatString: #,0
+		lineageTag: 069e7857-3351-5fd2-b8a4-32d325082003
+		summarizeBy: none
+		sourceColumn: recorded_trip_count
+
+	column valid_trip_count
+		dataType: double
+		formatString: #,0
+		lineageTag: 5d3c681d-4853-5802-abfd-60a21886be00
+		summarizeBy: none
+		sourceColumn: valid_trip_count
+
+	column revenue_eligible_count
+		dataType: double
+		formatString: #,0
+		lineageTag: 40e19aec-68b5-545a-9406-6c252206870c
+		summarizeBy: none
+		sourceColumn: revenue_eligible_count
+
+	column passenger_eligible_count
+		dataType: double
+		formatString: #,0
+		lineageTag: 4c1d3db9-0027-5a48-85b0-ff4354154670
+		summarizeBy: none
+		sourceColumn: passenger_eligible_count
+
+	column speed_eligible_count
+		dataType: double
+		formatString: #,0
+		lineageTag: fff609ec-24a3-53a6-b46c-1fbcacf13d80
+		summarizeBy: none
+		sourceColumn: speed_eligible_count
+
+	column tip_eligible_count
+		dataType: double
+		formatString: #,0
+		lineageTag: 46481d29-4ee6-5588-989f-ca402ec03577
+		summarizeBy: none
+		sourceColumn: tip_eligible_count
+
+	column pickup_eligible_count
+		dataType: double
+		formatString: #,0
+		lineageTag: 5e0b7f6a-a34d-5ead-bf53-204007bb873c
+		summarizeBy: none
+		sourceColumn: pickup_eligible_count
+
+	column dropoff_eligible_count
+		dataType: double
+		formatString: #,0
+		lineageTag: 79a7db4e-a643-5ef3-94f4-4b56af4b89bb
+		summarizeBy: none
+		sourceColumn: dropoff_eligible_count
+
+	column passenger_sum
+		dataType: double
+		formatString: #,0
+		lineageTag: 601ffa36-ca8e-508d-a032-5b4f01244adc
+		summarizeBy: none
+		sourceColumn: passenger_sum
+
+	column distance_sum
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 787424a9-0635-5a33-95f8-8e8262a65d25
+		summarizeBy: none
+		sourceColumn: distance_sum
+
+	column duration_seconds_sum
+		dataType: double
+		formatString: #,0
+		lineageTag: 9dbda403-353c-5316-b596-434c8469b4d1
+		summarizeBy: none
+		sourceColumn: duration_seconds_sum
+
+	column speed_sum
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 4720796a-64df-511d-b581-26936aaa5969
+		summarizeBy: none
+		sourceColumn: speed_sum
+
+	column tip_pct_sum
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 7bf1cec5-1b52-56dd-9f82-137ada5606e0
+		summarizeBy: none
+		sourceColumn: tip_pct_sum
+
+	column tip_amount_tip_sum
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 0e8b6d93-138e-5f25-b106-aac9f2d4ecfd
+		summarizeBy: none
+		sourceColumn: tip_amount_tip_sum
+
+	column fare_amount_tip_sum
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 32d0a4a3-4ac1-5bc3-bbf3-4277ece4fd0e
+		summarizeBy: none
+		sourceColumn: fare_amount_tip_sum
+
+	column recorded_amount
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 829d8858-47c0-5fe3-a386-e409508c9101
+		summarizeBy: none
+		sourceColumn: recorded_amount
+
+	column negative_amount
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 059d83d5-b729-52a6-96ff-0be939c8eb8c
+		summarizeBy: none
+		sourceColumn: negative_amount
+
+	column revenue_amount
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 19e91afd-0689-581b-a90d-d62ad4e08807
+		summarizeBy: none
+		sourceColumn: revenue_amount
+
+	column revenue_fare_amount
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: ab23a637-e43f-5a90-ae5a-855b3ab7b488
+		summarizeBy: none
+		sourceColumn: revenue_fare_amount
+
+	column revenue_extra_amount
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: b0fa0aec-0e0a-50b8-8067-e16d3d521e05
+		summarizeBy: none
+		sourceColumn: revenue_extra_amount
+
+	column revenue_mta_tax
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 8387ff8d-607d-5ffc-b9b3-2977e8ad34e0
+		summarizeBy: none
+		sourceColumn: revenue_mta_tax
+
+	column revenue_tip_amount
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: ba416341-120a-5dd2-8b94-53c0c5e41f9a
+		summarizeBy: none
+		sourceColumn: revenue_tip_amount
+
+	column revenue_tolls_amount
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 78159a51-a573-5d50-9e2b-1f3a7901a172
+		summarizeBy: none
+		sourceColumn: revenue_tolls_amount
+
+	column revenue_improvement_surcharge
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 2635bfaa-90ab-5d4c-a29d-887223a54bd9
+		summarizeBy: none
+		sourceColumn: revenue_improvement_surcharge
+
+	column revenue_congestion_surcharge
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 30f81de8-7575-5b42-b9fe-49f61b5ee8a7
+		summarizeBy: none
+		sourceColumn: revenue_congestion_surcharge
+
+	column revenue_airport_fee
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 05b74ffe-c2b2-5a02-a7f6-d4f42d567dd0
+		summarizeBy: none
+		sourceColumn: revenue_airport_fee
+
+	column revenue_cbd_congestion_fee
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 451ccfa1-b998-5464-b8ae-1418f3ad9500
+		summarizeBy: none
+		sourceColumn: revenue_cbd_congestion_fee
+
+	column revenue_residual
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 00f80bc9-0c22-505d-8544-ad53d091873b
+		summarizeBy: none
+		sourceColumn: revenue_residual
+
+	column trips_with_issue_count
+		dataType: double
+		formatString: #,0
+		lineageTag: 402fa0f9-012f-51fa-9906-a57058a5cb3c
+		summarizeBy: none
+		sourceColumn: trips_with_issue_count
+
+	column flex_fare_count
+		dataType: double
+		formatString: #,0
+		lineageTag: 63c399f8-bd51-53b7-a46e-18b51d0c7f84
+		summarizeBy: none
+		sourceColumn: flex_fare_count
+
+	partition cube_taxi_trip = m
+		mode: import
+		source =
+			let
+			    Source = Parquet.Document(File.Contents(DataFolder & "\cube_taxi_trip.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+			in
+			    Source

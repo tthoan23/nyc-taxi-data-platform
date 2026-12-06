@@ -1,0 +1,52 @@
+table pbi_zone_map
+	lineageTag: 0a05216a-3e47-554d-995a-bf768189610c
+
+	column calendar_year
+		dataType: int64
+		formatString: 0
+		lineageTag: b6d17160-7c22-5ba1-8e25-e5d407bce92c
+		summarizeBy: none
+		sourceColumn: calendar_year
+
+	column location_key
+		dataType: int64
+		formatString: 0
+		lineageTag: cbe4c48a-9c0c-514e-b828-d1c0bd1246b1
+		summarizeBy: none
+		sourceColumn: location_key
+
+	column pickup_count
+		dataType: double
+		formatString: #,0
+		lineageTag: c5a31bef-bbf2-5cdb-9904-dcb661375163
+		summarizeBy: none
+		sourceColumn: pickup_count
+
+	column dropoff_count
+		dataType: double
+		formatString: #,0
+		lineageTag: f9a0668c-5253-5e36-b2e6-ef0a43395259
+		summarizeBy: none
+		sourceColumn: dropoff_count
+
+	column revenue_eligible_count
+		dataType: double
+		formatString: #,0
+		lineageTag: 7ca12f9a-d3f9-51bc-9447-c4fc004805df
+		summarizeBy: none
+		sourceColumn: revenue_eligible_count
+
+	column revenue_amount
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 1bdd2426-b15f-5bd0-80f7-097f9d72f010
+		summarizeBy: none
+		sourceColumn: revenue_amount
+
+	partition pbi_zone_map = m
+		mode: import
+		source =
+			let
+			    Source = Parquet.Document(File.Contents(DataFolder & "\pbi_zone_map.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+			in
+			    Source

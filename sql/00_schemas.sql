@@ -48,15 +48,17 @@ create table if not exists audit.etl_step_log (
     logged_at     timestamp not null default current_timestamp
 );
 
--- Thông tin file nguồn của mỗi lần nạp (checksum SHA-256 và số dòng).
+-- Thông tin file nguồn của mỗi lần nạp (checksum SHA-256, source_file_id và số dòng; append-only).
 create table if not exists audit.source_manifest (
     batch_id        varchar not null,
+    source_file_id  integer,
     source_file     varchar not null,
     source_checksum varchar not null,
     row_count       bigint not null,
     column_list     varchar,
     primary key (batch_id, source_file)
 );
+alter table audit.source_manifest add column if not exists source_file_id integer;
 
 -- Kết quả dbt test theo từng batch.
 create table if not exists audit.test_log (
