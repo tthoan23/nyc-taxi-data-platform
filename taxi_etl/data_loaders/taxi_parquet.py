@@ -43,4 +43,4 @@ def load_data(df_meta, *args, **kwargs):
             reposted.append({**row, 'is_reposted': True})
 
     cols = ['file_path', 'source_file', 'source_file_id', 'month_end', 'source_checksum', 'is_reposted']
-    return pd.DataFrame(reposted + new_files[:max_files], columns=cols)
+    return pd.DataFrame((reposted + new_files)[:max_files], columns=cols)

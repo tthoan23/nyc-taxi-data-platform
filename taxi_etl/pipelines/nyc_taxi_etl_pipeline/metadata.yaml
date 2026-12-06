@@ -309,7 +309,7 @@ blocks:
     file_source:
       path: dbt/fact_taxi_trip.yaml
   downstream_blocks:
-  - ket_thuc_batch
+  - cube_taxi_trip
   executor_config: null
   executor_type: local_python
   has_callback: false
@@ -322,6 +322,48 @@ blocks:
   upstream_blocks:
   - dbt/taxi_dbt/models/dds/dim_location_geometry
   uuid: fact_taxi_trip
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    dbt:
+      command: run
+    dbt_project_name: dbt/taxi_dbt
+    file_path: dbt/cube_taxi_trip.yaml
+    file_source:
+      path: dbt/cube_taxi_trip.yaml
+  downstream_blocks:
+  - export_parquet
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: yaml
+  name: cube_taxi_trip
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: dbt
+  upstream_blocks:
+  - fact_taxi_trip
+  uuid: cube_taxi_trip
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    file_source:
+      path: data_exporters/export_parquet.py
+  downstream_blocks:
+  - ket_thuc_batch
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: export_parquet
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: data_exporter
+  upstream_blocks:
+  - cube_taxi_trip
+  uuid: export_parquet
 - all_upstream_blocks_executed: true
   color: null
   configuration:
@@ -338,7 +380,7 @@ blocks:
   timeout: null
   type: custom
   upstream_blocks:
-  - fact_taxi_trip
+  - export_parquet
   uuid: ket_thuc_batch
 cache_block_output_in_memory: false
 callbacks: []

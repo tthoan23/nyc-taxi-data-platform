@@ -31,3 +31,6 @@ models:
     dds:
       +materialized: table
       +schema: dds
+    olap:
+      +materialized: table
+      +schema: olap
