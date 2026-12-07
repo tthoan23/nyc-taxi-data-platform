@@ -2,6 +2,15 @@ model Model
 	culture: en-US
 	defaultPowerBIDataSourceVersion: powerBI_V3
 	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["cube_monthly_detail","cube_taxi_trip","pbi_hourly","pbi_trip_profile","pbi_od_routes","pbi_zone_map","dim_date","dim_time","dim_location","dim_location_dropoff","dim_location_geometry","dim_vendor","dim_rate_code","dim_payment_type","dim_trip_profile","DataFolder"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
 
 ref table cube_monthly_detail
 ref table cube_taxi_trip
@@ -18,5 +27,7 @@ ref table dim_vendor
 ref table dim_rate_code
 ref table dim_payment_type
 ref table dim_trip_profile
+ref table DateTableTemplate_aadabacf-f857-4d32-8eef-e039cc7796c2
+ref table LocalDateTable_21d140a1-ba25-4073-ba95-57951be856e4
+ref table LocalDateTable_e3e16d63-d8b0-4f5c-94ed-587092382329
 
-ref expression DataFolder

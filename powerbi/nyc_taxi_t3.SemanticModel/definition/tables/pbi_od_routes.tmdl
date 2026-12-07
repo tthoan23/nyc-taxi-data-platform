@@ -37,16 +37,19 @@ table pbi_od_routes
 		sourceColumn: revenue_eligible_count
 
 	column revenue_amount
-		dataType: decimal
+		dataType: double
 		formatString: #,0.00
 		lineageTag: bcb4bb57-f9ec-5910-962f-012611f44c92
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: revenue_amount
+
+		annotation SummarizationSetBy = Automatic
 
 	partition pbi_od_routes = m
 		mode: import
 		source =
-			let
-			    Source = Parquet.Document(File.Contents(DataFolder & "\pbi_od_routes.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
-			in
-			    Source
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\pbi_od_routes.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				in
+				    Source
+

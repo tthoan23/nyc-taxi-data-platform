@@ -15,6 +15,8 @@ relationship 553afb85-db3f-5a0e-87a3-c4834ce0bafd
 	toColumn: dim_location.location_key
 
 relationship f5a837ab-fabc-54fd-a2a1-ee084207a5bd
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
 	fromColumn: dim_location_geometry.location_key
 	toColumn: dim_location.location_key
 
@@ -25,3 +27,14 @@ relationship 4d69fccb-1047-5fdd-8181-47b25f742ea5
 relationship 185e54c6-c5b1-559a-8336-0f1a63f4220f
 	fromColumn: pbi_od_routes.dropoff_location_key
 	toColumn: dim_location_dropoff.location_key
+
+relationship f02c3508-5c4f-493f-933a-24c0809b3f11
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_location.dw_updated_at
+	toColumn: LocalDateTable_21d140a1-ba25-4073-ba95-57951be856e4.Date
+
+relationship 3f0b7d94-d25b-4013-80c7-fe19eba7d195
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dim_location_dropoff.dw_updated_at
+	toColumn: LocalDateTable_e3e16d63-d8b0-4f5c-94ed-587092382329.Date
+
