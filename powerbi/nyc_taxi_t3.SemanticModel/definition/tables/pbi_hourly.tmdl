@@ -33,6 +33,7 @@ table pbi_hourly
 		lineageTag: 00a1fe6b-3a3c-55f2-89b6-360aa9fa9a29
 		summarizeBy: none
 		sourceColumn: day_of_week_name
+		sortByColumn: day_of_week_number
 
 	column time_period
 		dataType: string
@@ -55,29 +56,30 @@ table pbi_hourly
 
 	column event_count
 		dataType: double
-		formatString: #,0
+		formatString: #,##0
 		lineageTag: 8adbc7da-bb54-5528-baa9-43ebb9f65bf4
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: event_count
 
 	column revenue_eligible_count
 		dataType: double
-		formatString: #,0
+		formatString: #,##0
 		lineageTag: 52ce3f67-0e5c-5610-b71b-fe2f7325b046
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: revenue_eligible_count
 
 	column revenue_amount
-		dataType: decimal
-		formatString: #,0.00
+		dataType: double
+		formatString: $#,##0.00
 		lineageTag: da1b9433-f15e-5b1f-9899-5535f7a37bcf
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: revenue_amount
 
 	partition pbi_hourly = m
 		mode: import
 		source =
-			let
-			    Source = Parquet.Document(File.Contents(DataFolder & "\pbi_hourly.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
-			in
-			    Source
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\pbi_hourly.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				in
+				    Source
+

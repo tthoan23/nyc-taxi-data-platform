@@ -24,22 +24,23 @@ table dim_location_geometry
 		dataType: double
 		formatString: 0.000000
 		lineageTag: 0d5b43ac-0f7f-58e9-9947-7435321f3b41
+		dataCategory: Latitude
 		summarizeBy: none
 		sourceColumn: centroid_lat
-		dataCategory: Latitude
 
 	column centroid_lon
 		dataType: double
 		formatString: 0.000000
 		lineageTag: e2ad386a-a35f-5233-8cf5-fb973822da43
+		dataCategory: Longitude
 		summarizeBy: none
 		sourceColumn: centroid_lon
-		dataCategory: Longitude
 
 	partition dim_location_geometry = m
 		mode: import
 		source =
-			let
-			    Source = Parquet.Document(File.Contents(DataFolder & "\dim_location_geometry.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
-			in
-			    Source
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\dim_location_geometry.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				in
+				    Source
+

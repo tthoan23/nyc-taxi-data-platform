@@ -30,7 +30,8 @@ table dim_rate_code
 	partition dim_rate_code = m
 		mode: import
 		source =
-			let
-			    Source = Parquet.Document(File.Contents(DataFolder & "\dim_rate_code.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
-			in
-			    Source
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\dim_rate_code.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				in
+				    Source
+

@@ -44,7 +44,8 @@ table dim_time
 	partition dim_time = m
 		mode: import
 		source =
-			let
-			    Source = Parquet.Document(File.Contents(DataFolder & "\dim_time.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
-			in
-			    Source
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\dim_time.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				in
+				    Source
+

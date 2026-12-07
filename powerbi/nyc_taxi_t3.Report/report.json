@@ -1,73 +1,571 @@
 {
-  "config": "{\"version\": \"5.57\", \"themeCollection\": {\"baseTheme\": {\"name\": \"CY24SU06\", \"version\": \"5.57\", \"type\": 2}}, \"activeSectionIndex\": 0, \"defaultDrillFilterOtherVisuals\": true}",
-  "layoutOptimization": 0,
-  "resourcePackages": [],
-  "sections": [
-    {
-      "config": "{}",
-      "displayName": "1. Tổng quan & Tăng trưởng",
-      "displayOption": 1,
-      "filters": "[]",
-      "height": 720.0,
-      "name": "ReportSection1",
-      "ordinal": 0,
-      "visualContainers": [],
-      "width": 1280.0
-    },
-    {
-      "config": "{}",
-      "displayName": "2. Doanh thu Borough & Giờ",
-      "displayOption": 1,
-      "filters": "[]",
-      "height": 720.0,
-      "name": "ReportSection2",
-      "ordinal": 1,
-      "visualContainers": [],
-      "width": 1280.0
-    },
-    {
-      "config": "{}",
-      "displayName": "3. Thanh toán, Tốc độ & Tip",
-      "displayOption": 1,
-      "filters": "[]",
-      "height": 720.0,
-      "name": "ReportSection3",
-      "ordinal": 2,
-      "visualContainers": [],
-      "width": 1280.0
-    },
-    {
-      "config": "{}",
-      "displayName": "4. Đón-Trả, Profile & Tuyến",
-      "displayOption": 1,
-      "filters": "[]",
-      "height": 720.0,
-      "name": "ReportSection4",
-      "ordinal": 3,
-      "visualContainers": [],
-      "width": 1280.0
-    },
-    {
-      "config": "{}",
-      "displayName": "5. Bản đồ, Phân rã & Lỗi",
-      "displayOption": 1,
-      "filters": "[]",
-      "height": 720.0,
-      "name": "ReportSection5",
-      "ordinal": 4,
-      "visualContainers": [],
-      "width": 1280.0
-    },
-    {
-      "config": "{}",
-      "displayName": "6. Demo OLAP Cube",
-      "displayOption": 1,
-      "filters": "[]",
-      "height": 720.0,
-      "name": "ReportSection6",
-      "ordinal": 5,
-      "visualContainers": [],
-      "width": 1280.0
-    }
-  ]
+    "config":  "{\"version\":\"5.57\",\"themeCollection\":{\"baseTheme\":{\"name\":\"CY24SU06\",\"version\":\"5.57\",\"type\":2},\"customTheme\":{\"name\":\"nyc_taxi_executive_theme.json\",\"version\":\"5.57\",\"type\":1}},\"activeSectionIndex\":0,\"defaultDrillFilterOtherVisuals\":true,\"settings\":{\"allowChangeFilterTypes\":true,\"useNewFilterPaneExperience\":true,\"useStylableVisualContainerHeader\":true}}",
+    "layoutOptimization":  0,
+    "resourcePackages":  [
+                             {
+                                 "resourcePackage":  {
+                                                         "type":  1,
+                                                         "name":  "RegisteredResources",
+                                                         "items":  [
+                                                                       {
+                                                                           "path":  "nyc_taxi_executive_theme.json",
+                                                                           "name":  "nyc_taxi_executive_theme.json",
+                                                                           "type":  202
+                                                                       }
+                                                                   ],
+                                                         "disabled":  false
+                                                     }
+                             }
+                         ],
+    "sections":  [
+                     {
+                         "width":  1280,
+                         "height":  720,
+                         "filters":  "[]",
+                         "config":  "{}",
+                         "ordinal":  0,
+                         "name":  "ReportSection1",
+                         "visualContainers":  [
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":754,\"y\":12,\"z\":100,\"x\":16,\"tabOrder\":100,\"height\":58}}],\"singleVisual\":{\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"textStyle\":{\"color\":\"#FFFFFF\",\"fontFamily\":\"Segoe UI\",\"fontWeight\":\"bold\",\"fontSize\":\"14pt\"},\"value\":\"NYC YELLOW TAXI 2024-2025  |  TỔNG QUAN \\u0026 TĂNG TRƯỞNG\"}]},{\"textRuns\":[{\"textStyle\":{\"color\":\"#FDE68A\",\"fontFamily\":\"Segoe UI\",\"fontSize\":\"9pt\"},\"value\":\"BQ01 \\u0026 BQ11: Hiệu suất tổng thể 24 tháng, xu hướng doanh thu/chuyến và tăng trưởng MoM / YoY\"}]}]}}]},\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027NYC YELLOW TAXI 2024-2025  |  TỔNG QUAN \\u0026 TĂNG TRƯỞNG\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}],\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027#1B365D\\u0027\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"border\":[{\"properties\":{\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"textbox\"},\"name\":\"834f041589c2e1fc6644\"}",
+                                                      "width":  754,
+                                                      "y":  12,
+                                                      "z":  100,
+                                                      "x":  16,
+                                                      "height":  58
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":150,\"y\":12,\"z\":110,\"x\":784,\"tabOrder\":110,\"height\":58}}],\"singleVisual\":{\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Bộ lọc Năm\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"slicer\",\"objects\":{\"selection\":[{\"properties\":{\"singleSelect\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}},\"selectAllCheckboxEnabled\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Dropdown\\u0027\"}}}}}],\"header\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Năm\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"dim_date.calendar_year\",\"active\":true}]},\"prototypeQuery\":{\"From\":[{\"Name\":\"t0\",\"Entity\":\"dim_date\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"calendar_year\"},\"Name\":\"dim_date.calendar_year\"}],\"Version\":2}},\"name\":\"6bda2fadd8fbc84867a1\"}",
+                                                      "width":  150,
+                                                      "y":  12,
+                                                      "z":  110,
+                                                      "x":  784,
+                                                      "height":  58
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":150,\"y\":12,\"z\":120,\"x\":948,\"tabOrder\":120,\"height\":58}}],\"singleVisual\":{\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Bộ lọc Borough\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"slicer\",\"objects\":{\"general\":[{\"properties\":{\"selfFilterEnabled\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"selection\":[{\"properties\":{\"singleSelect\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}},\"selectAllCheckboxEnabled\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Dropdown\\u0027\"}}}}}],\"header\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Borough\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"cube_monthly_detail.borough_name\",\"active\":true}]},\"prototypeQuery\":{\"From\":[{\"Name\":\"t0\",\"Entity\":\"cube_monthly_detail\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"borough_name\"},\"Name\":\"cube_monthly_detail.borough_name\"}],\"Version\":2}},\"name\":\"d8bf5b59d42be41d335e\"}",
+                                                      "width":  150,
+                                                      "y":  12,
+                                                      "z":  120,
+                                                      "x":  948,
+                                                      "height":  58
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":152,\"y\":12,\"z\":130,\"x\":1112,\"tabOrder\":130,\"height\":58}}],\"singleVisual\":{\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Bộ lọc Vendor\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"slicer\",\"objects\":{\"selection\":[{\"properties\":{\"singleSelect\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}},\"selectAllCheckboxEnabled\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Dropdown\\u0027\"}}}}}],\"header\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Vendor\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"cube_monthly_detail.vendor_label\",\"active\":true}]},\"prototypeQuery\":{\"From\":[{\"Name\":\"t0\",\"Entity\":\"cube_monthly_detail\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"vendor_label\"},\"Name\":\"cube_monthly_detail.vendor_label\"}],\"Version\":2}},\"name\":\"e5eee41499f6ddc151de\"}",
+                                                      "width":  152,
+                                                      "y":  12,
+                                                      "z":  130,
+                                                      "x":  1112,
+                                                      "height":  58
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":238,\"y\":84,\"z\":200,\"x\":16,\"tabOrder\":200,\"height\":92}}],\"singleVisual\":{\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Thẻ chỉ số KPI Số chuyến\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"card\",\"objects\":{\"labels\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027#1B365D\\u0027\"}}}}}}}]},\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"cube_monthly_detail.Số chuyến\"}]},\"prototypeQuery\":{\"From\":[{\"Name\":\"t0\",\"Entity\":\"cube_monthly_detail\",\"Type\":0}],\"Select\":[{\"Name\":\"cube_monthly_detail.Số chuyến\",\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"Số chuyến\"}}],\"Version\":2}},\"name\":\"ab70105bbd4dbcc038f8\"}",
+                                                      "width":  238,
+                                                      "y":  84,
+                                                      "z":  200,
+                                                      "x":  16,
+                                                      "height":  92
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":238,\"y\":84,\"z\":210,\"x\":268,\"tabOrder\":210,\"height\":92}}],\"singleVisual\":{\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Thẻ chỉ số KPI Số hành khách\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"card\",\"objects\":{\"labels\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027#2B5B84\\u0027\"}}}}}}}]},\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"cube_monthly_detail.Số hành khách\"}]},\"prototypeQuery\":{\"From\":[{\"Name\":\"t0\",\"Entity\":\"cube_monthly_detail\",\"Type\":0}],\"Select\":[{\"Name\":\"cube_monthly_detail.Số hành khách\",\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"Số hành khách\"}}],\"Version\":2}},\"name\":\"2b0efb66d08fd9a12fe4\"}",
+                                                      "width":  238,
+                                                      "y":  84,
+                                                      "z":  210,
+                                                      "x":  268,
+                                                      "height":  92
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":238,\"y\":84,\"z\":220,\"x\":520,\"tabOrder\":220,\"height\":92}}],\"singleVisual\":{\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Thẻ chỉ số KPI Doanh thu\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"card\",\"objects\":{\"labels\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027#2E8B57\\u0027\"}}}}}}}]},\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"cube_monthly_detail.Doanh thu\"}]},\"prototypeQuery\":{\"From\":[{\"Name\":\"t0\",\"Entity\":\"cube_monthly_detail\",\"Type\":0}],\"Select\":[{\"Name\":\"cube_monthly_detail.Doanh thu\",\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"Doanh thu\"}}],\"Version\":2}},\"name\":\"63f37478c21265288d1c\"}",
+                                                      "width":  238,
+                                                      "y":  84,
+                                                      "z":  220,
+                                                      "x":  520,
+                                                      "height":  92
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":238,\"y\":84,\"z\":230,\"x\":772,\"tabOrder\":230,\"height\":92}}],\"singleVisual\":{\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Thẻ chỉ số KPI Doanh thu mỗi chuyến\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"card\",\"objects\":{\"labels\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027#D97706\\u0027\"}}}}}}}]},\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"cube_monthly_detail.Doanh thu mỗi chuyến\"}]},\"prototypeQuery\":{\"From\":[{\"Name\":\"t0\",\"Entity\":\"cube_monthly_detail\",\"Type\":0}],\"Select\":[{\"Name\":\"cube_monthly_detail.Doanh thu mỗi chuyến\",\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"Doanh thu mỗi chuyến\"}}],\"Version\":2}},\"name\":\"e61c255550243448f069\"}",
+                                                      "width":  238,
+                                                      "y":  84,
+                                                      "z":  230,
+                                                      "x":  772,
+                                                      "height":  92
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":240,\"y\":84,\"z\":240,\"x\":1024,\"tabOrder\":240,\"height\":92}}],\"singleVisual\":{\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Thẻ chỉ số KPI Độ phủ số khách (%)\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"card\",\"objects\":{\"labels\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027#6D28D9\\u0027\"}}}}}}}]},\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"cube_monthly_detail.Độ phủ số khách (%)\"}]},\"prototypeQuery\":{\"From\":[{\"Name\":\"t0\",\"Entity\":\"cube_monthly_detail\",\"Type\":0}],\"Select\":[{\"Name\":\"cube_monthly_detail.Độ phủ số khách (%)\",\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"Độ phủ số khách (%)\"}}],\"Version\":2}},\"name\":\"83f34b2a8e1e3a4a12ce\"}",
+                                                      "width":  240,
+                                                      "y":  84,
+                                                      "z":  240,
+                                                      "x":  1024,
+                                                      "height":  92
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":736,\"y\":190,\"z\":300,\"x\":16,\"tabOrder\":300,\"height\":472}}],\"singleVisual\":{\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Xu hướng Doanh thu (Cột) \\u0026 Số chuyến (Đường) theo Tháng\\u0027\"}}}}}],\"title\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Xu hướng Doanh thu (Cột) \\u0026 Số chuyến (Đường) theo Tháng\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"projections\":{\"Category\":[{\"queryRef\":\"dim_date.year_month\",\"active\":true}],\"Y\":[{\"queryRef\":\"cube_monthly_detail.Doanh thu\"}],\"Y2\":[{\"queryRef\":\"cube_monthly_detail.Số chuyến\"}]},\"visualType\":\"lineClusteredColumnComboChart\",\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"dim_date\",\"Type\":0},{\"Name\":\"t1\",\"Entity\":\"cube_monthly_detail\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"year_month\"},\"Name\":\"dim_date.year_month\"},{\"Name\":\"cube_monthly_detail.Doanh thu\",\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"Doanh thu\"}},{\"Name\":\"cube_monthly_detail.Số chuyến\",\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"Số chuyến\"}}]}},\"name\":\"0a0c9be0bd81085b0c7f\"}",
+                                                      "width":  736,
+                                                      "y":  190,
+                                                      "z":  300,
+                                                      "x":  16,
+                                                      "height":  472
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":498,\"y\":190,\"z\":310,\"x\":766,\"tabOrder\":310,\"height\":472}}],\"singleVisual\":{\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Chi tiết Tăng trưởng Doanh thu MoM % \\u0026 YoY % (BQ11)\\u0027\"}}}}}],\"title\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Chi tiết Tăng trưởng Doanh thu MoM % \\u0026 YoY % (BQ11)\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"projections\":{\"Values\":[{\"queryRef\":\"dim_date.year_month\"},{\"queryRef\":\"cube_monthly_detail.Doanh thu\"},{\"queryRef\":\"cube_monthly_detail.MoM % Doanh thu\"},{\"queryRef\":\"cube_monthly_detail.YoY % Doanh thu\"},{\"queryRef\":\"cube_monthly_detail.Doanh thu mỗi chuyến\"}]},\"visualType\":\"tableEx\",\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"dim_date\",\"Type\":0},{\"Name\":\"t1\",\"Entity\":\"cube_monthly_detail\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"year_month\"},\"Name\":\"dim_date.year_month\"},{\"Name\":\"cube_monthly_detail.Doanh thu\",\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"Doanh thu\"}},{\"Name\":\"cube_monthly_detail.MoM % Doanh thu\",\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"MoM % Doanh thu\"}},{\"Name\":\"cube_monthly_detail.YoY % Doanh thu\",\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"YoY % Doanh thu\"}},{\"Name\":\"cube_monthly_detail.Doanh thu mỗi chuyến\",\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"Doanh thu mỗi chuyến\"}}]}},\"name\":\"c750ab8861dee6b6e106\"}",
+                                                      "width":  498,
+                                                      "y":  190,
+                                                      "z":  310,
+                                                      "x":  766,
+                                                      "height":  472
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":1248,\"y\":674,\"z\":400,\"x\":16,\"tabOrder\":400,\"height\":34}}],\"singleVisual\":{\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"textStyle\":{\"color\":\"#1B365D\",\"fontFamily\":\"Segoe UI\",\"fontSize\":\"9pt\"},\"value\":\"Lưu ý chính sách (BQ11): Từ 05/01/2025, NYC áp dụng phí tắc nghẽn trung tâm CBD ($0.75/chuyến Yellow Taxi), góp phần nâng mặt bằng doanh thu bình quân và tăng trưởng YoY năm 2025.\"}]}]}}]},\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Lưu ý chính sách (BQ11): Từ 05/01/2025, NYC áp dụng phí tắc nghẽn trung tâm CBD ($0.75/chuyến Yellow Taxi), góp phần nâng mặt bằng doanh thu bình quân và tăng trưởng YoY năm 2025.\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}],\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027#EFF6FF\\u0027\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"border\":[{\"properties\":{\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"6D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027#93C5FD\\u0027\"}}}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"visualType\":\"textbox\"},\"name\":\"3430ba50c6b212870905\"}",
+                                                      "width":  1248,
+                                                      "y":  674,
+                                                      "z":  400,
+                                                      "x":  16,
+                                                      "height":  34
+                                                  }
+                                              ],
+                         "displayOption":  1,
+                         "displayName":  "1. Tổng quan \u0026 Tăng trưởng"
+                     },
+                     {
+                         "width":  1280,
+                         "height":  720,
+                         "filters":  "[]",
+                         "config":  "{}",
+                         "ordinal":  1,
+                         "name":  "ReportSection2",
+                         "visualContainers":  [
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":754,\"y\":12,\"z\":100,\"x\":16,\"tabOrder\":100,\"height\":58}}],\"singleVisual\":{\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"textStyle\":{\"color\":\"#FFFFFF\",\"fontFamily\":\"Segoe UI\",\"fontWeight\":\"bold\",\"fontSize\":\"14pt\"},\"value\":\"DOANH THU THEO BOROUGH, TOP 10 ZONE \\u0026 KHUNG GIỜ\"}]},{\"textRuns\":[{\"textStyle\":{\"color\":\"#FDE68A\",\"fontFamily\":\"Segoe UI\",\"fontSize\":\"9pt\"},\"value\":\"BQ02 (Borough x Vendor), BQ07 (Xếp hạng Top 10 Zone) \\u0026 BQ13 (Xu hướng doanh thu theo giờ 0h-23h)\"}]}]}}]},\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027DOANH THU THEO BOROUGH, TOP 10 ZONE \\u0026 KHUNG GIỜ\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}],\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027#1B365D\\u0027\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"border\":[{\"properties\":{\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"textbox\"},\"name\":\"68f45461ce817062d555\"}",
+                                                      "width":  754,
+                                                      "y":  12,
+                                                      "z":  100,
+                                                      "x":  16,
+                                                      "height":  58
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":150,\"y\":12,\"z\":110,\"x\":784,\"tabOrder\":110,\"height\":58}}],\"singleVisual\":{\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Bộ lọc Năm (Cube)\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"slicer\",\"objects\":{\"selection\":[{\"properties\":{\"singleSelect\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}},\"selectAllCheckboxEnabled\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Dropdown\\u0027\"}}}}}],\"header\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Năm (Cube)\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"dim_date.calendar_year\",\"active\":true}]},\"prototypeQuery\":{\"From\":[{\"Name\":\"t0\",\"Entity\":\"dim_date\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"calendar_year\"},\"Name\":\"dim_date.calendar_year\"}],\"Version\":2}},\"name\":\"2c55fdecf43ea57525fa\"}",
+                                                      "width":  150,
+                                                      "y":  12,
+                                                      "z":  110,
+                                                      "x":  784,
+                                                      "height":  58
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":150,\"y\":12,\"z\":120,\"x\":948,\"tabOrder\":120,\"height\":58}}],\"singleVisual\":{\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Bộ lọc Thanh toán\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"slicer\",\"objects\":{\"selection\":[{\"properties\":{\"singleSelect\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}},\"selectAllCheckboxEnabled\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Dropdown\\u0027\"}}}}}],\"header\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Thanh toán\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"cube_monthly_detail.payment_type_name\",\"active\":true}]},\"prototypeQuery\":{\"From\":[{\"Name\":\"t0\",\"Entity\":\"cube_monthly_detail\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"payment_type_name\"},\"Name\":\"cube_monthly_detail.payment_type_name\"}],\"Version\":2}},\"name\":\"8408ab8efe5390b8b810\"}",
+                                                      "width":  150,
+                                                      "y":  12,
+                                                      "z":  120,
+                                                      "x":  948,
+                                                      "height":  58
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":152,\"y\":12,\"z\":130,\"x\":1112,\"tabOrder\":130,\"height\":58}}],\"singleVisual\":{\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Bộ lọc Năm (Giờ)\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"slicer\",\"objects\":{\"selection\":[{\"properties\":{\"singleSelect\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}},\"selectAllCheckboxEnabled\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Dropdown\\u0027\"}}}}}],\"header\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Năm (Giờ)\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"pbi_hourly.calendar_year\",\"active\":true}]},\"prototypeQuery\":{\"From\":[{\"Name\":\"t0\",\"Entity\":\"pbi_hourly\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"calendar_year\"},\"Name\":\"pbi_hourly.calendar_year\"}],\"Version\":2}},\"name\":\"2be22e0ee5a4ccc29ff8\"}",
+                                                      "width":  152,
+                                                      "y":  12,
+                                                      "z":  130,
+                                                      "x":  1112,
+                                                      "height":  58
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":617,\"y\":84,\"z\":200,\"x\":16,\"tabOrder\":200,\"height\":302}}],\"singleVisual\":{\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Doanh thu theo Borough x Vendor — CMT vs VTS (BQ02)\\u0027\"}}}}}],\"title\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Doanh thu theo Borough x Vendor — CMT vs VTS (BQ02)\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"projections\":{\"Category\":[{\"queryRef\":\"cube_monthly_detail.borough_name\",\"active\":true}],\"Series\":[{\"queryRef\":\"cube_monthly_detail.vendor_label\"}],\"Y\":[{\"queryRef\":\"cube_monthly_detail.Doanh thu\"}]},\"visualType\":\"columnChart\",\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"cube_monthly_detail\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"borough_name\"},\"Name\":\"cube_monthly_detail.borough_name\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"vendor_label\"},\"Name\":\"cube_monthly_detail.vendor_label\"},{\"Name\":\"cube_monthly_detail.Doanh thu\",\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"Doanh thu\"}}]}},\"name\":\"eda9de1de30d48dce993\"}",
+                                                      "width":  617,
+                                                      "y":  84,
+                                                      "z":  200,
+                                                      "x":  16,
+                                                      "height":  302
+                                                  },
+                                                  {
+                                                      "filters":  "[{\"filter\":{\"Where\":[{\"Condition\":{\"In\":{\"Table\":{\"SourceRef\":{\"Source\":\"subquery\"}},\"Expressions\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"c\"}},\"Property\":\"zone_name\"}}]}}}],\"From\":[{\"Name\":\"subquery\",\"Type\":2,\"Expression\":{\"Subquery\":{\"Query\":{\"OrderBy\":[{\"Expression\":{\"Aggregation\":{\"Function\":0,\"Expression\":{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"v\"}},\"Property\":\"pickup_count\"}}}},\"Direction\":2}],\"From\":[{\"Name\":\"c\",\"Entity\":\"dim_location\",\"Type\":0},{\"Name\":\"v\",\"Entity\":\"pbi_zone_map\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"c\"}},\"Property\":\"zone_name\"},\"Name\":\"field\"}],\"Version\":2,\"Top\":10}}}},{\"Name\":\"c\",\"Entity\":\"dim_location\",\"Type\":0}],\"Version\":2},\"howCreated\":1,\"name\":\"cecc0c3c674daa3437c4\",\"type\":\"TopN\",\"expression\":{\"Column\":{\"Expression\":{\"SourceRef\":{\"Entity\":\"dim_location\"}},\"Property\":\"zone_name\"}}}]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":617,\"y\":84,\"z\":210,\"x\":647,\"tabOrder\":210,\"height\":302}}],\"singleVisual\":{\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Top 10 Taxi Zone có Lượt đón cao nhất (BQ07)\\u0027\"}}}}}],\"title\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Top 10 Taxi Zone có Lượt đón cao nhất (BQ07)\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"projections\":{\"Category\":[{\"queryRef\":\"dim_location.zone_name\",\"active\":true}],\"Y\":[{\"queryRef\":\"Sum(pbi_zone_map.pickup_count)\"}]},\"visualType\":\"clusteredBarChart\",\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"dim_location\",\"Type\":0},{\"Name\":\"t1\",\"Entity\":\"pbi_zone_map\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"zone_name\"},\"Name\":\"dim_location.zone_name\"},{\"Name\":\"Sum(pbi_zone_map.pickup_count)\",\"Aggregation\":{\"Function\":0,\"Expression\":{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"pickup_count\"}}}}],\"OrderBy\":[{\"Expression\":{\"Aggregation\":{\"Function\":0,\"Expression\":{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"pickup_count\"}}}},\"Direction\":2}]}},\"name\":\"cadc51933e2785a8564e\"}",
+                                                      "width":  617,
+                                                      "y":  84,
+                                                      "z":  210,
+                                                      "x":  647,
+                                                      "height":  302
+                                                  },
+                                                  {
+                                                      "filters":  "[{\"filter\":{\"Where\":[{\"Condition\":{\"In\":{\"Expressions\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"f\"}},\"Property\":\"event_type\"}}],\"Values\":[[{\"Literal\":{\"Value\":\"\\u0027Pickup\\u0027\"}}]]}}}],\"From\":[{\"Name\":\"f\",\"Entity\":\"pbi_hourly\",\"Type\":0}],\"Version\":2},\"howCreated\":1,\"name\":\"7048b33bc0f9653e120b\",\"type\":\"Categorical\",\"expression\":{\"Column\":{\"Expression\":{\"SourceRef\":{\"Entity\":\"pbi_hourly\"}},\"Property\":\"event_type\"}}}]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":1248,\"y\":400,\"z\":300,\"x\":16,\"tabOrder\":300,\"height\":304}}],\"singleVisual\":{\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Xu hướng Doanh thu theo Khung giờ 0h-23h: So sánh 2024 vs 2025 (BQ13 — Lọc Pickup)\\u0027\"}}}}}],\"title\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Xu hướng Doanh thu theo Khung giờ 0h-23h: So sánh 2024 vs 2025 (BQ13 — Lọc Pickup)\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"projections\":{\"Category\":[{\"queryRef\":\"pbi_hourly.hour_number\",\"active\":true}],\"Series\":[{\"queryRef\":\"pbi_hourly.calendar_year\"}],\"Y\":[{\"queryRef\":\"Sum(pbi_hourly.revenue_amount)\"}]},\"visualType\":\"lineChart\",\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"pbi_hourly\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"hour_number\"},\"Name\":\"pbi_hourly.hour_number\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"calendar_year\"},\"Name\":\"pbi_hourly.calendar_year\"},{\"Name\":\"Sum(pbi_hourly.revenue_amount)\",\"Aggregation\":{\"Function\":0,\"Expression\":{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"revenue_amount\"}}}}]}},\"name\":\"50b3c18d6a1cd10943d6\"}",
+                                                      "width":  1248,
+                                                      "y":  400,
+                                                      "z":  300,
+                                                      "x":  16,
+                                                      "height":  304
+                                                  }
+                                              ],
+                         "displayOption":  1,
+                         "displayName":  "2. Doanh thu Borough \u0026 Giờ"
+                     },
+                     {
+                         "width":  1280,
+                         "height":  720,
+                         "filters":  "[]",
+                         "config":  "{}",
+                         "ordinal":  2,
+                         "name":  "ReportSection3",
+                         "visualContainers":  [
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":754,\"y\":12,\"z\":100,\"x\":16,\"tabOrder\":100,\"height\":58}}],\"singleVisual\":{\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"textStyle\":{\"color\":\"#FFFFFF\",\"fontFamily\":\"Segoe UI\",\"fontWeight\":\"bold\",\"fontSize\":\"14pt\"},\"value\":\"PHƯƠNG THỨC THANH TOÁN, TỐC ĐỘ \\u0026 TỶ LỆ TIP\"}]},{\"textRuns\":[{\"textStyle\":{\"color\":\"#FDE68A\",\"fontFamily\":\"Segoe UI\",\"fontSize\":\"9pt\"},\"value\":\"BQ03 (Cơ cấu thanh toán 100% theo Borough) \\u0026 BQ08 (So sánh tốc độ \\u0026 Tip % theo Rate Code)\"}]}]}}]},\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027PHƯƠNG THỨC THANH TOÁN, TỐC ĐỘ \\u0026 TỶ LỆ TIP\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}],\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027#1B365D\\u0027\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"border\":[{\"properties\":{\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"textbox\"},\"name\":\"e20db3e56e8c07ed1849\"}",
+                                                      "width":  754,
+                                                      "y":  12,
+                                                      "z":  100,
+                                                      "x":  16,
+                                                      "height":  58
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":150,\"y\":12,\"z\":110,\"x\":784,\"tabOrder\":110,\"height\":58}}],\"singleVisual\":{\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Bộ lọc Năm\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"slicer\",\"objects\":{\"selection\":[{\"properties\":{\"singleSelect\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}},\"selectAllCheckboxEnabled\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Dropdown\\u0027\"}}}}}],\"header\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Năm\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"dim_date.calendar_year\",\"active\":true}]},\"prototypeQuery\":{\"From\":[{\"Name\":\"t0\",\"Entity\":\"dim_date\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"calendar_year\"},\"Name\":\"dim_date.calendar_year\"}],\"Version\":2}},\"name\":\"8b36c278f93bea5bbdb0\"}",
+                                                      "width":  150,
+                                                      "y":  12,
+                                                      "z":  110,
+                                                      "x":  784,
+                                                      "height":  58
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":150,\"y\":12,\"z\":120,\"x\":948,\"tabOrder\":120,\"height\":58}}],\"singleVisual\":{\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Bộ lọc Borough\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"slicer\",\"objects\":{\"general\":[{\"properties\":{\"selfFilterEnabled\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"selection\":[{\"properties\":{\"singleSelect\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}},\"selectAllCheckboxEnabled\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Dropdown\\u0027\"}}}}}],\"header\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Borough\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"cube_monthly_detail.borough_name\",\"active\":true}]},\"prototypeQuery\":{\"From\":[{\"Name\":\"t0\",\"Entity\":\"cube_monthly_detail\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"borough_name\"},\"Name\":\"cube_monthly_detail.borough_name\"}],\"Version\":2}},\"name\":\"2ae2827d5f7ed59f45f4\"}",
+                                                      "width":  150,
+                                                      "y":  12,
+                                                      "z":  120,
+                                                      "x":  948,
+                                                      "height":  58
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":152,\"y\":12,\"z\":130,\"x\":1112,\"tabOrder\":130,\"height\":58}}],\"singleVisual\":{\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Bộ lọc Vendor\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"slicer\",\"objects\":{\"selection\":[{\"properties\":{\"singleSelect\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}},\"selectAllCheckboxEnabled\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Dropdown\\u0027\"}}}}}],\"header\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Vendor\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"cube_monthly_detail.vendor_label\",\"active\":true}]},\"prototypeQuery\":{\"From\":[{\"Name\":\"t0\",\"Entity\":\"cube_monthly_detail\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"vendor_label\"},\"Name\":\"cube_monthly_detail.vendor_label\"}],\"Version\":2}},\"name\":\"bf2b4a2891b9255509fc\"}",
+                                                      "width":  152,
+                                                      "y":  12,
+                                                      "z":  130,
+                                                      "x":  1112,
+                                                      "height":  58
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":406,\"y\":84,\"z\":200,\"x\":16,\"tabOrder\":200,\"height\":86}}],\"singleVisual\":{\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Thẻ chỉ số KPI Tốc độ TB (mph)\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"card\",\"objects\":{\"labels\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027#1B365D\\u0027\"}}}}}}}]},\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"cube_monthly_detail.Tốc độ TB (mph)\"}]},\"prototypeQuery\":{\"From\":[{\"Name\":\"t0\",\"Entity\":\"cube_monthly_detail\",\"Type\":0}],\"Select\":[{\"Name\":\"cube_monthly_detail.Tốc độ TB (mph)\",\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"Tốc độ TB (mph)\"}}],\"Version\":2}},\"name\":\"11f5e24bfe71595225fe\"}",
+                                                      "width":  406,
+                                                      "y":  84,
+                                                      "z":  200,
+                                                      "x":  16,
+                                                      "height":  86
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":406,\"y\":84,\"z\":210,\"x\":436,\"tabOrder\":210,\"height\":86}}],\"singleVisual\":{\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Thẻ chỉ số KPI Tip % TB\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"card\",\"objects\":{\"labels\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027#2E8B57\\u0027\"}}}}}}}]},\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"cube_monthly_detail.Tip % TB\"}]},\"prototypeQuery\":{\"From\":[{\"Name\":\"t0\",\"Entity\":\"cube_monthly_detail\",\"Type\":0}],\"Select\":[{\"Name\":\"cube_monthly_detail.Tip % TB\",\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"Tip % TB\"}}],\"Version\":2}},\"name\":\"325b8617334050fcf429\"}",
+                                                      "width":  406,
+                                                      "y":  84,
+                                                      "z":  210,
+                                                      "x":  436,
+                                                      "height":  86
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":408,\"y\":84,\"z\":220,\"x\":856,\"tabOrder\":220,\"height\":86}}],\"singleVisual\":{\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Thẻ chỉ số KPI Tip % (tổng/tổng)\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"card\",\"objects\":{\"labels\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027#D97706\\u0027\"}}}}}}}]},\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"cube_monthly_detail.Tip % (tổng/tổng)\"}]},\"prototypeQuery\":{\"From\":[{\"Name\":\"t0\",\"Entity\":\"cube_monthly_detail\",\"Type\":0}],\"Select\":[{\"Name\":\"cube_monthly_detail.Tip % (tổng/tổng)\",\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"Tip % (tổng/tổng)\"}}],\"Version\":2}},\"name\":\"55a89352567221cf5faa\"}",
+                                                      "width":  408,
+                                                      "y":  84,
+                                                      "z":  220,
+                                                      "x":  856,
+                                                      "height":  86
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":617,\"y\":184,\"z\":300,\"x\":16,\"tabOrder\":300,\"height\":520}}],\"singleVisual\":{\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Tỷ trọng Phương thức Thanh toán theo Borough — 100% (BQ03)\\u0027\"}}}}}],\"title\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Tỷ trọng Phương thức Thanh toán theo Borough — 100% (BQ03)\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"projections\":{\"Category\":[{\"queryRef\":\"cube_monthly_detail.borough_name\",\"active\":true}],\"Series\":[{\"queryRef\":\"cube_monthly_detail.payment_type_name\"}],\"Y\":[{\"queryRef\":\"cube_monthly_detail.Số chuyến\"}]},\"visualType\":\"hundredPercentStackedColumnChart\",\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"cube_monthly_detail\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"borough_name\"},\"Name\":\"cube_monthly_detail.borough_name\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"payment_type_name\"},\"Name\":\"cube_monthly_detail.payment_type_name\"},{\"Name\":\"cube_monthly_detail.Số chuyến\",\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"Số chuyến\"}}]}},\"name\":\"c0ce1b8c5ced4dc14a78\"}",
+                                                      "width":  617,
+                                                      "y":  184,
+                                                      "z":  300,
+                                                      "x":  16,
+                                                      "height":  520
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":617,\"y\":184,\"z\":310,\"x\":647,\"tabOrder\":310,\"height\":253}}],\"singleVisual\":{\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Tốc độ Trung bình (mph) theo Rate Code — Xếp hạng giảm dần (BQ08)\\u0027\"}}}}}],\"title\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Tốc độ Trung bình (mph) theo Rate Code — Xếp hạng giảm dần (BQ08)\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"projections\":{\"Category\":[{\"queryRef\":\"cube_monthly_detail.rate_code_name\",\"active\":true}],\"Y\":[{\"queryRef\":\"cube_monthly_detail.Tốc độ TB (mph)\"}]},\"visualType\":\"clusteredBarChart\",\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"cube_monthly_detail\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"rate_code_name\"},\"Name\":\"cube_monthly_detail.rate_code_name\"},{\"Name\":\"cube_monthly_detail.Tốc độ TB (mph)\",\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"Tốc độ TB (mph)\"}}],\"OrderBy\":[{\"Expression\":{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"Tốc độ TB (mph)\"}},\"Direction\":2}]}},\"name\":\"856d6293be970515f7b3\"}",
+                                                      "width":  617,
+                                                      "y":  184,
+                                                      "z":  310,
+                                                      "x":  647,
+                                                      "height":  253
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":617,\"y\":451,\"z\":320,\"x\":647,\"tabOrder\":320,\"height\":253}}],\"singleVisual\":{\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Tỷ lệ Tip Trung bình (%) theo Rate Code — Xếp hạng giảm dần (BQ08)\\u0027\"}}}}}],\"title\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Tỷ lệ Tip Trung bình (%) theo Rate Code — Xếp hạng giảm dần (BQ08)\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"projections\":{\"Category\":[{\"queryRef\":\"cube_monthly_detail.rate_code_name\",\"active\":true}],\"Y\":[{\"queryRef\":\"cube_monthly_detail.Tip % TB\"}]},\"visualType\":\"clusteredBarChart\",\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"cube_monthly_detail\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"rate_code_name\"},\"Name\":\"cube_monthly_detail.rate_code_name\"},{\"Name\":\"cube_monthly_detail.Tip % TB\",\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"Tip % TB\"}}],\"OrderBy\":[{\"Expression\":{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"Tip % TB\"}},\"Direction\":2}]}},\"name\":\"629ed3cdf0c65c81c068\"}",
+                                                      "width":  617,
+                                                      "y":  451,
+                                                      "z":  320,
+                                                      "x":  647,
+                                                      "height":  253
+                                                  }
+                                              ],
+                         "displayOption":  1,
+                         "displayName":  "3. Thanh toán, Tốc độ \u0026 Tip"
+                     },
+                     {
+                         "width":  1280,
+                         "height":  720,
+                         "filters":  "[]",
+                         "config":  "{}",
+                         "ordinal":  3,
+                         "name":  "ReportSection4",
+                         "visualContainers":  [
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":754,\"y\":12,\"z\":100,\"x\":16,\"tabOrder\":100,\"height\":58}}],\"singleVisual\":{\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"textStyle\":{\"color\":\"#FFFFFF\",\"fontFamily\":\"Segoe UI\",\"fontWeight\":\"bold\",\"fontSize\":\"14pt\"},\"value\":\"HÀNH VI ĐÓN/TRẢ, TRIP PROFILE \\u0026 TOP TUYẾN\"}]},{\"textRuns\":[{\"textStyle\":{\"color\":\"#FDE68A\",\"fontFamily\":\"Segoe UI\",\"fontSize\":\"9pt\"},\"value\":\"BQ04 (Ma trận Thứ x Khung giờ), BQ05 (Nhóm khách x Khoảng cách) \\u0026 BQ06 (Top tuyến Zone Đón -\\u003e Trả)\"}]}]}}]},\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027HÀNH VI ĐÓN/TRẢ, TRIP PROFILE \\u0026 TOP TUYẾN\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}],\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027#1B365D\\u0027\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"border\":[{\"properties\":{\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"textbox\"},\"name\":\"46d94257b4625270cab0\"}",
+                                                      "width":  754,
+                                                      "y":  12,
+                                                      "z":  100,
+                                                      "x":  16,
+                                                      "height":  58
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":150,\"y\":12,\"z\":110,\"x\":784,\"tabOrder\":110,\"height\":58}}],\"singleVisual\":{\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Bộ lọc Loại sự kiện\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"slicer\",\"objects\":{\"selection\":[{\"properties\":{\"singleSelect\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}},\"selectAllCheckboxEnabled\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Dropdown\\u0027\"}}}}}],\"header\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Loại sự kiện\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"pbi_hourly.event_type\",\"active\":true}]},\"prototypeQuery\":{\"From\":[{\"Name\":\"t0\",\"Entity\":\"pbi_hourly\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"event_type\"},\"Name\":\"pbi_hourly.event_type\"}],\"Version\":2}},\"name\":\"5f006c6b48a8657d778f\"}",
+                                                      "width":  150,
+                                                      "y":  12,
+                                                      "z":  110,
+                                                      "x":  784,
+                                                      "height":  58
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":150,\"y\":12,\"z\":120,\"x\":948,\"tabOrder\":120,\"height\":58}}],\"singleVisual\":{\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Bộ lọc Năm (Đón/Trả)\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"slicer\",\"objects\":{\"selection\":[{\"properties\":{\"singleSelect\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}},\"selectAllCheckboxEnabled\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Dropdown\\u0027\"}}}}}],\"header\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Năm (Đón/Trả)\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"pbi_hourly.calendar_year\",\"active\":true}]},\"prototypeQuery\":{\"From\":[{\"Name\":\"t0\",\"Entity\":\"pbi_hourly\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"calendar_year\"},\"Name\":\"pbi_hourly.calendar_year\"}],\"Version\":2}},\"name\":\"4fa919068b757453d841\"}",
+                                                      "width":  150,
+                                                      "y":  12,
+                                                      "z":  120,
+                                                      "x":  948,
+                                                      "height":  58
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":152,\"y\":12,\"z\":130,\"x\":1112,\"tabOrder\":130,\"height\":58}}],\"singleVisual\":{\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Bộ lọc Năm (Tuyến)\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"slicer\",\"objects\":{\"selection\":[{\"properties\":{\"singleSelect\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}},\"selectAllCheckboxEnabled\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Dropdown\\u0027\"}}}}}],\"header\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Năm (Tuyến)\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"pbi_od_routes.calendar_year\",\"active\":true}]},\"prototypeQuery\":{\"From\":[{\"Name\":\"t0\",\"Entity\":\"pbi_od_routes\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"calendar_year\"},\"Name\":\"pbi_od_routes.calendar_year\"}],\"Version\":2}},\"name\":\"6f4dc7803e189dd088f4\"}",
+                                                      "width":  152,
+                                                      "y":  12,
+                                                      "z":  130,
+                                                      "x":  1112,
+                                                      "height":  58
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":1248,\"y\":84,\"z\":200,\"x\":16,\"tabOrder\":200,\"height\":292}}],\"singleVisual\":{\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Ma trận Hành vi Đón / Trả theo Thứ x Khung giờ (BQ04 — Chọn Pickup hoặc Drop-off ở góc trên)\\u0027\"}}}}}],\"title\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Ma trận Hành vi Đón / Trả theo Thứ x Khung giờ (BQ04 — Chọn Pickup hoặc Drop-off ở góc trên)\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"projections\":{\"Rows\":[{\"queryRef\":\"pbi_hourly.day_of_week_name\",\"active\":true}],\"Columns\":[{\"queryRef\":\"pbi_hourly.time_period\",\"active\":true}],\"Values\":[{\"queryRef\":\"Sum(pbi_hourly.event_count)\"}]},\"visualType\":\"pivotTable\",\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"pbi_hourly\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"day_of_week_name\"},\"Name\":\"pbi_hourly.day_of_week_name\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"time_period\"},\"Name\":\"pbi_hourly.time_period\"},{\"Name\":\"Sum(pbi_hourly.event_count)\",\"Aggregation\":{\"Function\":0,\"Expression\":{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"event_count\"}}}}]}},\"name\":\"c031ad582cfdf012e462\"}",
+                                                      "width":  1248,
+                                                      "y":  84,
+                                                      "z":  200,
+                                                      "x":  16,
+                                                      "height":  292
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":584,\"y\":390,\"z\":300,\"x\":16,\"tabOrder\":300,\"height\":314}}],\"singleVisual\":{\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Số chuyến hợp lệ theo Nhóm hành khách x Khoảng cách (BQ05)\\u0027\"}}}}}],\"title\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Số chuyến hợp lệ theo Nhóm hành khách x Khoảng cách (BQ05)\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"projections\":{\"Category\":[{\"queryRef\":\"dim_trip_profile.passenger_group\",\"active\":true}],\"Series\":[{\"queryRef\":\"dim_trip_profile.distance_band\"}],\"Y\":[{\"queryRef\":\"Sum(pbi_trip_profile.valid_trip_count)\"}]},\"visualType\":\"clusteredColumnChart\",\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"dim_trip_profile\",\"Type\":0},{\"Name\":\"t1\",\"Entity\":\"pbi_trip_profile\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"passenger_group\"},\"Name\":\"dim_trip_profile.passenger_group\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"distance_band\"},\"Name\":\"dim_trip_profile.distance_band\"},{\"Name\":\"Sum(pbi_trip_profile.valid_trip_count)\",\"Aggregation\":{\"Function\":0,\"Expression\":{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"valid_trip_count\"}}}}]}},\"name\":\"59a73e6f3b4a034a7ada\"}",
+                                                      "width":  584,
+                                                      "y":  390,
+                                                      "z":  300,
+                                                      "x":  16,
+                                                      "height":  314
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":650,\"y\":390,\"z\":310,\"x\":614,\"tabOrder\":310,\"height\":314}}],\"singleVisual\":{\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Top Tuyến Zone Đón -\\u003e Zone Trả phổ biến nhất (BQ06)\\u0027\"}}}}}],\"title\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Top Tuyến Zone Đón -\\u003e Zone Trả phổ biến nhất (BQ06)\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"projections\":{\"Values\":[{\"queryRef\":\"dim_location.zone_name\"},{\"queryRef\":\"dim_location_dropoff.zone_name\"},{\"queryRef\":\"cube_monthly_detail.Số chuyến tuyến\"},{\"queryRef\":\"cube_monthly_detail.Tỷ trọng tuyến (%)\"}]},\"visualType\":\"tableEx\",\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"dim_location\",\"Type\":0},{\"Name\":\"t1\",\"Entity\":\"dim_location_dropoff\",\"Type\":0},{\"Name\":\"t2\",\"Entity\":\"cube_monthly_detail\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"zone_name\"},\"Name\":\"dim_location.zone_name\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"zone_name\"},\"Name\":\"dim_location_dropoff.zone_name\"},{\"Name\":\"cube_monthly_detail.Số chuyến tuyến\",\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t2\"}},\"Property\":\"Số chuyến tuyến\"}},{\"Name\":\"cube_monthly_detail.Tỷ trọng tuyến (%)\",\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t2\"}},\"Property\":\"Tỷ trọng tuyến (%)\"}}],\"OrderBy\":[{\"Expression\":{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t2\"}},\"Property\":\"Số chuyến tuyến\"}},\"Direction\":2}]}},\"name\":\"ae535210c30c6db3c95c\"}",
+                                                      "width":  650,
+                                                      "y":  390,
+                                                      "z":  310,
+                                                      "x":  614,
+                                                      "height":  314
+                                                  }
+                                              ],
+                         "displayOption":  1,
+                         "displayName":  "4. Đón-Trả, Profile \u0026 Tuyến"
+                     },
+                     {
+                         "width":  1280,
+                         "height":  720,
+                         "filters":  "[]",
+                         "config":  "{}",
+                         "ordinal":  4,
+                         "name":  "ReportSection5",
+                         "visualContainers":  [
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":754,\"y\":12,\"z\":100,\"x\":16,\"tabOrder\":100,\"height\":58}}],\"singleVisual\":{\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"textStyle\":{\"color\":\"#FFFFFF\",\"fontFamily\":\"Segoe UI\",\"fontWeight\":\"bold\",\"fontSize\":\"14pt\"},\"value\":\"BẢN ĐỒ KHÔNG GIAN, PHÂN RÃ DOANH THU \\u0026 CHẤT LƯỢNG\"}]},{\"textRuns\":[{\"textStyle\":{\"color\":\"#FDE68A\",\"fontFamily\":\"Segoe UI\",\"fontSize\":\"9pt\"},\"value\":\"BQ09 \\u0026 BQ10 (E_volume, E_amount, Residual), BQ12 (Bản đồ 263 zone) \\u0026 BQ14 (Lỗi \\u0026 Flex Fare)\"}]}]}}]},\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027BẢN ĐỒ KHÔNG GIAN, PHÂN RÃ DOANH THU \\u0026 CHẤT LƯỢNG\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}],\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027#1B365D\\u0027\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"border\":[{\"properties\":{\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"textbox\"},\"name\":\"fc0bcb4a5f84dcd35fe9\"}",
+                                                      "width":  754,
+                                                      "y":  12,
+                                                      "z":  100,
+                                                      "x":  16,
+                                                      "height":  58
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":150,\"y\":12,\"z\":110,\"x\":784,\"tabOrder\":110,\"height\":58}}],\"singleVisual\":{\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Bộ lọc Năm\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"slicer\",\"objects\":{\"selection\":[{\"properties\":{\"singleSelect\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}},\"selectAllCheckboxEnabled\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Dropdown\\u0027\"}}}}}],\"header\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Năm\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"dim_date.calendar_year\",\"active\":true}]},\"prototypeQuery\":{\"From\":[{\"Name\":\"t0\",\"Entity\":\"dim_date\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"calendar_year\"},\"Name\":\"dim_date.calendar_year\"}],\"Version\":2}},\"name\":\"30a860402d752460ae6e\"}",
+                                                      "width":  150,
+                                                      "y":  12,
+                                                      "z":  110,
+                                                      "x":  784,
+                                                      "height":  58
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":150,\"y\":12,\"z\":120,\"x\":948,\"tabOrder\":120,\"height\":58}}],\"singleVisual\":{\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Bộ lọc Tháng\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"slicer\",\"objects\":{\"general\":[{\"properties\":{\"selfFilterEnabled\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"selection\":[{\"properties\":{\"singleSelect\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}},\"selectAllCheckboxEnabled\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Dropdown\\u0027\"}}}}}],\"header\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Tháng\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"dim_date.year_month\",\"active\":true}]},\"prototypeQuery\":{\"From\":[{\"Name\":\"t0\",\"Entity\":\"dim_date\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"year_month\"},\"Name\":\"dim_date.year_month\"}],\"Version\":2}},\"name\":\"889f8516303110c96f44\"}",
+                                                      "width":  150,
+                                                      "y":  12,
+                                                      "z":  120,
+                                                      "x":  948,
+                                                      "height":  58
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":152,\"y\":12,\"z\":130,\"x\":1112,\"tabOrder\":130,\"height\":58}}],\"singleVisual\":{\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Bộ lọc Năm (Bản đồ)\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"slicer\",\"objects\":{\"selection\":[{\"properties\":{\"singleSelect\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}},\"selectAllCheckboxEnabled\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Dropdown\\u0027\"}}}}}],\"header\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Năm (Bản đồ)\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"pbi_zone_map.calendar_year\",\"active\":true}]},\"prototypeQuery\":{\"From\":[{\"Name\":\"t0\",\"Entity\":\"pbi_zone_map\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"calendar_year\"},\"Name\":\"pbi_zone_map.calendar_year\"}],\"Version\":2}},\"name\":\"9daa296086b12353fe15\"}",
+                                                      "width":  152,
+                                                      "y":  12,
+                                                      "z":  130,
+                                                      "x":  1112,
+                                                      "height":  58
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":263,\"y\":84,\"z\":200,\"x\":16,\"tabOrder\":200,\"height\":86}}],\"singleVisual\":{\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Thẻ chỉ số KPI Lượt đón bản đồ\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"card\",\"objects\":{\"labels\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027#2E8B57\\u0027\"}}}}}}}]},\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"cube_monthly_detail.Lượt đón bản đồ\"}]},\"prototypeQuery\":{\"From\":[{\"Name\":\"t0\",\"Entity\":\"cube_monthly_detail\",\"Type\":0}],\"Select\":[{\"Name\":\"cube_monthly_detail.Lượt đón bản đồ\",\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"Lượt đón bản đồ\"}}],\"Version\":2}},\"name\":\"94b4283e2a6078b7b441\"}",
+                                                      "width":  263,
+                                                      "y":  84,
+                                                      "z":  200,
+                                                      "x":  16,
+                                                      "height":  86
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":263,\"y\":84,\"z\":210,\"x\":293,\"tabOrder\":210,\"height\":86}}],\"singleVisual\":{\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Thẻ chỉ số KPI Lượt đón ngoài bản đồ\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"card\",\"objects\":{\"labels\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027#DC143C\\u0027\"}}}}}}}]},\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"cube_monthly_detail.Lượt đón ngoài bản đồ\"}]},\"prototypeQuery\":{\"From\":[{\"Name\":\"t0\",\"Entity\":\"cube_monthly_detail\",\"Type\":0}],\"Select\":[{\"Name\":\"cube_monthly_detail.Lượt đón ngoài bản đồ\",\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"Lượt đón ngoài bản đồ\"}}],\"Version\":2}},\"name\":\"f36e0458688df2e69c9f\"}",
+                                                      "width":  263,
+                                                      "y":  84,
+                                                      "z":  210,
+                                                      "x":  293,
+                                                      "height":  86
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":540,\"y\":184,\"z\":220,\"x\":16,\"tabOrder\":220,\"height\":520}}],\"singleVisual\":{\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Bản đồ Lượt đón theo 263 Taxi Zones NYC (BQ12)\\u0027\"}}}}}],\"title\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Bản đồ Lượt đón theo 263 Taxi Zones NYC (BQ12)\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"projections\":{\"Y\":[{\"queryRef\":\"dim_location_geometry.centroid_lat\"}],\"X\":[{\"queryRef\":\"dim_location_geometry.centroid_lon\"}],\"Size\":[{\"queryRef\":\"Sum(pbi_zone_map.pickup_count)\"}],\"Series\":[{\"queryRef\":\"dim_location.borough_name\"}],\"Tooltips\":[{\"queryRef\":\"dim_location.zone_name\"}]},\"visualType\":\"map\",\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"dim_location_geometry\",\"Type\":0},{\"Name\":\"t1\",\"Entity\":\"pbi_zone_map\",\"Type\":0},{\"Name\":\"t2\",\"Entity\":\"dim_location\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"centroid_lat\"},\"Name\":\"dim_location_geometry.centroid_lat\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"centroid_lon\"},\"Name\":\"dim_location_geometry.centroid_lon\"},{\"Name\":\"Sum(pbi_zone_map.pickup_count)\",\"Aggregation\":{\"Function\":0,\"Expression\":{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"pickup_count\"}}}},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t2\"}},\"Property\":\"borough_name\"},\"Name\":\"dim_location.borough_name\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t2\"}},\"Property\":\"zone_name\"},\"Name\":\"dim_location.zone_name\"}]}},\"name\":\"13ae708333b3cecbd0b2\"}",
+                                                      "width":  540,
+                                                      "y":  184,
+                                                      "z":  220,
+                                                      "x":  16,
+                                                      "height":  520
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":694,\"y\":84,\"z\":300,\"x\":570,\"tabOrder\":300,\"height\":306}}],\"singleVisual\":{\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Phân rã Biến động Doanh thu MoM: E_volume, E_amount \\u0026 Residual (BQ09, BQ10)\\u0027\"}}}}}],\"title\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Phân rã Biến động Doanh thu MoM: E_volume, E_amount \\u0026 Residual (BQ09, BQ10)\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"projections\":{\"Values\":[{\"queryRef\":\"dim_date.year_month\"},{\"queryRef\":\"cube_monthly_detail.Doanh thu\"},{\"queryRef\":\"cube_monthly_detail.MoM % Doanh thu\"},{\"queryRef\":\"cube_monthly_detail.E_volume\"},{\"queryRef\":\"cube_monthly_detail.E_amount\"},{\"queryRef\":\"cube_monthly_detail.Tỷ trọng Residual trong ΔA (%)\"}]},\"visualType\":\"tableEx\",\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"dim_date\",\"Type\":0},{\"Name\":\"t1\",\"Entity\":\"cube_monthly_detail\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"year_month\"},\"Name\":\"dim_date.year_month\"},{\"Name\":\"cube_monthly_detail.Doanh thu\",\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"Doanh thu\"}},{\"Name\":\"cube_monthly_detail.MoM % Doanh thu\",\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"MoM % Doanh thu\"}},{\"Name\":\"cube_monthly_detail.E_volume\",\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"E_volume\"}},{\"Name\":\"cube_monthly_detail.E_amount\",\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"E_amount\"}},{\"Name\":\"cube_monthly_detail.Tỷ trọng Residual trong ΔA (%)\",\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"Tỷ trọng Residual trong ΔA (%)\"}}]}},\"name\":\"efe17a17ea1beb5706de\"}",
+                                                      "width":  694,
+                                                      "y":  84,
+                                                      "z":  300,
+                                                      "x":  570,
+                                                      "height":  306
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":694,\"y\":404,\"z\":310,\"x\":570,\"tabOrder\":310,\"height\":300}}],\"singleVisual\":{\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Chất lượng dữ liệu: Tỷ lệ không hợp lệ (%) \\u0026 Tỷ lệ Flex Fare (%) 2024 vs 2025 (BQ14)\\u0027\"}}}}}],\"title\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Chất lượng dữ liệu: Tỷ lệ không hợp lệ (%) \\u0026 Tỷ lệ Flex Fare (%) 2024 vs 2025 (BQ14)\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"projections\":{\"Category\":[{\"queryRef\":\"dim_date.calendar_year\",\"active\":true}],\"Y\":[{\"queryRef\":\"cube_monthly_detail.Tỷ lệ không hợp lệ (%)\"},{\"queryRef\":\"cube_monthly_detail.Tỷ lệ Flex Fare (%)\"}]},\"visualType\":\"clusteredColumnChart\",\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"dim_date\",\"Type\":0},{\"Name\":\"t1\",\"Entity\":\"cube_monthly_detail\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"calendar_year\"},\"Name\":\"dim_date.calendar_year\"},{\"Name\":\"cube_monthly_detail.Tỷ lệ không hợp lệ (%)\",\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"Tỷ lệ không hợp lệ (%)\"}},{\"Name\":\"cube_monthly_detail.Tỷ lệ Flex Fare (%)\",\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t1\"}},\"Property\":\"Tỷ lệ Flex Fare (%)\"}}]}},\"name\":\"a3aa9cb5beae41ee6bac\"}",
+                                                      "width":  694,
+                                                      "y":  404,
+                                                      "z":  310,
+                                                      "x":  570,
+                                                      "height":  300
+                                                  }
+                                              ],
+                         "displayOption":  1,
+                         "displayName":  "5. Bản đồ, Phân rã \u0026 Lỗi"
+                     },
+                     {
+                         "width":  1280,
+                         "height":  720,
+                         "filters":  "[]",
+                         "config":  "{}",
+                         "ordinal":  5,
+                         "name":  "ReportSection6",
+                         "visualContainers":  [
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":754,\"y\":12,\"z\":100,\"x\":16,\"tabOrder\":100,\"height\":58}}],\"singleVisual\":{\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"textStyle\":{\"color\":\"#FFFFFF\",\"fontFamily\":\"Segoe UI\",\"fontWeight\":\"bold\",\"fontSize\":\"14pt\"},\"value\":\"DEMO OLAP CUBE  |  ROLLUP (THỜI GIAN) x CUBE (4 CHIỀU)\"}]},{\"textRuns\":[{\"textStyle\":{\"color\":\"#FDE68A\",\"fontFamily\":\"Segoe UI\",\"fontSize\":\"9pt\"},\"value\":\"Trình diễn Roll-up / Drill-down / Slice / Dice trực tiếp từ bảng cube_taxi_trip gốc (34.387 dòng)\"}]}]}}]},\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027DEMO OLAP CUBE  |  ROLLUP (THỜI GIAN) x CUBE (4 CHIỀU)\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}],\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027#1B365D\\u0027\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"border\":[{\"properties\":{\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"8D\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"textbox\"},\"name\":\"784be4647d0a172519e5\"}",
+                                                      "width":  754,
+                                                      "y":  12,
+                                                      "z":  100,
+                                                      "x":  16,
+                                                      "height":  58
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":480,\"y\":12,\"z\":110,\"x\":784,\"tabOrder\":110,\"height\":58}}],\"singleVisual\":{\"drillFilterOtherVisuals\":true,\"objects\":{\"general\":[{\"properties\":{\"paragraphs\":[{\"textRuns\":[{\"textStyle\":{\"color\":\"#78350F\",\"fontFamily\":\"Segoe UI\",\"fontSize\":\"8.5pt\"},\"value\":\"Hướng dẫn demo: Đổi time_level (All/Year/Quarter/Month) để Roll-up/Drill-down; chọn \\u0027ALL\\u0027 hoặc giá trị cụ thể ở 4 chiều để Slice/Dice trực tiếp trên ô đã tổng hợp sẵn.\"}]}]}}]},\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Hướng dẫn demo: Đổi time_level (All/Year/Quarter/Month) để Roll-up/Drill-down; chọn \\u0027ALL\\u0027 hoặc giá trị cụ thể ở 4 chiều để Slice/Dice trực tiếp trên ô đã tổng hợp sẵn.\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}],\"background\":[{\"properties\":{\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027#FEF3C7\\u0027\"}}}}},\"transparency\":{\"expr\":{\"Literal\":{\"Value\":\"0D\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"border\":[{\"properties\":{\"radius\":{\"expr\":{\"Literal\":{\"Value\":\"6D\"}}},\"color\":{\"solid\":{\"color\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027#D97706\\u0027\"}}}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"visualType\":\"textbox\"},\"name\":\"127ef2ae8ed8900330e8\"}",
+                                                      "width":  480,
+                                                      "y":  12,
+                                                      "z":  110,
+                                                      "x":  784,
+                                                      "height":  58
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":238,\"y\":84,\"z\":200,\"x\":16,\"tabOrder\":200,\"height\":70}}],\"singleVisual\":{\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Bộ lọc Cấp thời gian (ROLLUP)\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"slicer\",\"objects\":{\"selection\":[{\"properties\":{\"singleSelect\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}},\"selectAllCheckboxEnabled\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Dropdown\\u0027\"}}}}}],\"header\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Cấp thời gian (ROLLUP)\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"cube_taxi_trip.time_level\",\"active\":true}]},\"prototypeQuery\":{\"From\":[{\"Name\":\"t0\",\"Entity\":\"cube_taxi_trip\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"time_level\"},\"Name\":\"cube_taxi_trip.time_level\"}],\"Version\":2}},\"name\":\"cb2e1c3362c9984fac3d\"}",
+                                                      "width":  238,
+                                                      "y":  84,
+                                                      "z":  200,
+                                                      "x":  16,
+                                                      "height":  70
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":238,\"y\":84,\"z\":210,\"x\":268,\"tabOrder\":210,\"height\":70}}],\"singleVisual\":{\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Bộ lọc Borough (CUBE)\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"slicer\",\"objects\":{\"general\":[{\"properties\":{\"selfFilterEnabled\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"selection\":[{\"properties\":{\"singleSelect\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}},\"selectAllCheckboxEnabled\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Dropdown\\u0027\"}}}}}],\"header\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Borough (CUBE)\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"cube_taxi_trip.borough_name\",\"active\":true}]},\"prototypeQuery\":{\"From\":[{\"Name\":\"t0\",\"Entity\":\"cube_taxi_trip\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"borough_name\"},\"Name\":\"cube_taxi_trip.borough_name\"}],\"Version\":2}},\"name\":\"10a5ca453061dbcd7ee6\"}",
+                                                      "width":  238,
+                                                      "y":  84,
+                                                      "z":  210,
+                                                      "x":  268,
+                                                      "height":  70
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":238,\"y\":84,\"z\":220,\"x\":520,\"tabOrder\":220,\"height\":70}}],\"singleVisual\":{\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Bộ lọc Vendor (CUBE)\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"slicer\",\"objects\":{\"selection\":[{\"properties\":{\"singleSelect\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}},\"selectAllCheckboxEnabled\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Dropdown\\u0027\"}}}}}],\"header\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Vendor (CUBE)\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"cube_taxi_trip.vendor_label\",\"active\":true}]},\"prototypeQuery\":{\"From\":[{\"Name\":\"t0\",\"Entity\":\"cube_taxi_trip\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"vendor_label\"},\"Name\":\"cube_taxi_trip.vendor_label\"}],\"Version\":2}},\"name\":\"47b1724d5cdc8ac33656\"}",
+                                                      "width":  238,
+                                                      "y":  84,
+                                                      "z":  220,
+                                                      "x":  520,
+                                                      "height":  70
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":238,\"y\":84,\"z\":230,\"x\":772,\"tabOrder\":230,\"height\":70}}],\"singleVisual\":{\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Bộ lọc Thanh toán (CUBE)\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"slicer\",\"objects\":{\"general\":[{\"properties\":{\"selfFilterEnabled\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"selection\":[{\"properties\":{\"singleSelect\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}},\"selectAllCheckboxEnabled\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Dropdown\\u0027\"}}}}}],\"header\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Thanh toán (CUBE)\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"cube_taxi_trip.payment_type_name\",\"active\":true}]},\"prototypeQuery\":{\"From\":[{\"Name\":\"t0\",\"Entity\":\"cube_taxi_trip\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"payment_type_name\"},\"Name\":\"cube_taxi_trip.payment_type_name\"}],\"Version\":2}},\"name\":\"cf3369cbd34e5ac14cfb\"}",
+                                                      "width":  238,
+                                                      "y":  84,
+                                                      "z":  230,
+                                                      "x":  772,
+                                                      "height":  70
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":240,\"y\":84,\"z\":240,\"x\":1024,\"tabOrder\":240,\"height\":70}}],\"singleVisual\":{\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Bộ lọc Rate Code (CUBE)\\u0027\"}}}}}],\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}}}}]},\"visualType\":\"slicer\",\"objects\":{\"general\":[{\"properties\":{\"selfFilterEnabled\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"selection\":[{\"properties\":{\"singleSelect\":{\"expr\":{\"Literal\":{\"Value\":\"false\"}}},\"selectAllCheckboxEnabled\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}],\"data\":[{\"properties\":{\"mode\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Dropdown\\u0027\"}}}}}],\"header\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Rate Code (CUBE)\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"drillFilterOtherVisuals\":true,\"projections\":{\"Values\":[{\"queryRef\":\"cube_taxi_trip.rate_code_name\",\"active\":true}]},\"prototypeQuery\":{\"From\":[{\"Name\":\"t0\",\"Entity\":\"cube_taxi_trip\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"rate_code_name\"},\"Name\":\"cube_taxi_trip.rate_code_name\"}],\"Version\":2}},\"name\":\"86b4861311352506c9cc\"}",
+                                                      "width":  240,
+                                                      "y":  84,
+                                                      "z":  240,
+                                                      "x":  1024,
+                                                      "height":  70
+                                                  },
+                                                  {
+                                                      "filters":  "[]",
+                                                      "config":  "{\"layouts\":[{\"id\":0,\"position\":{\"width\":1248,\"y\":168,\"z\":300,\"x\":16,\"tabOrder\":300,\"height\":536}}],\"singleVisual\":{\"drillFilterOtherVisuals\":true,\"vcObjects\":{\"general\":[{\"properties\":{\"altText\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Dữ liệu OLAP Cube gốc (cube_taxi_trip — không cộng đúp các dòng tổng ROLLUP x CUBE)\\u0027\"}}}}}],\"title\":[{\"properties\":{\"text\":{\"expr\":{\"Literal\":{\"Value\":\"\\u0027Dữ liệu OLAP Cube gốc (cube_taxi_trip — không cộng đúp các dòng tổng ROLLUP x CUBE)\\u0027\"}}},\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}}}}]},\"projections\":{\"Values\":[{\"queryRef\":\"cube_taxi_trip.time_level\"},{\"queryRef\":\"cube_taxi_trip.calendar_year\"},{\"queryRef\":\"cube_taxi_trip.quarter_number\"},{\"queryRef\":\"cube_taxi_trip.month_number\"},{\"queryRef\":\"cube_taxi_trip.borough_name\"},{\"queryRef\":\"cube_taxi_trip.vendor_label\"},{\"queryRef\":\"cube_taxi_trip.payment_type_name\"},{\"queryRef\":\"cube_taxi_trip.rate_code_name\"},{\"queryRef\":\"cube_taxi_trip.recorded_trip_count\"},{\"queryRef\":\"cube_taxi_trip.valid_trip_count\"},{\"queryRef\":\"cube_taxi_trip.revenue_amount\"}]},\"visualType\":\"tableEx\",\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"t0\",\"Entity\":\"cube_taxi_trip\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"time_level\"},\"Name\":\"cube_taxi_trip.time_level\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"calendar_year\"},\"Name\":\"cube_taxi_trip.calendar_year\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"quarter_number\"},\"Name\":\"cube_taxi_trip.quarter_number\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"month_number\"},\"Name\":\"cube_taxi_trip.month_number\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"borough_name\"},\"Name\":\"cube_taxi_trip.borough_name\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"vendor_label\"},\"Name\":\"cube_taxi_trip.vendor_label\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"payment_type_name\"},\"Name\":\"cube_taxi_trip.payment_type_name\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"rate_code_name\"},\"Name\":\"cube_taxi_trip.rate_code_name\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"recorded_trip_count\"},\"Name\":\"cube_taxi_trip.recorded_trip_count\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"valid_trip_count\"},\"Name\":\"cube_taxi_trip.valid_trip_count\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"t0\"}},\"Property\":\"revenue_amount\"},\"Name\":\"cube_taxi_trip.revenue_amount\"}]}},\"name\":\"8618238b0d4906dbc6ae\"}",
+                                                      "width":  1248,
+                                                      "y":  168,
+                                                      "z":  300,
+                                                      "x":  16,
+                                                      "height":  536
+                                                  }
+                                              ],
+                         "displayOption":  1,
+                         "displayName":  "6. Demo OLAP Cube"
+                     }
+                 ]
 }

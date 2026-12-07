@@ -24,29 +24,30 @@ table pbi_trip_profile
 
 	column valid_trip_count
 		dataType: double
-		formatString: #,0
+		formatString: #,##0
 		lineageTag: edc8503d-6b0a-5195-aec4-e2c39092eeb6
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: valid_trip_count
 
 	column passenger_sum
 		dataType: double
-		formatString: #,0
+		formatString: #,##0
 		lineageTag: ba2c2f19-12ee-59a3-a693-bf20f2e9bb28
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: passenger_sum
 
 	column distance_sum
 		dataType: double
-		formatString: #,0.00
+		formatString: #,##0.00
 		lineageTag: 8fd19ed1-8ca5-5a36-b0b4-9223e7acd433
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: distance_sum
 
 	partition pbi_trip_profile = m
 		mode: import
 		source =
-			let
-			    Source = Parquet.Document(File.Contents(DataFolder & "\pbi_trip_profile.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
-			in
-			    Source
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\pbi_trip_profile.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				in
+				    Source
+

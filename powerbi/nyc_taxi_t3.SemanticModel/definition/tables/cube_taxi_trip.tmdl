@@ -144,109 +144,139 @@ table cube_taxi_trip
 		sourceColumn: tip_pct_sum
 
 	column tip_amount_tip_sum
-		dataType: decimal
+		dataType: double
 		formatString: #,0.00
 		lineageTag: 0e8b6d93-138e-5f25-b106-aac9f2d4ecfd
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: tip_amount_tip_sum
 
+		annotation SummarizationSetBy = Automatic
+
 	column fare_amount_tip_sum
-		dataType: decimal
+		dataType: double
 		formatString: #,0.00
 		lineageTag: 32d0a4a3-4ac1-5bc3-bbf3-4277ece4fd0e
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: fare_amount_tip_sum
 
+		annotation SummarizationSetBy = Automatic
+
 	column recorded_amount
-		dataType: decimal
+		dataType: double
 		formatString: #,0.00
 		lineageTag: 829d8858-47c0-5fe3-a386-e409508c9101
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: recorded_amount
 
+		annotation SummarizationSetBy = Automatic
+
 	column negative_amount
-		dataType: decimal
+		dataType: double
 		formatString: #,0.00
 		lineageTag: 059d83d5-b729-52a6-96ff-0be939c8eb8c
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: negative_amount
 
+		annotation SummarizationSetBy = Automatic
+
 	column revenue_amount
-		dataType: decimal
+		dataType: double
 		formatString: #,0.00
 		lineageTag: 19e91afd-0689-581b-a90d-d62ad4e08807
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: revenue_amount
 
+		annotation SummarizationSetBy = Automatic
+
 	column revenue_fare_amount
-		dataType: decimal
+		dataType: double
 		formatString: #,0.00
 		lineageTag: ab23a637-e43f-5a90-ae5a-855b3ab7b488
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: revenue_fare_amount
 
+		annotation SummarizationSetBy = Automatic
+
 	column revenue_extra_amount
-		dataType: decimal
+		dataType: double
 		formatString: #,0.00
 		lineageTag: b0fa0aec-0e0a-50b8-8067-e16d3d521e05
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: revenue_extra_amount
 
+		annotation SummarizationSetBy = Automatic
+
 	column revenue_mta_tax
-		dataType: decimal
+		dataType: double
 		formatString: #,0.00
 		lineageTag: 8387ff8d-607d-5ffc-b9b3-2977e8ad34e0
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: revenue_mta_tax
 
+		annotation SummarizationSetBy = Automatic
+
 	column revenue_tip_amount
-		dataType: decimal
+		dataType: double
 		formatString: #,0.00
 		lineageTag: ba416341-120a-5dd2-8b94-53c0c5e41f9a
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: revenue_tip_amount
 
+		annotation SummarizationSetBy = Automatic
+
 	column revenue_tolls_amount
-		dataType: decimal
+		dataType: double
 		formatString: #,0.00
 		lineageTag: 78159a51-a573-5d50-9e2b-1f3a7901a172
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: revenue_tolls_amount
 
+		annotation SummarizationSetBy = Automatic
+
 	column revenue_improvement_surcharge
-		dataType: decimal
+		dataType: double
 		formatString: #,0.00
 		lineageTag: 2635bfaa-90ab-5d4c-a29d-887223a54bd9
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: revenue_improvement_surcharge
 
+		annotation SummarizationSetBy = Automatic
+
 	column revenue_congestion_surcharge
-		dataType: decimal
+		dataType: double
 		formatString: #,0.00
 		lineageTag: 30f81de8-7575-5b42-b9fe-49f61b5ee8a7
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: revenue_congestion_surcharge
 
+		annotation SummarizationSetBy = Automatic
+
 	column revenue_airport_fee
-		dataType: decimal
+		dataType: double
 		formatString: #,0.00
 		lineageTag: 05b74ffe-c2b2-5a02-a7f6-d4f42d567dd0
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: revenue_airport_fee
 
+		annotation SummarizationSetBy = Automatic
+
 	column revenue_cbd_congestion_fee
-		dataType: decimal
+		dataType: double
 		formatString: #,0.00
 		lineageTag: 451ccfa1-b998-5464-b8ae-1418f3ad9500
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: revenue_cbd_congestion_fee
 
+		annotation SummarizationSetBy = Automatic
+
 	column revenue_residual
-		dataType: decimal
+		dataType: double
 		formatString: #,0.00
 		lineageTag: 00f80bc9-0c22-505d-8544-ad53d091873b
-		summarizeBy: none
+		summarizeBy: sum
 		sourceColumn: revenue_residual
+
+		annotation SummarizationSetBy = Automatic
 
 	column trips_with_issue_count
 		dataType: double
@@ -265,7 +295,8 @@ table cube_taxi_trip
 	partition cube_taxi_trip = m
 		mode: import
 		source =
-			let
-			    Source = Parquet.Document(File.Contents(DataFolder & "\cube_taxi_trip.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
-			in
-			    Source
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\cube_taxi_trip.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				in
+				    Source
+
