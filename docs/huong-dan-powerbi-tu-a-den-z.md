@@ -51,7 +51,7 @@ Bạn cần mang sang máy Windows **2 thư mục**:
 3. Nếu Power BI báo cần bật tính năng dự án `.pbip` (chỉ gặp trên bản Power BI cũ trước 2024):
    - Vào **File → Options and settings → Options → Preview features**.
    - Tích chọn **Power BI Project (.pbip) save option** và **Store semantic model using TMDL format** → bấm **OK** → tắt Power BI rồi nháy đúp lại `nyc_taxi_t3.pbip`.
-4. Sau khi mở thành công, bạn sẽ thấy ngay **6 tab trang** ở mép dưới màn hình (`1. Tổng quan & Tăng trưởng` đến `6. Demo OLAP Cube`) và cột **Data** bên phải đã có sẵn **16 bảng + 28 DAX Measures**!
+4. Sau khi mở thành công, bạn sẽ thấy ngay **7 tab trang** ở mép dưới màn hình (`1. Tổng quan & Tăng trưởng` đến `7. Theo ngày & giờ`) và cột **Data** bên phải đã có sẵn **16 bảng + 28 DAX Measures**!
 
 ---
 
@@ -85,45 +85,55 @@ Nếu bạn để 14 file ở chỗ khác (ví dụ `D:\BI\export_parquet`):
 
 ---
 
-## Bước 7 — Bổ sung các biểu đồ còn thiếu
+## Bước 7 — Kiểm tra 7 trang đã dựng sẵn
 
-6 trang đã có sẵn biểu đồ. Còn thiếu các mục sau so với câu hỏi của đề, cần thêm bằng tay trong Power BI:
+7 trang đã có sẵn biểu đồ cho cả 14 câu hỏi. Sau khi Refresh, đối chiếu nhanh các số sau:
 
-| Trang | Câu | Cần làm |
-|---|---|---|
-| 1 | BQ01 | Thêm Matrix theo ngày (bảng `pbi_daily`, xem mô tả Trang 1 bên dưới) |
-| 2 | BQ02 | Thêm Matrix borough × Vendor lọc theo ngày và giờ (bảng `pbi_daily`) |
-| 2 | BQ07 | Biểu đồ Top 10 Zone đang xếp theo **lượt đón**; đổi trục giá trị và bộ lọc Top N sang `pbi_zone_map[revenue_amount]` để ra **doanh thu** |
-| 2 | BQ13 | Thêm Matrix doanh thu: Rows = `cube_monthly_detail[borough_name]`, Columns = `dim_date[year_month]`, Values = `Doanh thu` |
-| 4 | BQ05 | Thêm Slicer `dim_rate_code[rate_code_name]` để xem theo từng Rate Code |
-| 5 | BQ12 | Bản đồ mới có lượt đón; thêm bản đồ lượt trả với Bubble size = `pbi_zone_map[dropoff_count]` |
+| Trang | Câu | Kiểm tra | Phải ra |
+|---|---|---|---|
+| 2 | BQ07 | Zone đứng đầu biểu đồ Top 10 doanh thu | JFK Airport, khoảng 303,59 triệu USD |
+| 2 | BQ13 | Bảng Tháng x Borough, dòng `2025-05`, cột Manhattan | 89.579.105,20 USD |
+| 3 | BQ03 | Chọn một Borough ở góc trên | Biểu đồ theo tháng bên dưới đổi theo |
+| 4 | BQ04 | Slicer "Loại sự kiện" | Đang chọn sẵn `Pickup`, tổng ma trận 89.892.258 (không cộng chung đón và trả) |
+| 4 | BQ05 | Chọn `JFK` ở slicer Rate Code | Chỉ biểu đồ nhóm khách bên dưới đổi theo |
+| 5 | BQ12 | Bản đồ dưới (lượt trả) | Tổng 88.656.699 lượt, ngoài bản đồ 675.745 lượt |
+| 7 | BQ01 | Bấm `+` ở bảng Năm -> Tháng -> Ngày, ngày 01/11/2025 | 183.035 chuyến, 154.073 hành khách |
+| 7 | BQ02 | Chọn Ngày 14/05/2025, Giờ đón 18, dòng Manhattan | VTS 239.948,18 USD, CMT 58.752,64 USD |
 
-Danh sách dưới đây là bố cục đầy đủ của từng trang, dùng để đối chiếu hoặc dựng lại khi cần:
+Danh sách dưới đây ghi biểu đồ và trường dữ liệu của từng trang, dùng để đối chiếu hoặc dựng lại khi cần:
 
 - **Trang 1 (`1. Tổng quan & Tăng trưởng`) — BQ01, BQ11:**
   - 5 Card: `Số chuyến`, `Số hành khách`, `Doanh thu`, `Doanh thu mỗi chuyến`, `Độ phủ số khách (%)`.
   - 1 Line chart: X-axis = `dim_date[year_month]`, Y-axis = `Doanh thu`.
   - 1 Table: `dim_date[year_month]`, `Doanh thu`, `MoM % Doanh thu`, `YoY % Doanh thu`.
-  - 1 Matrix theo ngày (BQ01): Rows = `dim_date[calendar_year]`, `dim_date[year_month]`, `dim_date[full_date]`; Values = `Số chuyến theo ngày`, `Số hành khách theo ngày`. Bấm dấu `+` để drill-down Năm → Tháng → Ngày.
 - **Trang 2 (`2. Doanh thu Borough & Giờ`) — BQ02, BQ07, BQ13:**
   - 1 Stacked column chart: X-axis = `cube_monthly_detail[borough_name]`, Legend = `cube_monthly_detail[vendor_label]`, Y-axis = `Doanh thu`.
   - 1 Table Top Zone: `dim_location[zone_name]`, `pbi_zone_map[revenue_amount]` (sắp xếp giảm dần).
   - 1 Line chart theo giờ: X-axis = `pbi_hourly[hour_number]`, Y-axis = `pbi_hourly[revenue_amount]` (trong khung Filters lọc `pbi_hourly[event_type] = Pickup`).
-  - 1 Matrix tại một thời điểm (BQ02): Rows = `pbi_daily[borough_name]`, Columns = `pbi_daily[vendor_label]`, Values = `Doanh thu theo ngày`; thêm 2 Slicer `dim_date[full_date]` và `pbi_daily[hour_number]`.
+  - 1 Matrix (BQ13): Rows = `dim_date[year_month]`, Columns = `cube_monthly_detail[borough_name]`, Values = `Doanh thu`.
 - **Trang 3 (`3. Thanh toán, Tốc độ & Tip`) — BQ03, BQ08:**
   - 100% Stacked column chart: X-axis = `cube_monthly_detail[borough_name]`, Legend = `cube_monthly_detail[payment_type_name]`, Y-axis = `Số chuyến`.
+  - 1 biểu đồ 100% nữa theo tháng (BQ03): X-axis = `dim_date[year_month]`, cùng Legend và Y-axis.
   - 2 Clustered bar chart: Y-axis = `cube_monthly_detail[rate_code_name]`, X-axis lần lượt là `Tốc độ TB (mph)` và `Tip % TB`.
 - **Trang 4 (`4. Đón-Trả, Profile & Tuyến`) — BQ04, BQ05, BQ06:**
   - 1 Matrix (bật conditional formatting nền màu): Rows = `pbi_hourly[day_of_week_name]`, Columns = `pbi_hourly[time_period]`, Values = `pbi_hourly[event_count]` + 1 Slicer `pbi_hourly[event_type]` (`Pickup` / `Drop-off`).
-  - 1 Clustered column chart: X-axis = `dim_trip_profile[distance_band]`, Legend = `dim_trip_profile[passenger_group]`, Y-axis = `pbi_trip_profile[valid_trip_count]`.
+  - 1 Clustered column chart: X-axis = `dim_trip_profile[distance_band]`, Legend = `dim_trip_profile[passenger_group]`, Y-axis = `pbi_trip_profile[valid_trip_count]`; kèm 1 Slicer `dim_rate_code[rate_code_name]`.
+  - 1 Clustered column chart theo tháng (BQ04): X-axis = `pbi_hourly[month_number]`, Legend = `pbi_hourly[calendar_year]`, Y-axis = `pbi_hourly[event_count]`.
   - 1 Table Top 10 tuyến: `dim_location[zone_name]` (đón), `dim_location_dropoff[zone_name]` (trả), `Số chuyến tuyến`, `Tỷ trọng tuyến (%)` (lọc Top 10 trong Filters).
 - **Trang 5 (`5. Bản đồ, Phân rã & Lỗi`) — BQ09, BQ10, BQ12, BQ14:**
   - 1 Map (biểu tượng quả địa cầu): Latitude = `dim_location_geometry[centroid_lat]`, Longitude = `dim_location_geometry[centroid_lon]`, Bubble size = `Lượt đón bản đồ` + 1 Card `Lượt đón ngoài bản đồ` (phải ra `249,244`).
+  - 1 Map lượt trả: giống trên, Bubble size = `pbi_zone_map[dropoff_count]`.
   - 1 Table phân rã: `dim_date[year_month]`, `Doanh thu`, `E_volume`, `E_amount`, `Tỷ trọng Residual trong ΔA (%)`.
   - 1 Clustered column chart chất lượng: X-axis = `dim_date[calendar_year]`, Values = `Tỷ lệ không hợp lệ (%)` và `Tỷ lệ Flex Fare (%)`.
 - **Trang 6 (`6. Demo OLAP Cube`) — Trình diễn `ROLLUP` × `CUBE`:**
   - Tạo 5 Slicer đọc trực tiếp từ bảng gốc **`cube_taxi_trip`** (không phải `cube_monthly_detail`): `time_level`, `borough_name`, `vendor_label`, `payment_type_name`, `rate_code_name`.
   - 1 Table hiển thị: `time_level`, `calendar_year`, `quarter_number`, `month_number`, `borough_name`, `vendor_label`, `recorded_trip_count`, `revenue_amount` — khi chọn `time_level = All` và 4 chiều = `ALL` sẽ thấy ngay 1 dòng tổng duy nhất **89,892,258** chuyến / **2,449,337,778.14 USD** khớp bảng Fact!
+- **Trang 7 (`7. Theo ngày & giờ`) — BQ01, BQ02 (đọc từ `pbi_daily`):**
+  - 3 Slicer: `dim_date[year_month]`, `dim_date[full_date]`, `pbi_daily[hour_number]`.
+  - 1 Line chart: X-axis = `dim_date[full_date]`, Y-axis = `Số chuyến theo ngày`, `Số hành khách theo ngày`.
+  - 1 Matrix drill-down (BQ01): Rows = `dim_date[calendar_year]`, `dim_date[year_month]`, `dim_date[full_date]`, cùng 2 measure trên.
+  - 1 Matrix tại một thời điểm (BQ02): Rows = `pbi_daily[borough_name]`, Columns = `pbi_daily[vendor_label]`, Values = `Doanh thu theo ngày`.
+  - 1 Line chart theo giờ (BQ02): X-axis = `pbi_daily[hour_number]`, Legend = `pbi_daily[vendor_label]`, Y-axis = `Doanh thu theo ngày`.
 
 ---
 

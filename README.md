@@ -57,7 +57,7 @@ init_duckdb → get_lset_cet → [taxi_parquet, taxi_zone_csv, taxi_zone_shape] 
     ├── gop-y-cai-tien-thiet-ke.md # Đánh giá 3 cấp độ cải tiến ETL & hướng mở rộng production
     ├── tra-loi-nghiep-vu.md    # Trả lời 14 câu BQ01–BQ14 trên kho 24 tháng và đối chiếu số liệu
     ├── giai-thich-etl.md       # Tài liệu ôn vấn đáp (đường đi 1 chuyến thật + hỏi đáp EXTRACT/TRANSFORM/LOAD)
-    └── huong-dan-powerbi.md    # Hướng dẫn dựng Dashboard Power BI (14 file Parquet, quan hệ, DAX, 6 trang)
+    └── huong-dan-powerbi.md    # Hướng dẫn dựng Dashboard Power BI (14 file Parquet, quan hệ, DAX, 7 trang)
 ```
 
 ---

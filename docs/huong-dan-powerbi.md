@@ -105,16 +105,17 @@ Tỷ trọng tuyến (%) = 100 * DIVIDE([Số chuyến tuyến], CALCULATE([Số
 
 ---
 
-## 4. Bố cục 6 trang Dashboard (phủ đủ BQ01–BQ14)
+## 4. Bố cục 7 trang Dashboard (phủ đủ BQ01–BQ14)
 
 | Trang | Tiêu đề | Câu BQ | Visual chính |
 |---|---|---|---|
-| **Trang 1** | Tổng quan & Tăng trưởng | BQ01, BQ11 | 5 Card KPI (`Số chuyến`, `Hành khách`, `Doanh thu`, `Doanh thu/chuyến`, `Độ phủ số khách`), biểu đồ đường doanh thu & số chuyến theo tháng, matrix drill-down Năm → Tháng → Ngày (`pbi_daily`), bảng `MoM %` & `YoY %` (ghi chú phí CBD từ 01/2025). |
-| **Trang 2** | Doanh thu theo Borough, Vendor & Giờ | BQ02, BQ07, BQ13 | Cột xếp chồng doanh thu theo `borough_name` × `vendor_label` (CMT/VTS), matrix borough × Vendor lọc theo ngày và giờ (`pbi_daily`), bảng Top 10 Zone (`pbi_zone_map`), biểu đồ đường xu hướng doanh thu theo `hour_number` (`pbi_hourly`, lọc `event_type = "Pickup"`). |
-| **Trang 3** | Thanh toán, Tốc độ & Tip | BQ03, BQ08 | Cột 100% tỷ trọng `payment_type_name` theo `borough_name`, 2 biểu đồ cột ngang `Tốc độ TB (mph)` và `Tip % TB` theo `rate_code_name`. |
-| **Trang 4** | Hành vi đón/trả, Trip Profile & Tuyến | BQ04, BQ05, BQ06 | Matrix nhiệt `day_of_week_name` × `time_period` (`pbi_hourly`, slicer `Pickup`/`Drop-off` tách riêng), cột nhóm `passenger_group` × `distance_band` (`pbi_trip_profile`), bảng Top 10 tuyến (`pbi_od_routes`). |
-| **Trang 5** | Bản đồ & Phân rã Doanh thu + Chất lượng | BQ09, BQ10, BQ12, BQ14 | Map chấm tròn dùng `centroid_lat`/`centroid_lon` (`pbi_zone_map` + card `Lượt đón ngoài bản đồ`), bảng so sánh T5 vs T6 + `E_volume`/`E_amount`/`Tỷ trọng Residual`, biểu đồ `Tỷ lệ không hợp lệ %` và `Tỷ lệ Flex Fare %` năm 2024 vs 2025. |
+| **Trang 1** | Tổng quan & Tăng trưởng | BQ01 (tháng, năm), BQ11 | 5 Card KPI (`Số chuyến`, `Hành khách`, `Doanh thu`, `Doanh thu/chuyến`, `Độ phủ số khách`), biểu đồ đường doanh thu & số chuyến theo tháng, bảng `MoM %` & `YoY %` (ghi chú phí CBD từ 01/2025). |
+| **Trang 2** | Doanh thu theo Borough, Vendor & Giờ | BQ02, BQ07, BQ13 | Cột xếp chồng doanh thu theo `borough_name` × `vendor_label` (CMT/VTS), Top 10 Zone theo doanh thu (`pbi_zone_map`), matrix doanh thu tháng × borough, biểu đồ đường xu hướng doanh thu theo `hour_number` (`pbi_hourly`, lọc `event_type = "Pickup"`). |
+| **Trang 3** | Thanh toán, Tốc độ & Tip | BQ03, BQ08 | Cột 100% tỷ trọng `payment_type_name` theo `borough_name` và theo tháng, 2 biểu đồ cột ngang `Tốc độ TB (mph)` và `Tip % TB` theo `rate_code_name`. |
+| **Trang 4** | Hành vi đón/trả, Trip Profile & Tuyến | BQ04, BQ05, BQ06 | Matrix nhiệt `day_of_week_name` × `time_period` (`pbi_hourly`, slicer `Pickup`/`Drop-off` tách riêng), cột lượt đón/trả theo tháng, cột nhóm `passenger_group` × `distance_band` (`pbi_trip_profile`, slicer Rate Code), bảng Top 10 tuyến (`pbi_od_routes`). |
+| **Trang 5** | Bản đồ & Phân rã Doanh thu + Chất lượng | BQ09, BQ10, BQ12, BQ14 | 2 map chấm tròn (lượt đón, lượt trả) dùng `centroid_lat`/`centroid_lon` (`pbi_zone_map` + card `Lượt đón ngoài bản đồ`), bảng so sánh T5 vs T6 + `E_volume`/`E_amount`/`Tỷ trọng Residual`, biểu đồ `Tỷ lệ không hợp lệ %` và `Tỷ lệ Flex Fare %` năm 2024 vs 2025. |
 | **Trang 6** | Demo OLAP Cube (`ROLLUP` × `CUBE`) | Trình diễn OLAP | Slicer `time_level`, `borough_name`, `vendor_label`, `payment_type_name`, `rate_code_name` đọc thẳng từ `cube_taxi_trip` gốc để minh họa thao tác Roll-up / Drill-down / Slice / Dice với giảng viên. |
+| **Trang 7** | Theo ngày & giờ | BQ01 (ngày), BQ02 (ngày, giờ) | Đường số chuyến và hành khách theo ngày, matrix drill-down Năm → Tháng → Ngày, matrix borough × Vendor và đường doanh thu theo giờ; 3 slicer Tháng, Ngày, Giờ đón (đều đọc từ `pbi_daily`). |
 
 ---
 
