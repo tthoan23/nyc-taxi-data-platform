@@ -333,11 +333,17 @@ group by 1, 2, 3
 order by 1, 2, 3;
 
 -- BQ14: Bao nhiêu bản ghi không đủ điều kiện tính KPI và vì sao (theo năm và loại lỗi, TV04, TV16, TV18) | Tập dòng: Recorded.
+-- 5 cột invalid_* là lý do chuyến bị loại khỏi Valid (mục 4.6); các lý do chồng lấp nên không cộng lại. Các cột còn lại đếm theo cờ.
 select
     coalesce(d.calendar_year::varchar, 'Tổng') as nam,
     sum(f.recorded_trip_count) as recorded_trips,
     sum(f.valid_trip_count) as valid_trips,
     round(100.0 * (sum(f.recorded_trip_count) - sum(f.valid_trip_count)) / nullif(sum(f.recorded_trip_count), 0), 4) as invalid_rate_pct,
+    sum(case when f.fare_amount < 0 or f.total_amount <= 0 then 1 else 0 end) as invalid_money_trips,
+    sum(case when f.trip_distance <= 0 then 1 else 0 end) as invalid_zero_distance_trips,
+    sum(case when f.trip_duration_seconds <= 0 or f.trip_duration_seconds > 86400 then 1 else 0 end) as invalid_duration_reason_trips,
+    sum(case when f.trip_distance > 100 then 1 else 0 end) as invalid_over_100_miles_trips,
+    sum(case when f.is_flex_fare = 1 and f.valid_trip_count = 0 then 1 else 0 end) as invalid_flex_trips,
     sum(case when f.quality_issue_count > 0 then 1 else 0 end) as trips_with_issue,
     sum(f.is_flex_fare) as flex_fare_trips,
     round(100.0 * sum(f.is_flex_fare) / nullif(sum(f.recorded_trip_count), 0), 4) as flex_fare_pct,
