@@ -6,7 +6,7 @@ model Model
 		legacyRedirects
 		returnErrorValuesAsNull
 
-annotation PBI_QueryOrder = ["cube_monthly_detail","cube_taxi_trip","pbi_hourly","pbi_trip_profile","pbi_od_routes","pbi_zone_map","dim_date","dim_time","dim_location","dim_location_dropoff","dim_location_geometry","dim_vendor","dim_rate_code","dim_payment_type","dim_trip_profile","DataFolder"]
+annotation PBI_QueryOrder = ["cube_monthly_detail","cube_taxi_trip","pbi_hourly","pbi_daily","pbi_trip_profile","pbi_od_routes","pbi_zone_map","dim_date","dim_time","dim_location","dim_location_dropoff","dim_location_geometry","dim_vendor","dim_rate_code","dim_payment_type","dim_trip_profile","DataFolder"]
 
 annotation __PBI_TimeIntelligenceEnabled = 1
 

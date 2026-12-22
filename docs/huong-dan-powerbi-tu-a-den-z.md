@@ -85,9 +85,20 @@ Nếu bạn để 14 file ở chỗ khác (ví dụ `D:\BI\export_parquet`):
 
 ---
 
-## Bước 7 — Kéo thả nhanh biểu đồ lên 6 trang đã dựng sẵn tên
+## Bước 7 — Bổ sung các biểu đồ còn thiếu
 
-Mọi công thức đã tính sẵn hết rồi, bạn chỉ cần chọn loại biểu đồ trong khung **Visualizations** rồi kéo trường dữ liệu thả vào:
+6 trang đã có sẵn biểu đồ. Còn thiếu các mục sau so với câu hỏi của đề, cần thêm bằng tay trong Power BI:
+
+| Trang | Câu | Cần làm |
+|---|---|---|
+| 1 | BQ01 | Thêm Matrix theo ngày (bảng `pbi_daily`, xem mô tả Trang 1 bên dưới) |
+| 2 | BQ02 | Thêm Matrix borough × Vendor lọc theo ngày và giờ (bảng `pbi_daily`) |
+| 2 | BQ07 | Biểu đồ Top 10 Zone đang xếp theo **lượt đón**; đổi trục giá trị và bộ lọc Top N sang `pbi_zone_map[revenue_amount]` để ra **doanh thu** |
+| 2 | BQ13 | Thêm Matrix doanh thu: Rows = `cube_monthly_detail[borough_name]`, Columns = `dim_date[year_month]`, Values = `Doanh thu` |
+| 4 | BQ05 | Thêm Slicer `dim_rate_code[rate_code_name]` để xem theo từng Rate Code |
+| 5 | BQ12 | Bản đồ mới có lượt đón; thêm bản đồ lượt trả với Bubble size = `pbi_zone_map[dropoff_count]` |
+
+Danh sách dưới đây là bố cục đầy đủ của từng trang, dùng để đối chiếu hoặc dựng lại khi cần:
 
 - **Trang 1 (`1. Tổng quan & Tăng trưởng`) — BQ01, BQ11:**
   - 5 Card: `Số chuyến`, `Số hành khách`, `Doanh thu`, `Doanh thu mỗi chuyến`, `Độ phủ số khách (%)`.
@@ -130,6 +141,6 @@ Mọi công thức đã tính sẵn hết rồi, bạn chỉ cần chọn loại
 | Lỗi gặp phải | Cách xử lý trong 10 giây |
 |---|---|
 | *"Could not find a part of the path C:\nyc-taxi\export_parquet\..."* | Làm lại **Bước 4** (`Edit parameters` → sửa `DataFolder` đúng chỗ bạn để 14 file `.parquet`). |
-| Mở `.pbip` không thấy biểu đồ nào | Bình thường! Dự án `.pbip` đã dựng sẵn toàn bộ **16 bảng, 8 quan hệ, 28 DAX measures và 6 trang đặt tên sẵn**; bạn làm theo **Bước 7** để kéo thả biểu đồ (mất khoảng 10 phút) để tránh lỗi vỡ layout giữa các phiên bản Power BI. |
+| Mở `.pbip` thấy khung biểu đồ nhưng trống số liệu | Chưa nạp dữ liệu: kiểm tra đủ 14 file `.parquet` và đường dẫn ở **Bước 4**, rồi bấm **Refresh** (Bước 5). |
 | Số `Doanh thu` bị nhân đôi/nhân nhiều lần | Kiểm tra xem bạn có kéo nhầm cột từ `cube_taxi_trip` (chứa dòng `ALL`) thay vì **`cube_monthly_detail`** ở Trang 1–5 không. |
 | Không thấy Map hiện bản đồ | Vào **File → Options and settings → Options → Security → Map and Filled Map visuals** → tích bật rồi khởi động lại Power BI. |
