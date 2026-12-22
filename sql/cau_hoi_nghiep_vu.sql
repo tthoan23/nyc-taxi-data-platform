@@ -2,22 +2,37 @@
 -- Làm:  chạy 14 truy vấn trả lời BQ01-BQ14 theo công thức báo cáo mục 6.5-6.9.
 -- Trả:  14 bảng kết quả tương ứng BQ01 đến BQ14.
 
--- BQ01: Số chuyến và số hành khách theo tháng, năm (kèm độ phủ số khách TV18) | Tập dòng: Recorded, Valid, Passenger Eligible.
+-- BQ01: Số chuyến và số hành khách theo ngày, tháng, năm (kèm độ phủ số khách TV18) | Tập dòng: Recorded, Valid, Passenger Eligible.
+-- ROLLUP cho đủ 4 mức trong một bảng: từng ngày, tổng tháng, tổng năm, tổng 24 tháng (cột muc_thoi_gian cho biết dòng thuộc mức nào).
 select
+    case when grouping(d.calendar_year) = 1 then 'Tổng'
+         when grouping(d.year_month) = 1    then 'Năm'
+         when grouping(d.full_date) = 1     then 'Tháng'
+         else 'Ngày' end as muc_thoi_gian,
     d.calendar_year,
     d.year_month,
+    d.full_date,
     sum(f.recorded_trip_count) as recorded_trips,
     sum(f.valid_trip_count) as valid_trips,
     sum(coalesce(f.passenger_count, 0) * f.passenger_eligible_count) as total_passengers,
     round(100.0 * sum(f.passenger_eligible_count) / nullif(sum(f.valid_trip_count), 0), 4) as passenger_coverage_pct
 from dds.fact_taxi_trip f
 join dds.dim_date d on f.pickup_date_key = d.date_key
-group by rollup (d.calendar_year, d.year_month)
-order by d.calendar_year nulls last, d.year_month nulls last;
+group by rollup (d.calendar_year, d.year_month, d.full_date)
+order by d.calendar_year nulls last, d.year_month nulls last, d.full_date nulls last;
 
--- BQ02: Doanh thu và doanh thu mỗi chuyến theo borough và Vendor (CMT, VTS và nhóm khác) theo năm | Tập dòng: Revenue Eligible.
+-- BQ02: Doanh thu và doanh thu mỗi chuyến theo borough và Vendor (CMT, VTS và nhóm khác) theo năm, tháng, ngày, giờ | Tập dòng: Revenue Eligible.
+-- ROLLUP cho đủ các mức thời gian; muốn xem một thời điểm thì lọc full_date và hour_number.
 select
+    case when grouping(d.calendar_year) = 1 then 'Tổng'
+         when grouping(d.year_month) = 1    then 'Năm'
+         when grouping(d.full_date) = 1     then 'Tháng'
+         when grouping(t.hour_number) = 1   then 'Ngày'
+         else 'Giờ' end as muc_thoi_gian,
     d.calendar_year,
+    d.year_month,
+    d.full_date,
+    t.hour_number,
     l.borough_name,
     v.vendor_label,
     v.is_assignment_vendor,
@@ -26,10 +41,12 @@ select
     round(sum(f.total_amount * f.revenue_eligible_count) / nullif(sum(f.revenue_eligible_count), 0), 4) as revenue_per_trip
 from dds.fact_taxi_trip f
 join dds.dim_date d on f.pickup_date_key = d.date_key
+join dds.dim_time t on f.pickup_time_key = t.time_key
 join dds.dim_location l on f.pickup_location_key = l.location_key
 join dds.dim_vendor v on f.vendor_key = v.vendor_key
-group by 1, 2, 3, 4
-order by 1, revenue desc;
+group by l.borough_name, v.vendor_label, v.is_assignment_vendor,
+         rollup (d.calendar_year, d.year_month, d.full_date, t.hour_number)
+order by d.calendar_year nulls last, d.year_month nulls last, d.full_date nulls last, t.hour_number nulls last, revenue desc;
 
 -- BQ03: Số chuyến và tỷ trọng hình thức thanh toán ở mỗi borough theo năm | Tập dòng: Recorded (TV06).
 with base as (

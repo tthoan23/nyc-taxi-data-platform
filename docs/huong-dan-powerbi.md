@@ -1,6 +1,6 @@
 # Hướng dẫn dựng Dashboard Power BI (bản gọn `t3`)
 
-Toàn bộ dữ liệu 24 tháng đã được block `export_parquet` xuất ra thư mục `data/export_parquet/` (13 file Parquet nén ZSTD, tổng chỉ **~4,2 MB**), giúp Power BI Desktop nạp trong vài giây và trả lời đủ cả **14 câu BQ01–BQ14**.
+Toàn bộ dữ liệu 24 tháng đã được block `export_parquet` xuất ra thư mục `data/export_parquet/` (14 file Parquet nén ZSTD, tổng chỉ **~6,9 MB**), giúp Power BI Desktop nạp trong vài giây và trả lời đủ cả **14 câu BQ01–BQ14**.
 
 ---
 
@@ -9,6 +9,7 @@ Toàn bộ dữ liệu 24 tháng đã được block `export_parquet` xuất ra 
 | File Parquet | Số dòng | Dung lượng | Dùng cho |
 |---|---:|---:|---|
 | `cube_taxi_trip.parquet` | 34.387 | 2,2 MB | **BQ01, BQ02, BQ03, BQ07 (borough), BQ08, BQ09, BQ10, BQ11, BQ13 (tháng), BQ14** + trang demo OLAP `ROLLUP`/`CUBE` |
+| `pbi_daily.parquet` | 228.336 | 2,8 MB | **BQ01** (số chuyến, hành khách theo ngày), **BQ02** (doanh thu borough × Vendor theo ngày, giờ) |
 | `pbi_hourly.parquet` | 61.569 | 442 KB | **BQ04** (khung giờ & thứ đón/trả), **BQ13** (xu hướng doanh thu theo giờ) |
 | `pbi_trip_profile.parquet` | 340 | 5 KB | **BQ05** (nhóm khách × Rate Code × khoảng cách) |
 | `pbi_od_routes.parquet` | 105.023 | 907 KB | **BQ06** (Top N tuyến `zone đón → zone trả`) |
@@ -27,6 +28,7 @@ Toàn bộ dữ liệu 24 tháng đã được block `export_parquet` xuất ra 
 
 ## 2. Thiết lập quan hệ trong Model View
 
+- `pbi_daily[full_date]` (`*`) → `dim_date[full_date]` (`1`)
 - `pbi_trip_profile[trip_profile_key]` (`*`) → `dim_trip_profile[trip_profile_key]` (`1`)
 - `pbi_trip_profile[rate_code_key]` (`*`) → `dim_rate_code[rate_code_key]` (`1`)
 - `pbi_zone_map[location_key]` (`*`) → `dim_location[location_key]` (`1`)
@@ -54,6 +56,13 @@ Tiền âm = SUM(cube_monthly_detail[negative_amount])
 Độ phủ số khách (%)  = 100 * DIVIDE(SUM(cube_monthly_detail[passenger_eligible_count]), [Số chuyến hợp lệ])
 Tỷ lệ không hợp lệ (%) = 100 * DIVIDE([Số chuyến] - [Số chuyến hợp lệ], [Số chuyến])
 Tỷ lệ Flex Fare (%)  = 100 * DIVIDE(SUM(cube_monthly_detail[flex_fare_count]), [Số chuyến])
+
+// --- Nhóm theo ngày, giờ (trên pbi_daily, BQ01 & BQ02) ---
+// Bảng cube chỉ xuống tới tháng, nên biểu đồ theo ngày/giờ phải dùng 4 measure này.
+Số chuyến theo ngày = SUM(pbi_daily[recorded_trip_count])
+Số hành khách theo ngày = SUM(pbi_daily[passenger_sum])
+Doanh thu theo ngày = SUM(pbi_daily[revenue_amount])
+Doanh thu mỗi chuyến theo ngày = DIVIDE(SUM(pbi_daily[revenue_amount]), SUM(pbi_daily[revenue_eligible_count]))
 
 // --- Nhóm Tốc độ & Tip (BQ08) ---
 Tốc độ TB (mph) = DIVIDE(SUM(cube_monthly_detail[speed_sum]), SUM(cube_monthly_detail[speed_eligible_count]))
@@ -100,8 +109,8 @@ Tỷ trọng tuyến (%) = 100 * DIVIDE([Số chuyến tuyến], CALCULATE([Số
 
 | Trang | Tiêu đề | Câu BQ | Visual chính |
 |---|---|---|---|
-| **Trang 1** | Tổng quan & Tăng trưởng | BQ01, BQ11 | 5 Card KPI (`Số chuyến`, `Hành khách`, `Doanh thu`, `Doanh thu/chuyến`, `Độ phủ số khách`), biểu đồ đường doanh thu & số chuyến theo tháng, bảng `MoM %` & `YoY %` (ghi chú phí CBD từ 01/2025). |
-| **Trang 2** | Doanh thu theo Borough, Vendor & Giờ | BQ02, BQ07, BQ13 | Cột xếp chồng doanh thu theo `borough_name` × `vendor_label` (CMT/VTS), bảng Top 10 Zone (`pbi_zone_map`), biểu đồ đường xu hướng doanh thu theo `hour_number` (`pbi_hourly`, lọc `event_type = "Pickup"`). |
+| **Trang 1** | Tổng quan & Tăng trưởng | BQ01, BQ11 | 5 Card KPI (`Số chuyến`, `Hành khách`, `Doanh thu`, `Doanh thu/chuyến`, `Độ phủ số khách`), biểu đồ đường doanh thu & số chuyến theo tháng, matrix drill-down Năm → Tháng → Ngày (`pbi_daily`), bảng `MoM %` & `YoY %` (ghi chú phí CBD từ 01/2025). |
+| **Trang 2** | Doanh thu theo Borough, Vendor & Giờ | BQ02, BQ07, BQ13 | Cột xếp chồng doanh thu theo `borough_name` × `vendor_label` (CMT/VTS), matrix borough × Vendor lọc theo ngày và giờ (`pbi_daily`), bảng Top 10 Zone (`pbi_zone_map`), biểu đồ đường xu hướng doanh thu theo `hour_number` (`pbi_hourly`, lọc `event_type = "Pickup"`). |
 | **Trang 3** | Thanh toán, Tốc độ & Tip | BQ03, BQ08 | Cột 100% tỷ trọng `payment_type_name` theo `borough_name`, 2 biểu đồ cột ngang `Tốc độ TB (mph)` và `Tip % TB` theo `rate_code_name`. |
 | **Trang 4** | Hành vi đón/trả, Trip Profile & Tuyến | BQ04, BQ05, BQ06 | Matrix nhiệt `day_of_week_name` × `time_period` (`pbi_hourly`, slicer `Pickup`/`Drop-off` tách riêng), cột nhóm `passenger_group` × `distance_band` (`pbi_trip_profile`), bảng Top 10 tuyến (`pbi_od_routes`). |
 | **Trang 5** | Bản đồ & Phân rã Doanh thu + Chất lượng | BQ09, BQ10, BQ12, BQ14 | Map chấm tròn dùng `centroid_lat`/`centroid_lon` (`pbi_zone_map` + card `Lượt đón ngoài bản đồ`), bảng so sánh T5 vs T6 + `E_volume`/`E_amount`/`Tỷ trọng Residual`, biểu đồ `Tỷ lệ không hợp lệ %` và `Tỷ lệ Flex Fare %` năm 2024 vs 2025. |
@@ -119,5 +128,7 @@ Dùng các số chuẩn dưới đây để kiểm tra ngay trong Power BI (nế
 | Năm = `2024` | Số chuyến = **41.169.681** · Doanh thu = **1.145.446.436,05** · Tỷ lệ không hợp lệ = **3,5458%** |
 | Năm = `2025` | Số chuyến = **48.722.577** · Doanh thu = **1.303.891.342,09** · Tỷ lệ không hợp lệ = **9,3306%** · Flex Fare = **23,8327%** |
 | Tháng `2025-06` (so `2025-05`) | `MoM Doanh thu` = **−4,4954%** · `YoY Doanh thu` = **+18,6772%** · `E_volume` = **−6.311.625,51** · `E_amount` = **+791.189,95** · `Residual / ΔA` = **28,17%** |
+| Ngày `2025-11-01` (`pbi_daily`) | Số chuyến = **183.035** · Hành khách = **154.073** |
+| Ngày `2025-05-14`, giờ `18`, Manhattan (`pbi_daily`) | Doanh thu VTS = **239.948,18** · CMT = **58.752,64** |
 | Bản đồ (`pbi_zone_map`) | Lượt đón bản đồ = **89.643.014** · Lượt đón ngoài bản đồ = **249.244** |
 | Top 1 tuyến (`pbi_od_routes`, 24 tháng) | `Upper East Side South → Upper East Side North` = **566.134** chuyến (**0,6749%**) |

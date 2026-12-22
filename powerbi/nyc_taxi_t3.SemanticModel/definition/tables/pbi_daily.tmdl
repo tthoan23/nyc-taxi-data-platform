@@ -1,0 +1,94 @@
+table pbi_daily
+	lineageTag: ef9920a4-61ff-5128-975f-627a9cf7f5a1
+
+	measure 'Số chuyến theo ngày' = SUM(pbi_daily[recorded_trip_count])
+		formatString: #,0
+		lineageTag: 91f1b6ec-1677-5b5f-8d2d-d1eec63ba459
+
+	measure 'Số hành khách theo ngày' = SUM(pbi_daily[passenger_sum])
+		formatString: #,0
+		lineageTag: 1b42afb6-2739-58c0-b5b6-ec5d313c4b0c
+
+	measure 'Doanh thu theo ngày' = SUM(pbi_daily[revenue_amount])
+		formatString: #,0.00
+		lineageTag: 41bf4544-3c22-531b-93ea-fdea2e5dd7b4
+
+	measure 'Doanh thu mỗi chuyến theo ngày' = DIVIDE(SUM(pbi_daily[revenue_amount]), SUM(pbi_daily[revenue_eligible_count]))
+		formatString: #,0.0000
+		lineageTag: cfaff965-eeca-56a5-a7f7-21616cc6a102
+
+	column full_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 46197146-6db5-589a-bedd-3a537037d559
+		summarizeBy: none
+		sourceColumn: full_date
+
+	column hour_number
+		dataType: int64
+		formatString: 0
+		lineageTag: b05d85b8-b9ef-5dc2-9878-4eea001d02c4
+		summarizeBy: none
+		sourceColumn: hour_number
+
+	column borough_name
+		dataType: string
+		lineageTag: c9873356-e4d8-5143-871e-c911fc6745fc
+		summarizeBy: none
+		sourceColumn: borough_name
+
+	column vendor_label
+		dataType: string
+		lineageTag: b279ab0b-2bed-50b5-b7c1-2d2cfb208b05
+		summarizeBy: none
+		sourceColumn: vendor_label
+
+	column recorded_trip_count
+		dataType: double
+		formatString: #,0
+		lineageTag: 88cb0d9e-ea40-5214-b68f-8f38a98be0e4
+		summarizeBy: none
+		sourceColumn: recorded_trip_count
+
+	column valid_trip_count
+		dataType: double
+		formatString: #,0
+		lineageTag: 1c45ebe0-887e-5ec3-848e-8ce1054f103a
+		summarizeBy: none
+		sourceColumn: valid_trip_count
+
+	column passenger_eligible_count
+		dataType: double
+		formatString: #,0
+		lineageTag: ed60b799-ab55-5f86-b5e4-6c883bccc2b5
+		summarizeBy: none
+		sourceColumn: passenger_eligible_count
+
+	column passenger_sum
+		dataType: double
+		formatString: #,0
+		lineageTag: 5b82e2d9-a94d-58c2-a6aa-192450d032da
+		summarizeBy: none
+		sourceColumn: passenger_sum
+
+	column revenue_eligible_count
+		dataType: double
+		formatString: #,0
+		lineageTag: c43ee0ae-5a36-5666-9148-73069d7c9309
+		summarizeBy: none
+		sourceColumn: revenue_eligible_count
+
+	column revenue_amount
+		dataType: decimal
+		formatString: #,0.00
+		lineageTag: 410d1bd4-2d2b-5a3f-a04a-33b90b0e795f
+		summarizeBy: none
+		sourceColumn: revenue_amount
+
+	partition pbi_daily = m
+		mode: import
+		source =
+			let
+			    Source = Parquet.Document(File.Contents(DataFolder & "\pbi_daily.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+			in
+			    Source

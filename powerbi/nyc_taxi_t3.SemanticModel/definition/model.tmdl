@@ -6,6 +6,7 @@ model Model
 ref table cube_monthly_detail
 ref table cube_taxi_trip
 ref table pbi_hourly
+ref table pbi_daily
 ref table pbi_trip_profile
 ref table pbi_od_routes
 ref table pbi_zone_map

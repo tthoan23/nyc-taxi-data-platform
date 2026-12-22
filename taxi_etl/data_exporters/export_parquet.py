@@ -1,5 +1,5 @@
 # Nhận: tín hiệu hoàn tất từ block dbt cube_taxi_trip.
-# Làm:  xuất olap.cube_taxi_trip, 8 bảng dimension và 4 bảng tổng hợp nhỏ (BQ04/05/06/12/13) ra Parquet nén ZSTD cho Power BI.
+# Làm:  xuất olap.cube_taxi_trip, 8 bảng dimension và 5 bảng tổng hợp nhỏ (BQ01/02/04/05/06/12/13) ra Parquet nén ZSTD cho Power BI.
 # Trả:  danh sách file Parquet đã xuất kèm số dòng.
 import os
 import duckdb
@@ -14,6 +14,22 @@ TABLES = [
 ]
 
 PBI_QUERIES = {
+    # BQ01, BQ02: mỗi dòng là một ngày x giờ đón x borough đón x vendor
+    'pbi_daily': """
+        select d.full_date, t.hour_number, l.borough_name, v.vendor_label,
+               sum(f.recorded_trip_count) as recorded_trip_count,
+               sum(f.valid_trip_count) as valid_trip_count,
+               sum(f.passenger_eligible_count) as passenger_eligible_count,
+               sum(coalesce(f.passenger_count, 0) * f.passenger_eligible_count) as passenger_sum,
+               sum(f.revenue_eligible_count) as revenue_eligible_count,
+               round(sum(f.total_amount * f.revenue_eligible_count), 2) as revenue_amount
+        from dds.fact_taxi_trip f
+        join dds.dim_date d on d.date_key = f.pickup_date_key
+        join dds.dim_time t on t.time_key = f.pickup_time_key
+        join dds.dim_location l on l.location_key = f.pickup_location_key
+        join dds.dim_vendor v on v.vendor_key = f.vendor_key
+        group by 1,2,3,4
+    """,
     'pbi_hourly': """
         select 'Pickup' as event_type, d.calendar_year, d.month_number, d.day_of_week_number, d.day_of_week_name,
                t.time_period, t.hour_number, l.borough_name,

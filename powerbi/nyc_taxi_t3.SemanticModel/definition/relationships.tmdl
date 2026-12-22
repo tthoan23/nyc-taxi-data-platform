@@ -2,6 +2,10 @@ relationship 35e6a686-db7a-5a4b-ab90-d0eb755a65a5
 	fromColumn: cube_monthly_detail.month_date
 	toColumn: dim_date.full_date
 
+relationship 28968053-5254-5fa3-be1b-0cb506bef7b1
+	fromColumn: pbi_daily.full_date
+	toColumn: dim_date.full_date
+
 relationship 96447cae-31ba-50a9-b1fd-6fec5a6f0eb0
 	fromColumn: pbi_trip_profile.trip_profile_key
 	toColumn: dim_trip_profile.trip_profile_key
