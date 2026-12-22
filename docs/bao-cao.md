@@ -129,13 +129,15 @@ Cột Xử lý ghi mã quy tắc ở bảng truy vết mục 3.3.
 |  | Tốc độ trên 80 mph | 26.945 | Loại khỏi KPI tốc độ (TV10) |
 |  | Giờ trả trước giờ đón | 3.810 | Không tính thời lượng, tốc độ (TV10) |
 |  | Giờ đón ngoài 2024–2025 | 59 | Không vào Fact (TV03) |
-| Trùng lặp | Trùng 7 cột (Vendor, giờ đón, giờ trả, vùng đón, vùng trả, fare_amount, total_amount) nhưng khác cột khác | 16 | Giữ, gắn cờ (TV02) |
+| Trùng lặp | Trùng 7 cột (Vendor, giờ đón, giờ trả, vùng đón, vùng trả, fare_amount, total_amount) nhưng khác cột khác | 22 dòng (11 cặp) | Giữ, gắn cờ (TV02) |
 |  | Trùng toàn bộ mọi cột | 5 | Giữ một dòng (TV01) |
 | Vùng địa lý | Zone 264, 265 không có hình trên bản đồ | 249.244 lượt đón, 694.524 lượt trả | Báo cáo riêng là "ngoài bản đồ" (TV15) |
 
 Ghi chú:
 
 - Tổng hợp các lỗi quãng đường và tiền: 5.468.851 dòng (6,08%). Các nhóm lỗi chồng lấp nhau nên không cộng các dòng trong bảng để ra số dòng lỗi.
+
+- Trước khi loại TV01 có 16 cặp trùng 7 cột: 5 cặp trùng toàn bộ (TV01) và 11 cặp chỉ trùng 7 cột (TV02). Cờ TV02 gắn cho cả hai dòng của mỗi cặp nên có 22 dòng.
 
 - Phần lệch của total_amount có hai nguồn chính. Trong 15.498.060 dòng lệch không phải Flex, phần lớn là VendorID 1 với total_amount nhỏ hơn tổng thành phần đúng bằng phụ phí congestion, CBD hoặc airport đã ghi ở cột riêng (chênh từ −1,75 đến −5,00 USD). Trong 13.350.783 dòng lệch là Flex, congestion_surcharge trống nhưng total_amount vẫn gồm 2,50 USD (chênh +2,50 USD).
 
@@ -152,7 +154,7 @@ Bảng dưới ghi, với từng phát hiện ở mục 3.2, câu hỏi nghiệp
 | **Mã** | **Phát hiện** | **BQ** | **Quyết định thiết kế** | **Bước** | **Mục** |
 |----|----|----|----|----|----|
 | TV01 | Trùng toàn bộ mọi cột: 5 dòng | BQ01, BQ06, BQ07 | Giữ dòng có (source_file_id, source_row_number) nhỏ nhất; các dòng còn lại không vào Fact và được ghi vào duplicate_log | Grain | 4.2, 4.4 |
-| TV02 | Trùng 7 cột nhưng khác các cột còn lại: 16 dòng | BQ01, BQ14 | Giữ tất cả, gắn cờ is_suspected_duplicate, vì hai chuyến khác nhau vẫn có thể trùng 7 cột này | Grain, Facts | 4.4, 4.5 |
+| TV02 | Trùng 7 cột nhưng khác các cột còn lại: 11 cặp, 22 dòng | BQ01, BQ14 | Giữ tất cả, gắn cờ is_suspected_duplicate, vì hai chuyến khác nhau vẫn có thể trùng 7 cột này | Grain, Facts | 4.4, 4.5 |
 | TV03 | Giờ đón ngoài 2024–2025: 59 dòng | BQ01, BQ11 | Không thuộc grain nên không vào Fact; vẫn giữ ở Staging để đối soát | Grain | 4.2 |
 | TV04 | Lỗi quãng đường hoặc tiền: 5.468.851 dòng (6,08%), các lỗi chồng lấp | Tất cả | Giữ trong Fact và gắn cờ, không xóa; mỗi KPI chỉ dùng tập dòng của nó | Grain, Measures | 4.2, 4.6 |
 | TV05 | Fare âm: 3.579.644 dòng; có total_amount âm | BQ02, BQ07, BQ09, BQ10 | Revenue chỉ tính khi 0 \< total_amount ≤ 1.000 USD và 0 ≤ fare_amount ≤ 1.000 USD; tổng tiền âm báo cáo riêng là Negative Amount | Measures | 2.2, 4.6 |
@@ -214,7 +216,7 @@ Quy tắc xử lý trùng:
 
 - Trùng toàn bộ nội dung (5 dòng): giữ dòng có source_file_id, source_row_number nhỏ nhất; các dòng còn lại không vào Fact và được ghi vào bảng duplicate_log (TV01).
 
-- Trùng 7 cột (VendorID, giờ đón, giờ trả, vùng đón, vùng trả, fare_amount, total_amount) nhưng khác các cột khác (16 dòng): giữ tất cả, gắn cờ is_suspected_duplicate, vì hai chuyến khác nhau vẫn có thể trùng 7 cột này (TV02).
+- Trùng 7 cột (VendorID, giờ đón, giờ trả, vùng đón, vùng trả, fare_amount, total_amount) nhưng khác các cột khác (11 cặp, 22 dòng): giữ tất cả, gắn cờ is_suspected_duplicate, vì hai chuyến khác nhau vẫn có thể trùng 7 cột này (TV02).
 
 ## **4.5 Cờ chất lượng**
 

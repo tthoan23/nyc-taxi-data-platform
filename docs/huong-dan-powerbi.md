@@ -35,7 +35,7 @@ Toàn bộ dữ liệu 24 tháng đã được block `export_parquet` xuất ra 
 - `dim_location_geometry[location_key]` (`1`) ↔ `dim_location[location_key]` (`1`)
 - `pbi_od_routes[pickup_location_key]` (`*`) → `dim_location[location_key]` (`1`, active)
 - *(Để hiện tên zone trả cho BQ06 không cần `USERELATIONSHIP`)*: tạo bảng sao `dim_location_dropoff` trong Power Query (Duplicate từ `dim_location`) và nối `pbi_od_routes[dropoff_location_key]` (`*`) → `dim_location_dropoff[location_key]` (`1`).
-- *(Tạo cột ngày tháng cho `cube_monthly_detail` để dùng Time Intelligence `MoM`/`YoY`)*: thêm cột `month_date = #date([calendar_year], [month_number], 1)` (kiểu Date), hoặc tạo bảng `CalendarMonth` riêng nối vào `month_date`.
+- `cube_monthly_detail[month_date]` (`*`) → `dim_date[full_date]` (`1`): cột `month_date = #date([calendar_year], [month_number], 1)` (kiểu Date) tạo trong Power Query. `dim_date` lọc bỏ dòng Missing (`date_key <> 0`, ngày trống) và được đánh dấu là bảng ngày (Mark as date table), nên `MoM`/`YoY` dùng `DATEADD(dim_date[full_date], …)` và trục thời gian của biểu đồ phải lấy từ `dim_date`.
 
 ---
 
@@ -70,29 +70,29 @@ Tip % TB = DIVIDE(SUM(cube_monthly_detail[tip_pct_sum]), SUM(cube_monthly_detail
 Tip % (tổng/tổng) = 100 * DIVIDE(SUM(cube_monthly_detail[tip_amount_tip_sum]), SUM(cube_monthly_detail[fare_amount_tip_sum]))
 
 // --- Nhóm MoM / YoY & Phân rã doanh thu (BQ09, BQ10, BQ11) ---
-Doanh thu tháng trước = CALCULATE([Doanh thu], DATEADD(cube_monthly_detail[month_date], -1, MONTH))
-Doanh thu cùng kỳ năm trước = CALCULATE([Doanh thu], DATEADD(cube_monthly_detail[month_date], -1, YEAR))
+Doanh thu tháng trước = CALCULATE([Doanh thu], DATEADD(dim_date[full_date], -1, MONTH))
+Doanh thu cùng kỳ năm trước = CALCULATE([Doanh thu], DATEADD(dim_date[full_date], -1, YEAR))
 MoM % Doanh thu = 100 * DIVIDE([Doanh thu] - [Doanh thu tháng trước], [Doanh thu tháng trước])
 YoY % Doanh thu = 100 * DIVIDE([Doanh thu] - [Doanh thu cùng kỳ năm trước], [Doanh thu cùng kỳ năm trước])
 
 E_volume =
 VAR N1 = SUM(cube_monthly_detail[revenue_eligible_count])
-VAR N0 = CALCULATE(SUM(cube_monthly_detail[revenue_eligible_count]), DATEADD(cube_monthly_detail[month_date], -1, MONTH))
+VAR N0 = CALCULATE(SUM(cube_monthly_detail[revenue_eligible_count]), DATEADD(dim_date[full_date], -1, MONTH))
 VAR A0 = DIVIDE([Doanh thu tháng trước], N0)
 RETURN (N1 - N0) * A0
 
 E_amount =
 VAR N1 = SUM(cube_monthly_detail[revenue_eligible_count])
 VAR A1 = [Doanh thu mỗi chuyến]
-VAR N0 = CALCULATE(SUM(cube_monthly_detail[revenue_eligible_count]), DATEADD(cube_monthly_detail[month_date], -1, MONTH))
+VAR N0 = CALCULATE(SUM(cube_monthly_detail[revenue_eligible_count]), DATEADD(dim_date[full_date], -1, MONTH))
 VAR A0 = DIVIDE([Doanh thu tháng trước], N0)
 RETURN N1 * (A1 - A0)
 
 Tỷ trọng Residual trong ΔA (%) =
 VAR N1 = SUM(cube_monthly_detail[revenue_eligible_count])
-VAR N0 = CALCULATE(SUM(cube_monthly_detail[revenue_eligible_count]), DATEADD(cube_monthly_detail[month_date], -1, MONTH))
+VAR N0 = CALCULATE(SUM(cube_monthly_detail[revenue_eligible_count]), DATEADD(dim_date[full_date], -1, MONTH))
 VAR Res1 = DIVIDE(SUM(cube_monthly_detail[revenue_residual]), N1)
-VAR Res0 = DIVIDE(CALCULATE(SUM(cube_monthly_detail[revenue_residual]), DATEADD(cube_monthly_detail[month_date], -1, MONTH)), N0)
+VAR Res0 = DIVIDE(CALCULATE(SUM(cube_monthly_detail[revenue_residual]), DATEADD(dim_date[full_date], -1, MONTH)), N0)
 VAR dA = [Doanh thu mỗi chuyến] - DIVIDE([Doanh thu tháng trước], N0)
 RETURN 100 * DIVIDE(Res1 - Res0, dA)
 
