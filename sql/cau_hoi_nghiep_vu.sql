@@ -206,7 +206,7 @@ from m t5
 join m t6 on t5.nam = t6.nam and t5.thang = 5 and t6.thang = 6
 order by t5.nam;
 
--- BQ10: Phân rã doanh thu 06/2025 so với 05/2025: tách E_volume, E_amount và đóng góp từng thành phần + tỷ trọng residual (mục 6.9, TV08) | Tập dòng: Revenue Eligible.
+-- BQ10: Phân rã doanh thu 12/2024 so với 11/2024 (doanh thu tăng 3,42% trong khi số chuyến chỉ tăng 0,21%, đúng tình huống đề hỏi): tách E_volume, E_amount và đóng góp từng thành phần + tỷ trọng residual (mục 6.9, TV08) | Tập dòng: Revenue Eligible.
 with s as (
     select
         d.year_month,
@@ -224,7 +224,7 @@ with s as (
         sum(coalesce(f.amount_residual, 0) * f.revenue_eligible_count) as residual
     from dds.fact_taxi_trip f
     join dds.dim_date d on f.pickup_date_key = d.date_key
-    where d.year_month in ('2025-05', '2025-06')
+    where d.year_month in ('2024-11', '2024-12')
     group by 1
 ),
 pair as (
@@ -243,7 +243,7 @@ pair as (
         (n1.airport / n1.n - n0.airport / n0.n) as d_airport,
         (n1.cbd / n1.n - n0.cbd / n0.n) as d_cbd,
         (n1.residual / n1.n - n0.residual / n0.n) as d_residual
-    from s n1 join s n0 on n1.year_month = '2025-06' and n0.year_month = '2025-05'
+    from s n1 join s n0 on n1.year_month = '2024-12' and n0.year_month = '2024-11'
 )
 select
     n1, n0,
