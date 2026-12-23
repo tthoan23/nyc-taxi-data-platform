@@ -141,7 +141,7 @@ Dùng các số chuẩn dưới đây để kiểm tra ngay trong Power BI (nế
 
 Bản này dựng theo `prototype/dashboard-nyc-taxi.html`. Nó có model và báo cáo riêng, nên bản 7 trang không bị ảnh hưởng. Mỗi biểu đồ ghi sẵn mã BQ ở tiêu đề.
 
-**Cách mở:** chép đủ 15 file Parquet vào `C:\nyc-taxi\export_parquet`, mở `powerbi/nyc_taxi_5_trang.pbip`, rồi bấm **Refresh**. Để dữ liệu chỗ khác thì sửa tham số `DataFolder`.
+**Cách mở:** giải nén `powerbi/nyc_taxi_5_trang.zip` (có sẵn dự án và dữ liệu), chép đủ 15 file Parquet vào `C:\nyc-taxi\export_parquet`, mở `powerbi/nyc_taxi_5_trang.pbip`, rồi bấm **Refresh**. Để dữ liệu chỗ khác thì sửa tham số `DataFolder`.
 
 | Trang | Câu BQ | Nội dung |
 |---|---|---|
