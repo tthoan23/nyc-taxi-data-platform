@@ -1,0 +1,78 @@
+table dim_trip_profile
+	lineageTag: 8a2f55e5-a671-5b23-bfc2-430f34231cfe
+
+	column trip_profile_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 73187098-6980-5910-a964-b939c22eafea
+		summarizeBy: none
+		sourceColumn: trip_profile_key
+
+	column passenger_group
+		dataType: string
+		lineageTag: 671e026b-d690-5f7b-a608-7b950284027a
+		summarizeBy: none
+		sourceColumn: passenger_group
+
+	column distance_band
+		dataType: string
+		lineageTag: 24c6744b-2611-56fc-8256-d1880861db91
+		summarizeBy: none
+		sourceColumn: distance_band
+
+	column store_and_fwd_flag
+		dataType: string
+		lineageTag: f453757e-47ce-54c4-bfef-57a4cafb31f3
+		summarizeBy: none
+		sourceColumn: store_and_fwd_flag
+
+	column passenger_label
+		dataType: string
+		lineageTag: dc64f74f-15a8-5ddd-a525-20ac01dac30f
+		summarizeBy: none
+		sourceColumn: passenger_label
+		sortByColumn: passenger_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column passenger_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: bcdad7d3-e65a-54da-869b-929f703c90bb
+		summarizeBy: none
+		sourceColumn: passenger_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column distance_label
+		dataType: string
+		lineageTag: b7483af4-f1e7-5237-87bc-940b473e3bd7
+		summarizeBy: none
+		sourceColumn: distance_label
+		sortByColumn: distance_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column distance_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3046a566-e2a6-5228-9a38-314d17302363
+		summarizeBy: none
+		sourceColumn: distance_order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_trip_profile = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\dim_trip_profile.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null]),
+				    WithPassenger = Table.AddColumn(Source, "passenger_label", each Record.FieldOrDefault([#"Solo" = "1 khách", #"Small Group" = "2–4 khách", #"Large Group" = "5–6 khách", #"Unknown" = "Không rõ", #"Missing" = "Thiếu"], [passenger_group], [passenger_group]), type text),
+				    WithPassengerOrder = Table.AddColumn(WithPassenger, "passenger_order", each Record.FieldOrDefault([#"Solo" = 1, #"Small Group" = 2, #"Large Group" = 3, #"Unknown" = 4, #"Missing" = 5], [passenger_group], 99), Int64.Type),
+				    WithDistance = Table.AddColumn(WithPassengerOrder, "distance_label", each Record.FieldOrDefault([#"Short" = "Ngắn", #"Medium" = "Trung bình", #"Long" = "Dài", #"Very Long" = "Rất dài", #"Outlier" = "Quá xa", #"Invalid" = "Không hợp lệ", #"Missing" = "Thiếu"], [distance_band], [distance_band]), type text),
+				    WithDistanceOrder = Table.AddColumn(WithDistance, "distance_order", each Record.FieldOrDefault([#"Short" = 1, #"Medium" = 2, #"Long" = 3, #"Very Long" = 4, #"Outlier" = 5, #"Invalid" = 6, #"Missing" = 7], [distance_band], 99), Int64.Type)
+				in
+				    WithDistanceOrder
+

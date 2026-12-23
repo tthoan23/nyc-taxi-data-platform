@@ -1,0 +1,43 @@
+table dim_borough
+	lineageTag: 3363dbd7-63df-5ea4-a784-b77f328d2020
+
+	column borough_name
+		dataType: string
+		lineageTag: 671c64a0-699c-59b5-844b-4f5bb804c4a6
+		summarizeBy: none
+		sourceColumn: borough_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column borough_label
+		dataType: string
+		lineageTag: d46b8e0c-9960-542e-9b22-a0d3a4aa0f26
+		summarizeBy: none
+		sourceColumn: borough_label
+		sortByColumn: borough_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column borough_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3d418c78-917d-518e-8807-848cd497529b
+		summarizeBy: none
+		sourceColumn: borough_order
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_borough = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\dim_location.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null]),
+				    Borough = Table.Distinct(Table.SelectColumns(Source, {"borough_name"})),
+				    Main = {"Manhattan", "Queens", "Brooklyn", "Bronx"},
+				    WithLabel = Table.AddColumn(Borough, "borough_label", each if List.Contains(Main, [borough_name]) then [borough_name] else "Khác", type text),
+				    WithOrder = Table.AddColumn(WithLabel, "borough_order", each List.PositionOf(Main & {"Khác"}, [borough_label]) + 1, Int64.Type)
+				in
+				    WithOrder
+
+	annotation PBI_ResultType = Table

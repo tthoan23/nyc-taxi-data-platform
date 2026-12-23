@@ -1,0 +1,81 @@
+relationship 35e6a686-db7a-5a4b-ab90-d0eb755a65a5
+	fromColumn: cube_monthly_detail.month_date
+	toColumn: dim_date.full_date
+
+relationship 28968053-5254-5fa3-be1b-0cb506bef7b1
+	fromColumn: pbi_daily.full_date
+	toColumn: dim_date.full_date
+
+relationship 96447cae-31ba-50a9-b1fd-6fec5a6f0eb0
+	fromColumn: pbi_trip_profile.trip_profile_key
+	toColumn: dim_trip_profile.trip_profile_key
+
+relationship 8b1aab14-840f-513e-8440-3b477e3645a5
+	fromColumn: pbi_trip_profile.rate_code_key
+	toColumn: dim_rate_code.rate_code_key
+
+relationship 553afb85-db3f-5a0e-87a3-c4834ce0bafd
+	fromColumn: pbi_zone_map.location_key
+	toColumn: dim_location.location_key
+
+relationship f5a837ab-fabc-54fd-a2a1-ee084207a5bd
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: dim_location_geometry.location_key
+	toColumn: dim_location.location_key
+
+relationship 4d69fccb-1047-5fdd-8181-47b25f742ea5
+	fromColumn: pbi_od_routes.pickup_location_key
+	toColumn: dim_location.location_key
+
+relationship 185e54c6-c5b1-559a-8336-0f1a63f4220f
+	fromColumn: pbi_od_routes.dropoff_location_key
+	toColumn: dim_location_dropoff.location_key
+
+relationship 4cff3482-3aa9-54e2-bc66-4b1f6eba2a63
+	fromColumn: cube_monthly_detail.borough_name
+	toColumn: dim_borough.borough_name
+
+relationship d94f4afd-5d5f-5327-838d-4c211154faaf
+	fromColumn: cube_monthly_detail.vendor_label
+	toColumn: dim_vendor.vendor_label
+
+relationship a1097082-9336-5727-9cff-745da7434431
+	fromColumn: cube_monthly_detail.payment_type_name
+	toColumn: dim_payment_type.payment_type_name
+
+relationship 30039045-3d29-5ca6-8047-88e17aa55745
+	fromColumn: cube_monthly_detail.rate_code_name
+	toColumn: dim_rate_code.rate_code_name
+
+relationship 5e95ff67-3def-55eb-810f-8c4985d368d3
+	fromColumn: pbi_daily.borough_name
+	toColumn: dim_borough.borough_name
+
+relationship eb231e23-8e66-53ae-ad8e-5b66493d147d
+	fromColumn: pbi_daily.vendor_label
+	toColumn: dim_vendor.vendor_label
+
+relationship a9d80465-0623-5ab4-adbf-fede45e6a673
+	fromColumn: pbi_hourly.month_date
+	toColumn: dim_date.full_date
+
+relationship 47812a3c-0bd2-5481-9929-94784e435668
+	fromColumn: pbi_hourly.borough_name
+	toColumn: dim_borough.borough_name
+
+relationship 6fa08533-669a-51df-b0e9-38753275cb9d
+	fromColumn: pbi_invalid_reason.month_date
+	toColumn: dim_date.full_date
+
+relationship 4a32b8ff-930e-54e7-8d89-d198afe432bb
+	fromColumn: pbi_invalid_reason.borough_name
+	toColumn: dim_borough.borough_name
+
+relationship eec296e3-7de5-5e96-8fbe-85e22971b20a
+	fromColumn: pbi_invalid_reason.vendor_label
+	toColumn: dim_vendor.vendor_label
+
+relationship fa43a9f5-3b53-5b8c-80a5-f7e5649f5482
+	fromColumn: dim_location.borough_name
+	toColumn: dim_borough.borough_name

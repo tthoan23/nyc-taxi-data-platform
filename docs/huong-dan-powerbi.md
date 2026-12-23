@@ -1,6 +1,6 @@
 # Hướng dẫn dựng Dashboard Power BI (bản gọn `t3`)
 
-Toàn bộ dữ liệu 24 tháng đã được block `export_parquet` xuất ra thư mục `data/export_parquet/` (14 file Parquet nén ZSTD, tổng chỉ **~6,9 MB**), giúp Power BI Desktop nạp trong vài giây và trả lời đủ cả **14 câu BQ01–BQ14**.
+Toàn bộ dữ liệu 24 tháng đã được block `export_parquet` xuất ra thư mục `data/export_parquet/` (15 file Parquet nén ZSTD, tổng chỉ **~6,9 MB**), giúp Power BI Desktop nạp trong vài giây và trả lời đủ cả **14 câu BQ01–BQ14**.
 
 ---
 
@@ -14,6 +14,7 @@ Toàn bộ dữ liệu 24 tháng đã được block `export_parquet` xuất ra 
 | `pbi_trip_profile.parquet` | 340 | 5 KB | **BQ05** (nhóm khách × Rate Code × khoảng cách) |
 | `pbi_od_routes.parquet` | 105.023 | 907 KB | **BQ06** (Top N tuyến `zone đón → zone trả`) |
 | `pbi_zone_map.parquet` | 682 | 9 KB | **BQ07** (top zone), **BQ12** (bản đồ đón/trả theo 263 zone + ngoài bản đồ) |
+| `pbi_invalid_reason.parquet` | 1.494 | 5 KB | **BQ14** (lý do không hợp lệ theo tháng × borough × Vendor). Chỉ bản 5 trang dùng |
 | `dim_location.parquet`, `dim_location_geometry.parquet` | 266 / 263 | 644 KB | Tên zone/borough, tọa độ `centroid_lat`/`centroid_lon`, cờ `has_geometry` |
 | `dim_date.parquet`, `dim_time.parquet`, `dim_vendor.parquet`, `dim_rate_code.parquet`, `dim_payment_type.parquet`, `dim_trip_profile.parquet` | 5–1.441 | 22 KB | Bảng chiều tra tên và lọc |
 
@@ -105,7 +106,7 @@ Tỷ trọng tuyến (%) = 100 * DIVIDE([Số chuyến tuyến], CALCULATE([Số
 
 ---
 
-## 4. Bố cục 7 trang Dashboard (phủ đủ BQ01–BQ14)
+## 4. Bố cục bản 7 trang (`nyc_taxi_t3.pbip`) (phủ đủ BQ01–BQ14)
 
 | Trang | Tiêu đề | Câu BQ | Visual chính |
 |---|---|---|---|
@@ -133,3 +134,29 @@ Dùng các số chuẩn dưới đây để kiểm tra ngay trong Power BI (nế
 | Ngày `2025-05-14`, giờ `18`, Manhattan (`pbi_daily`) | Doanh thu VTS = **239.948,18** · CMT = **58.752,64** |
 | Bản đồ (`pbi_zone_map`) | Lượt đón bản đồ = **89.643.014** · Lượt đón ngoài bản đồ = **249.244** |
 | Top 1 tuyến (`pbi_od_routes`, 24 tháng) | `Upper East Side South → Upper East Side North` = **566.134** chuyến (**0,6749%**) |
+
+---
+
+## 6. Bản 5 trang theo prototype (`nyc_taxi_5_trang.pbip`)
+
+Bản này dựng theo `prototype/dashboard-nyc-taxi.html`. Nó có model và báo cáo riêng, nên bản 7 trang không bị ảnh hưởng. Mỗi biểu đồ ghi sẵn mã BQ ở tiêu đề.
+
+**Cách mở:** chép đủ 15 file Parquet vào `C:\nyc-taxi\export_parquet`, mở `powerbi/nyc_taxi_5_trang.pbip`, rồi bấm **Refresh**. Để dữ liệu chỗ khác thì sửa tham số `DataFolder`.
+
+| Trang | Câu BQ | Nội dung |
+|---|---|---|
+| Tổng quan | BQ01, BQ02, BQ03, BQ04, BQ07, BQ10, BQ11, BQ14 | 5 thẻ KPI kèm đường theo tháng, số chuyến theo ngày (trung bình 7 ngày), bảng mở được Năm → Quý → Tháng → Ngày |
+| Doanh thu | BQ02, BQ07, BQ11, BQ13 | Theo quận, nhà cung cấp, 10 vùng cao nhất; khoan Tháng → Ngày và Khung giờ → Giờ; bảng thời gian × quận |
+| Thanh toán & Tiền boa | BQ03, BQ08 | Tỷ trọng hình thức thanh toán; tốc độ và tiền boa theo biểu giá |
+| Đón – Trả & Tuyến | BQ04, BQ05, BQ06, BQ12 | Bảng nhiệt thứ × khung giờ, nhóm khách × quãng đường, 2 bản đồ chấm, 10 tuyến đông nhất |
+| Biến động & Chất lượng | BQ09, BQ10, BQ11, BQ14 | Phân rã doanh thu, thay đổi từng khoản, tăng trưởng, lý do không hợp lệ |
+
+**Model khác bản 7 trang ở 4 điểm:**
+- Thêm `dim_borough` và nối các bảng số liệu với `dim_borough`, `dim_vendor`, `dim_payment_type`, `dim_rate_code`, `dim_date`. Nhờ vậy một bộ lọc Quận hoặc Tháng lọc được nhiều bảng cùng lúc.
+- Thêm cột nhãn tiếng Việt, ví dụ `payment_label`, `rate_label`, `day_label`.
+- Thêm 2 bảng nhỏ gõ tay: `khoan_tien` (10 khoản tiền, BQ10) và `yeu_to` (2 yếu tố, BQ09).
+- Bỏ `cube_taxi_trip` và `dim_time` vì bản này không có trang demo OLAP.
+
+**Giới hạn của bộ lọc:** BQ05, BQ06, BQ07 (vùng) và BQ12 dùng bảng theo năm, nên chỉ đổi theo Năm. BQ04 và biểu đồ khung giờ của BQ13 không lọc theo nhà cung cấp.
+
+**Kiểm tra sau khi mở** (không lọc): thẻ KPI phải ra 89.89 triệu chuyến, 93.66 triệu khách, 2.45 tỷ USD, $28.85, 6.68%. Bấm cột `2025-06` ở BQ11: phân rã phải ra −6.31 và +0.79. Lý do không hợp lệ: 59.93%, 36.29%, 9.33%, 0.07%.

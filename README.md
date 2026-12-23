@@ -41,7 +41,7 @@ init_duckdb → get_lset_cet → [taxi_parquet, taxi_zone_csv, taxi_zone_shape] 
 ├── docker-compose.yml          # Container taxi-mage-t3, cổng 6791
 ├── data/
 │   ├── raw/                    # 24 file Parquet TLC + taxi_zone_lookup.csv + taxi_zones.zip
-│   └── export_parquet/         # 14 file Parquet nén ZSTD (~6,9 MB) cho Power BI
+│   └── export_parquet/         # 15 file Parquet nén ZSTD (~6,9 MB) cho Power BI
 ├── sql/
 │   ├── 00_schemas.sql          # Khởi tạo 5 schema, etl.metadata và 5 bảng audit
 │   ├── clean_stage.sql         # 3 bước SQL: khử trùng TV01/TV02, chuẩn hóa TV03, cờ + 8 cột đếm
@@ -57,7 +57,7 @@ init_duckdb → get_lset_cet → [taxi_parquet, taxi_zone_csv, taxi_zone_shape] 
     ├── gop-y-cai-tien-thiet-ke.md # Đánh giá 3 cấp độ cải tiến ETL & hướng mở rộng production
     ├── tra-loi-nghiep-vu.md    # Trả lời 14 câu BQ01–BQ14 trên kho 24 tháng và đối chiếu số liệu
     ├── giai-thich-etl.md       # Tài liệu ôn vấn đáp (đường đi 1 chuyến thật + hỏi đáp EXTRACT/TRANSFORM/LOAD)
-    └── huong-dan-powerbi.md    # Hướng dẫn dựng Dashboard Power BI (14 file Parquet, quan hệ, DAX, 7 trang)
+    └── huong-dan-powerbi.md    # Hướng dẫn dựng Dashboard Power BI (15 file Parquet, quan hệ, DAX, bản 7 trang và bản 5 trang)
 ```
 
 ---
@@ -81,7 +81,7 @@ init_duckdb → get_lset_cet → [taxi_parquet, taxi_zone_csv, taxi_zone_shape] 
    ```bash
    docker exec taxi-mage-t3 python3 /home/src/scripts/test_clean_stage.py
    ```
-5. **Dựng Power BI**: Nạp 14 file trong `data/export_parquet/` theo hướng dẫn tại [docs/huong-dan-powerbi.md](docs/huong-dan-powerbi.md).
+5. **Dựng Power BI**: Nạp 15 file trong `data/export_parquet/` theo hướng dẫn tại [docs/huong-dan-powerbi.md](docs/huong-dan-powerbi.md).
 
 ---
 
@@ -94,4 +94,4 @@ init_duckdb → get_lset_cet → [taxi_parquet, taxi_zone_csv, taxi_zone_shape] 
 | Doanh thu 24 tháng (Revenue Eligible) | **2.449.337.778,14 USD** (2024: 1,145 tỷ · 2025: 1,304 tỷ · TB **28,8545 USD/chuyến**) |
 | Tầng OLAP (`olap.cube_taxi_trip`) | **34.387** dòng (`2,2 MB`), dòng tổng khớp 100% `dds.fact_taxi_trip` |
 | Kiểm thử tự động (`dbt test`) | **57/57 PASS** (khóa chính, khóa ngoại, 8 cột đếm 0/1, `fact_reconciliation`, `olap_cube_reconciliation`) |
-| Xuất Parquet cho Power BI | **14 file** trong `data/export_parquet/` (~6,9 MB), phủ đủ BQ01–BQ14 |
+| Xuất Parquet cho Power BI | **15 file** trong `data/export_parquet/` (~6,9 MB), phủ đủ BQ01–BQ14 |

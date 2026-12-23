@@ -1,0 +1,33 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["cube_monthly_detail","pbi_hourly","pbi_daily","pbi_trip_profile","pbi_od_routes","pbi_zone_map","dim_date","dim_location","dim_location_dropoff","dim_location_geometry","dim_vendor","dim_rate_code","dim_payment_type","dim_trip_profile","dim_borough","pbi_invalid_reason","khoan_tien","yeu_to","DataFolder"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table cube_monthly_detail
+ref table pbi_hourly
+ref table pbi_daily
+ref table pbi_trip_profile
+ref table pbi_od_routes
+ref table pbi_zone_map
+ref table dim_date
+ref table dim_location
+ref table dim_location_dropoff
+ref table dim_location_geometry
+ref table dim_vendor
+ref table dim_rate_code
+ref table dim_payment_type
+ref table dim_trip_profile
+ref table dim_borough
+ref table pbi_invalid_reason
+ref table khoan_tien
+ref table yeu_to
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "nyc_taxi_5_trang"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "03f95f12-2e2e-59ca-8c08-34bd30c2aed7"
+  }
+}

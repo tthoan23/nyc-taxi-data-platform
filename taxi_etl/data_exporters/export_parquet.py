@@ -1,5 +1,5 @@
 # Nhận: tín hiệu hoàn tất từ block dbt cube_taxi_trip.
-# Làm:  xuất olap.cube_taxi_trip, 8 bảng dimension và 5 bảng tổng hợp nhỏ (BQ01/02/04/05/06/12/13) ra Parquet nén ZSTD cho Power BI.
+# Làm:  xuất olap.cube_taxi_trip, 8 bảng dimension và 6 bảng tổng hợp nhỏ (BQ01/02/04/05/06/12/13/14) ra Parquet nén ZSTD cho Power BI.
 # Trả:  danh sách file Parquet đã xuất kèm số dòng.
 import os
 import duckdb
@@ -94,6 +94,25 @@ PBI_QUERIES = {
                coalesce(pu.revenue_eligible_count, 0) as revenue_eligible_count,
                coalesce(pu.revenue_amount, 0.00) as revenue_amount
         from pu full outer join do_ using (calendar_year, location_key)
+    """,
+    # BQ14: lý do chuyến không hợp lệ. Một chuyến có thể dính nhiều lý do nên không cộng các lý do lại.
+    'pbi_invalid_reason': """
+        with dem as (
+            select d.calendar_year, d.month_number, l.borough_name, v.vendor_label,
+                   count(*) filter (f.fare_amount < 0 or f.total_amount <= 0) as invalid_amount,
+                   count(*) filter (f.trip_distance <= 0) as no_distance,
+                   count(*) filter (f.trip_duration_seconds <= 0 or f.trip_duration_seconds > 86400) as invalid_duration,
+                   count(*) filter (f.trip_distance > 100) as too_far
+            from dds.fact_taxi_trip f
+            join dds.dim_date d on d.date_key = f.pickup_date_key
+            join dds.dim_location l on l.location_key = f.pickup_location_key
+            join dds.dim_vendor v on v.vendor_key = f.vendor_key
+            where f.valid_trip_count = 0
+            group by 1,2,3,4
+        )
+        select * from (unpivot dem on invalid_amount, no_distance, invalid_duration, too_far
+                       into name invalid_reason value trip_count)
+        where trip_count > 0
     """,
 }
 

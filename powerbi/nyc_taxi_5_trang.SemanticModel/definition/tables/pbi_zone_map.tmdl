@@ -1,0 +1,75 @@
+table pbi_zone_map
+	lineageTag: 0a05216a-3e47-554d-995a-bf768189610c
+
+	measure 'Lượt đón theo vùng' = CALCULATE(SUM(pbi_zone_map[pickup_count]), TREATAS(VALUES(dim_date[calendar_year]), pbi_zone_map[calendar_year]))
+		formatString: #,0
+		lineageTag: 68b0c84f-30c2-5f99-a902-2d3657c5a8da
+
+	measure 'Lượt trả theo vùng' = CALCULATE(SUM(pbi_zone_map[dropoff_count]), TREATAS(VALUES(dim_date[calendar_year]), pbi_zone_map[calendar_year]))
+		formatString: #,0
+		lineageTag: 0b284baf-49bf-5e71-820b-eb0cf13cdc8b
+
+	measure 'Doanh thu theo vùng (triệu USD)' = CALCULATE(SUM(pbi_zone_map[revenue_amount]), TREATAS(VALUES(dim_date[calendar_year]), pbi_zone_map[calendar_year])) / 1000000
+		formatString: #,0.0
+		lineageTag: 9bd43f85-0fc2-5d40-9728-455d2eebc384
+
+	measure 'Nhãn bản đồ đón' =
+			"Trên bản đồ " & FORMAT(CALCULATE([Lượt đón theo vùng], dim_location[has_geometry] = 1), "#,0")
+			    & " · ngoài bản đồ " & FORMAT(CALCULATE([Lượt đón theo vùng], dim_location[has_geometry] = 0), "#,0")
+		lineageTag: c23e3e07-d1c9-5c26-be4d-1c4552b5c1ba
+
+	measure 'Nhãn bản đồ trả' =
+			"Trên bản đồ " & FORMAT(CALCULATE([Lượt trả theo vùng], dim_location[has_geometry] = 1), "#,0")
+			    & " · ngoài bản đồ " & FORMAT(CALCULATE([Lượt trả theo vùng], dim_location[has_geometry] = 0), "#,0")
+		lineageTag: 4923924a-5ced-5fb2-ade5-692be3926ade
+
+	column calendar_year
+		dataType: int64
+		formatString: 0
+		lineageTag: b6d17160-7c22-5ba1-8e25-e5d407bce92c
+		summarizeBy: none
+		sourceColumn: calendar_year
+
+	column location_key
+		dataType: int64
+		formatString: 0
+		lineageTag: cbe4c48a-9c0c-514e-b828-d1c0bd1246b1
+		summarizeBy: none
+		sourceColumn: location_key
+
+	column pickup_count
+		dataType: double
+		formatString: #,##0
+		lineageTag: c5a31bef-bbf2-5cdb-9904-dcb661375163
+		summarizeBy: sum
+		sourceColumn: pickup_count
+
+	column dropoff_count
+		dataType: double
+		formatString: #,##0
+		lineageTag: f9a0668c-5253-5e36-b2e6-ef0a43395259
+		summarizeBy: sum
+		sourceColumn: dropoff_count
+
+	column revenue_eligible_count
+		dataType: double
+		formatString: #,##0
+		lineageTag: 7ca12f9a-d3f9-51bc-9447-c4fc004805df
+		summarizeBy: sum
+		sourceColumn: revenue_eligible_count
+
+	column revenue_amount
+		dataType: double
+		formatString: $#,##0.00
+		lineageTag: 1bdd2426-b15f-5bd0-80f7-097f9d72f010
+		summarizeBy: sum
+		sourceColumn: revenue_amount
+
+	partition pbi_zone_map = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\pbi_zone_map.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null])
+				in
+				    Source
+
