@@ -62,26 +62,77 @@ init_duckdb → get_lset_cet → [taxi_parquet, taxi_zone_csv, taxi_zone_shape] 
 
 ---
 
-## 4. Hướng dẫn chạy nhanh
+## 4. Hướng dẫn chạy
 
-1. **Khởi động container và mở giao diện Mage**:
-   ```bash
-   docker compose up -d
-   ```
-   Mở trình duyệt tại **`http://127.0.0.1:6791`** *(dùng `127.0.0.1` thay vì `localhost` để frontend Mage v0.9.81 gọi đúng API cổng 6791; tài khoản mặc định `admin@admin.com` / `admin`)*.
-2. **Kiểm tra kết nối dbt**:
-   ```bash
-   docker exec taxi-mage-t3 dbt debug --project-dir /home/src/taxi_dbt --profiles-dir /home/src/taxi_dbt
-   ```
-3. **Chạy pipeline bằng CLI** (mỗi lần tự động nạp tối đa 2 file mới sau `LSET`):
-   ```bash
-   docker exec taxi-mage-t3 mage run taxi_etl nyc_taxi_etl_pipeline
-   ```
-4. **Chạy unit test 6 chuyến mẫu cho `clean_stage`**:
-   ```bash
-   docker exec taxi-mage-t3 python3 /home/src/scripts/test_clean_stage.py
-   ```
-5. **Dựng Power BI**: Nạp 15 file trong `data/export_parquet/` theo hướng dẫn tại [docs/huong-dan-powerbi.md](docs/huong-dan-powerbi.md).
+> **Chỉ xem dashboard?** Không cần Docker hay dữ liệu thô. Giải nén `powerbi/nyc_taxi_5_trang.zip` (kèm sẵn 15 file dữ liệu 24 tháng) vào `C:\nyc-taxi`, mở `nyc_taxi_5_trang.pbip` bằng Power BI Desktop rồi bấm **Refresh**. Để thư mục khác thì sửa tham số `DataFolder`.
+
+Các lệnh dưới đây chạy tại thư mục gốc của repo, cần có Docker Desktop.
+
+### Bước 1. Tải dữ liệu vào `data/raw/`
+
+Dữ liệu không nằm trong Git vì nặng khoảng 1,5 GB. Tải từ [trang TLC Trip Record Data](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) và giữ nguyên tên file:
+
+| File | Link |
+|---|---|
+| 24 file `yellow_tripdata_YYYY-MM.parquet` (2024-01 đến 2025-12) | `https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_YYYY-MM.parquet` |
+| `taxi_zone_lookup.csv` | <https://d37ci6vzurychx.cloudfront.net/misc/taxi_zone_lookup.csv> |
+| `taxi_zones.zip` (không giải nén) | <https://d37ci6vzurychx.cloudfront.net/misc/taxi_zones.zip> |
+
+Muốn chạy thử thì chỉ cần 2 file tháng 01 và 02/2024 cùng hai file vùng.
+
+### Bước 2. Build image
+
+```bash
+docker compose build
+```
+
+### Bước 3. Tạo lại symlink (chỉ cần trên Windows)
+
+`taxi_etl/dbt/taxi_dbt` là symlink trỏ tới `taxi_dbt/`. Git trên Windows thường biến nó thành file text, khiến các block dbt không tìm thấy project. Chạy lệnh này trước khi khởi động:
+
+```bash
+docker compose run --rm mage ln -sfn ../../taxi_dbt taxi_etl/dbt/taxi_dbt
+```
+
+Sau đó Git trên Windows sẽ báo file này thay đổi, và `git add .` hoặc `git diff` có thể lỗi `cannot hash`. Đừng commit file này; khi cần commit thì `git add` từng file, hoặc chạy `git checkout -- taxi_etl/dbt/taxi_dbt` để trả về như cũ.
+
+### Bước 4. Khởi động và mở Mage
+
+```bash
+docker compose up -d
+```
+
+Mở **`http://127.0.0.1:6791`** *(dùng `127.0.0.1` thay vì `localhost` để frontend Mage v0.9.81 gọi đúng API cổng 6791; tài khoản mặc định `admin@admin.com` / `admin`)*.
+
+Kiểm tra nhanh quy tắc làm sạch bằng 6 chuyến mẫu, phải ra `ALL 6 SAMPLE TRIPS (A-F) PASSED!`:
+
+```bash
+docker exec taxi-mage-t3 python3 /home/src/scripts/test_clean_stage.py
+```
+
+### Bước 5. Chạy pipeline
+
+Trên giao diện, mở trigger `monthly_nyc_taxi_etl` và bấm **Run@once**, hoặc dùng lệnh:
+
+```bash
+docker exec taxi-mage-t3 mage run taxi_etl nyc_taxi_etl_pipeline
+```
+
+- Mỗi lần chạy nạp **2 tháng cũ nhất chưa có** trong kho, nên cần **12 lần** cho đủ 24 tháng.
+- Trigger hằng tháng đang bật nên có thể tự chạy khi khởi động. **Không chạy hai lần cùng lúc**, vì DuckDB chỉ cho một tiến trình ghi.
+- Nếu lỗi, `LSET` giữ nguyên; sửa lỗi rồi chạy lại, dữ liệu không bị trùng.
+
+### Bước 6. Kiểm tra kết quả
+
+```bash
+docker exec taxi-mage-t3 python3 -c "import duckdb; c=duckdb.connect('/home/src/warehouse/taxi_t3.duckdb', read_only=True); print(c.sql('select batch_id, status from audit.etl_batch order by batch_seq')); print(c.sql('select source_file_id, count(*) as so_dong from dds.fact_taxi_trip group by 1 order by 1'))"
+```
+
+Sau lần chạy đầu, batch phải là `SUCCESS`, tháng `202401` có **2.964.609** dòng và `202402` có **3.007.523** dòng.
+
+### Bước 7. Đưa dữ liệu vừa nạp lên Power BI
+
+Pipeline xuất 15 file vào `data/export_parquet/`. Chép chúng vào thư mục `DataFolder` của Power BI rồi bấm **Refresh**. Chỉ nên làm khi đã nạp đủ 24 tháng, vì các file này chỉ chứa những tháng đã nạp. Chi tiết: [docs/huong-dan-powerbi.md](docs/huong-dan-powerbi.md).
 
 ---
 
