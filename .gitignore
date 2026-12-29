@@ -22,3 +22,7 @@ taxi_dbt/.user.yml
 
 .venv/
 .DS_Store
+
+# Dữ liệu chạy demo
+demo/.chay/
+taxi_etl/.ssh_tunnel/

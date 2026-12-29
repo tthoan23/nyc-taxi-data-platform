@@ -1,0 +1,34 @@
+# Môi trường demo: dùng nguyên code pipeline của đồ án nhưng dữ liệu, kho và lịch sử Mage đều nằm riêng trong demo/.chay.
+name: taxi-demo
+services:
+  mage-demo:
+    image: taxi_bi_mage:latest
+    container_name: taxi-mage-demo
+    command: mage start taxi_etl
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      HOME: /home/src/.mage_home
+      USER_CODE_PATH: /home/src/taxi_etl
+      DUCKDB_PATH: /home/src/warehouse/taxi_demo.duckdb
+      DUCKDB_MEMORY_LIMIT: 1GB
+      DUCKDB_THREADS: 2
+      DUCKDB_TEMP_DIR: /home/src/tmp
+      DBT_PROJECT_DIR: /home/src/taxi_dbt
+      DBT_PROFILES_DIR: /home/src/taxi_dbt
+      REQUIRE_USER_AUTHENTICATION: "False"   # chỉ mở trên máy này (127.0.0.1) nên bỏ đăng nhập cho nhanh
+      # dbt gửi thống kê ẩn danh và hỏi phiên bản mới qua mạng ở từng block; tắt để demo nhanh và không phụ thuộc wifi
+      DBT_SEND_ANONYMOUS_USAGE_STATS: "False"
+      DBT_VERSION_CHECK: "False"
+      DO_NOT_TRACK: "1"
+      SCHEDULER_TRIGGER_INTERVAL: "1"   # mặc định 10 giây mới xét block kế tiếp một lần
+    ports:
+      - "127.0.0.1:6792:6789"
+    volumes:
+      - ..:/home/src
+      - ./.chay/raw:/home/src/data/raw
+      - ./.chay/export_parquet:/home/src/data/export_parquet
+      - ./.chay/warehouse:/home/src/warehouse
+      - ./.chay/tmp:/home/src/tmp
+      - ./.chay/mage_home:/home/src/.mage_home
+      - ./.chay/dbt_target:/home/src/taxi_dbt/target
+      - ./triggers.yaml:/home/src/taxi_etl/pipelines/nyc_taxi_etl_pipeline/triggers.yaml   # tắt lịch tháng, không tự chạy
