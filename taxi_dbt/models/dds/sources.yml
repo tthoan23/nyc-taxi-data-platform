@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: stage
+    schema: stage
+    tables:
+      - name: taxi_zone
+      - name: taxi_zone_shape
+      - name: clean_trip

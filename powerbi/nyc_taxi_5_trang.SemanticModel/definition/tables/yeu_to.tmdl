@@ -1,0 +1,31 @@
+table yeu_to
+	lineageTag: ccdc5b5f-ca8d-5309-8d56-3e2dc9752362
+
+	column yeu_to_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 001d39de-ce7f-5f0c-ab3a-002331dfdf22
+		summarizeBy: none
+		sourceColumn: yeu_to_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column yeu_to
+		dataType: string
+		lineageTag: 7418aba0-f60d-5540-859b-02838ead8992
+		summarizeBy: none
+		sourceColumn: yeu_to
+		sortByColumn: yeu_to_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition yeu_to = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [yeu_to_id = Int64.Type, yeu_to = text], {{1, "Do số chuyến"}, {2, "Do tiền mỗi chuyến"}})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

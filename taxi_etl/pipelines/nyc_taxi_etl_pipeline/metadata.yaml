@@ -1,0 +1,407 @@
+blocks:
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    file_source:
+      path: custom/init_duckdb.py
+  downstream_blocks:
+  - get_lset_cet
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: init_duckdb
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: custom
+  upstream_blocks: []
+  uuid: init_duckdb
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    file_source:
+      path: custom/get_lset_cet.py
+  downstream_blocks:
+  - taxi_parquet
+  - taxi_zone_csv
+  - taxi_zone_shape
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: get_lset_cet
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: custom
+  upstream_blocks:
+  - init_duckdb
+  uuid: get_lset_cet
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    file_source:
+      path: data_loaders/taxi_parquet.py
+  downstream_blocks:
+  - duckdbloader
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: taxi_parquet
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: data_loader
+  upstream_blocks:
+  - get_lset_cet
+  uuid: taxi_parquet
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    file_source:
+      path: data_loaders/taxi_zone_csv.py
+  downstream_blocks:
+  - duckdbloader
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: taxi_zone_csv
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: data_loader
+  upstream_blocks:
+  - get_lset_cet
+  uuid: taxi_zone_csv
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    file_source:
+      path: data_loaders/taxi_zone_shape.py
+  downstream_blocks:
+  - duckdbloader
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: taxi_zone_shape
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: data_loader
+  upstream_blocks:
+  - get_lset_cet
+  uuid: taxi_zone_shape
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    file_source:
+      path: data_exporters/duckdbloader.py
+  downstream_blocks:
+  - clean_stage
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: duckdbloader
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: data_exporter
+  upstream_blocks:
+  - taxi_parquet
+  - taxi_zone_csv
+  - taxi_zone_shape
+  uuid: duckdbloader
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    file_source:
+      path: transformers/clean_stage.py
+  downstream_blocks:
+  - dbt_seed
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: clean_stage
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: transformer
+  upstream_blocks:
+  - duckdbloader
+  uuid: clean_stage
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    file_source:
+      path: custom/dbt_seed.py
+  downstream_blocks:
+  - dbt/taxi_dbt/models/dds/dim_date
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: dbt_seed
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: custom
+  upstream_blocks:
+  - clean_stage
+  uuid: dbt_seed
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    dbt:
+      command: run
+      disable_tests: true
+    dbt_project_name: dbt/taxi_dbt
+    disable_query_preprocessing: false
+    export_write_policy: append
+    file_path: dbt/taxi_dbt/models/dds/dim_date.sql
+    file_source:
+      path: dbt/taxi_dbt/models/dds/dim_date.sql
+      project_path: dbt/taxi_dbt
+    limit: 1000
+    use_raw_sql: false
+  downstream_blocks:
+  - dbt/taxi_dbt/models/dds/dim_time
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: sql
+  name: dim_date
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: dbt
+  upstream_blocks:
+  - dbt_seed
+  uuid: dbt/taxi_dbt/models/dds/dim_date
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    dbt:
+      command: run
+      disable_tests: true
+    dbt_project_name: dbt/taxi_dbt
+    disable_query_preprocessing: false
+    export_write_policy: append
+    file_path: dbt/taxi_dbt/models/dds/dim_time.sql
+    file_source:
+      path: dbt/taxi_dbt/models/dds/dim_time.sql
+      project_path: dbt/taxi_dbt
+    limit: 1000
+    use_raw_sql: false
+  downstream_blocks:
+  - dbt/taxi_dbt/models/dds/dim_trip_profile
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: sql
+  name: dim_time
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: dbt
+  upstream_blocks:
+  - dbt/taxi_dbt/models/dds/dim_date
+  uuid: dbt/taxi_dbt/models/dds/dim_time
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    dbt:
+      command: run
+      disable_tests: true
+    dbt_project_name: dbt/taxi_dbt
+    disable_query_preprocessing: false
+    export_write_policy: append
+    file_path: dbt/taxi_dbt/models/dds/dim_trip_profile.sql
+    file_source:
+      path: dbt/taxi_dbt/models/dds/dim_trip_profile.sql
+      project_path: dbt/taxi_dbt
+    limit: 1000
+    use_raw_sql: false
+  downstream_blocks:
+  - dbt/taxi_dbt/models/dds/dim_location
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: sql
+  name: dim_trip_profile
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: dbt
+  upstream_blocks:
+  - dbt/taxi_dbt/models/dds/dim_time
+  uuid: dbt/taxi_dbt/models/dds/dim_trip_profile
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    dbt:
+      command: run
+      disable_tests: true
+    dbt_project_name: dbt/taxi_dbt
+    disable_query_preprocessing: false
+    export_write_policy: append
+    file_path: dbt/taxi_dbt/models/dds/dim_location.sql
+    file_source:
+      path: dbt/taxi_dbt/models/dds/dim_location.sql
+      project_path: dbt/taxi_dbt
+    limit: 1000
+    use_raw_sql: false
+  downstream_blocks:
+  - dbt/taxi_dbt/models/dds/dim_location_geometry
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: sql
+  name: dim_location
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: dbt
+  upstream_blocks:
+  - dbt/taxi_dbt/models/dds/dim_trip_profile
+  uuid: dbt/taxi_dbt/models/dds/dim_location
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    dbt:
+      command: run
+      disable_tests: true
+    dbt_project_name: dbt/taxi_dbt
+    disable_query_preprocessing: false
+    export_write_policy: append
+    file_path: dbt/taxi_dbt/models/dds/dim_location_geometry.sql
+    file_source:
+      path: dbt/taxi_dbt/models/dds/dim_location_geometry.sql
+      project_path: dbt/taxi_dbt
+    limit: 1000
+    use_raw_sql: false
+  downstream_blocks:
+  - fact_taxi_trip
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: sql
+  name: dim_location_geometry
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: dbt
+  upstream_blocks:
+  - dbt/taxi_dbt/models/dds/dim_location
+  uuid: dbt/taxi_dbt/models/dds/dim_location_geometry
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    dbt:
+      command: run
+    dbt_project_name: dbt/taxi_dbt
+    file_path: dbt/fact_taxi_trip.yaml
+    file_source:
+      path: dbt/fact_taxi_trip.yaml
+  downstream_blocks:
+  - cube_taxi_trip
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: yaml
+  name: fact_taxi_trip
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: dbt
+  upstream_blocks:
+  - dbt/taxi_dbt/models/dds/dim_location_geometry
+  uuid: fact_taxi_trip
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    dbt:
+      command: run
+    dbt_project_name: dbt/taxi_dbt
+    file_path: dbt/cube_taxi_trip.yaml
+    file_source:
+      path: dbt/cube_taxi_trip.yaml
+  downstream_blocks:
+  - export_parquet
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: yaml
+  name: cube_taxi_trip
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: dbt
+  upstream_blocks:
+  - fact_taxi_trip
+  uuid: cube_taxi_trip
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    file_source:
+      path: data_exporters/export_parquet.py
+  downstream_blocks:
+  - ket_thuc_batch
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: export_parquet
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: data_exporter
+  upstream_blocks:
+  - cube_taxi_trip
+  uuid: export_parquet
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    file_source:
+      path: custom/ket_thuc_batch.py
+  downstream_blocks: []
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: ket_thuc_batch
+  retry_config: null
+  status: not_executed
+  timeout: null
+  type: custom
+  upstream_blocks:
+  - export_parquet
+  uuid: ket_thuc_batch
+cache_block_output_in_memory: false
+callbacks: []
+concurrency_config: {}
+conditionals: []
+data_integration: null
+description: null
+executor_config: {}
+executor_count: 1
+executor_type: null
+extensions: {}
+name: nyc_taxi_etl_pipeline
+notification_config: {}
+remote_variables_dir: null
+retry_config: {}
+run_pipeline_in_one_process: false
+settings:
+  triggers: null
+spark_config: {}
+tags: []
+type: python
+uuid: nyc_taxi_etl_pipeline
+variables_dir: ~/.mage_data/taxi_etl
+widgets: []

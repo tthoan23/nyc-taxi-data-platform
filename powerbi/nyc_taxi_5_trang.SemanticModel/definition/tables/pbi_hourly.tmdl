@@ -1,0 +1,149 @@
+table pbi_hourly
+	lineageTag: af4b4a46-1f9b-5ecd-b402-7f5a53228f93
+
+	measure 'Lượt đón' = CALCULATE(SUM(pbi_hourly[event_count]), pbi_hourly[event_type] = "Pickup")
+		formatString: #,0
+		lineageTag: f78534ef-24ae-55e2-bce7-779fa5006cfb
+
+	measure 'Lượt đón hoặc trả (triệu)' =
+			VAR loai = SELECTEDVALUE(pbi_hourly[event_type], "Pickup")
+			RETURN CALCULATE(SUM(pbi_hourly[event_count]), pbi_hourly[event_type] = loai) / 1000000
+		formatString: #,0.00
+		lineageTag: 54f1f677-4cbb-5e0e-b1a3-4dd99ccd7d86
+
+	measure 'Doanh thu theo giờ (triệu USD)' = CALCULATE(SUM(pbi_hourly[revenue_amount]), pbi_hourly[event_type] = "Pickup") / 1000000
+		formatString: #,0.0
+		lineageTag: 3e555e20-5d1e-507e-8381-c6fb1f1e6e90
+
+	column event_type
+		dataType: string
+		lineageTag: def354df-a51d-5434-9621-797958f2f7d0
+		summarizeBy: none
+		sourceColumn: event_type
+
+	column calendar_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 70361ee0-c06a-5a77-8e81-4e6a20c16ba9
+		summarizeBy: none
+		sourceColumn: calendar_year
+
+	column month_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 475d15f0-5d18-5efa-8f1d-7b1b5371e10b
+		summarizeBy: none
+		sourceColumn: month_number
+
+	column day_of_week_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 0d55beb5-f180-56cd-b0be-a29ca5b46821
+		summarizeBy: none
+		sourceColumn: day_of_week_number
+
+	column day_of_week_name
+		dataType: string
+		lineageTag: 00a1fe6b-3a3c-55f2-89b6-360aa9fa9a29
+		summarizeBy: none
+		sourceColumn: day_of_week_name
+		sortByColumn: day_of_week_number
+
+	column time_period
+		dataType: string
+		lineageTag: cbceba55-4ce1-5f62-b847-477fe604d0ba
+		summarizeBy: none
+		sourceColumn: time_period
+
+	column hour_number
+		dataType: int64
+		formatString: 0
+		lineageTag: dd98e36e-45f5-5100-b869-9275c4a89d91
+		summarizeBy: none
+		sourceColumn: hour_number
+
+	column borough_name
+		dataType: string
+		lineageTag: 3fd779ee-7955-5eab-b904-4636603c06fd
+		summarizeBy: none
+		sourceColumn: borough_name
+
+	column event_count
+		dataType: double
+		formatString: #,##0
+		lineageTag: 8adbc7da-bb54-5528-baa9-43ebb9f65bf4
+		summarizeBy: sum
+		sourceColumn: event_count
+
+	column revenue_eligible_count
+		dataType: double
+		formatString: #,##0
+		lineageTag: 52ce3f67-0e5c-5610-b71b-fe2f7325b046
+		summarizeBy: sum
+		sourceColumn: revenue_eligible_count
+
+	column revenue_amount
+		dataType: double
+		formatString: $#,##0.00
+		lineageTag: da1b9433-f15e-5b1f-9899-5535f7a37bcf
+		summarizeBy: sum
+		sourceColumn: revenue_amount
+
+	column month_date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		lineageTag: 7103bc63-8467-5ffd-a978-2feb5b423e01
+		summarizeBy: none
+		sourceColumn: month_date
+
+		annotation SummarizationSetBy = Automatic
+
+	column event_label
+		dataType: string
+		lineageTag: be2389e1-af4c-52bb-b0ba-2341332a8442
+		summarizeBy: none
+		sourceColumn: event_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column period_label
+		dataType: string
+		lineageTag: 482a64af-57ef-57b6-845e-ec277cffb124
+		summarizeBy: none
+		sourceColumn: period_label
+		sortByColumn: period_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column period_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ced4e4ae-db56-579a-a397-b56877b014ff
+		summarizeBy: none
+		sourceColumn: period_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_label
+		dataType: string
+		lineageTag: 5c11fc04-74f5-5e57-b29c-d50a43a15f55
+		summarizeBy: none
+		sourceColumn: day_label
+		sortByColumn: day_of_week_number
+
+		annotation SummarizationSetBy = Automatic
+
+	partition pbi_hourly = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(File.Contents(DataFolder & "\pbi_hourly.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null]),
+				    WithDate = Table.AddColumn(Source, "month_date", each if [month_number] = null then null else #date([calendar_year], [month_number], 1), type date),
+				    WithEvent = Table.AddColumn(WithDate, "event_label", each Record.FieldOrDefault([#"Pickup" = "Lượt đón", #"Drop-off" = "Lượt trả"], [event_type], [event_type]), type text),
+				    WithPeriod = Table.AddColumn(WithEvent, "period_label", each Record.FieldOrDefault([#"Early Morning" = "Rạng sáng (0–5h)", #"Morning" = "Sáng (6–11h)", #"Afternoon" = "Chiều (12–16h)", #"Evening" = "Tối (17–20h)", #"Night" = "Khuya (21–23h)"], [time_period], [time_period]), type text),
+				    WithPeriodOrder = Table.AddColumn(WithPeriod, "period_order", each Record.FieldOrDefault([#"Early Morning" = 1, #"Morning" = 2, #"Afternoon" = 3, #"Evening" = 4, #"Night" = 5], [time_period], 99), Int64.Type),
+				    WithDay = Table.AddColumn(WithPeriodOrder, "day_label", each if [day_of_week_number] = null then null else {"T2", "T3", "T4", "T5", "T6", "T7", "CN"}{[day_of_week_number] - 1}, type text)
+				in
+				    WithDay
+

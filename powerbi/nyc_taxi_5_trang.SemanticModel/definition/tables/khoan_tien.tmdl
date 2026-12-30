@@ -1,0 +1,38 @@
+table khoan_tien
+	lineageTag: fff5c6ef-fa3c-5d3a-8357-8373405c1a25
+
+	column khoan_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9daa6c7c-685a-53c5-8a30-d283ec7484c0
+		summarizeBy: none
+		sourceColumn: khoan_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column khoan
+		dataType: string
+		lineageTag: 8ba34288-1f8d-5d30-8abb-90059fcd6528
+		summarizeBy: none
+		sourceColumn: khoan
+
+		annotation SummarizationSetBy = Automatic
+
+	column nhom
+		dataType: string
+		lineageTag: dc528522-6c09-55ad-ae1b-0170110d30e4
+		summarizeBy: none
+		sourceColumn: nhom
+
+		annotation SummarizationSetBy = Automatic
+
+	partition khoan_tien = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [khoan_id = Int64.Type, khoan = text, nhom = text], {{1, "Cước (Fare)", "Cước (Fare)"}, {2, "Phụ phí thêm (Extra)", "Phụ phí, thuế (Surcharges)"}, {3, "Thuế MTA (MTA Tax)", "Phụ phí, thuế (Surcharges)"}, {4, "Phí cải thiện (Improvement)", "Phụ phí, thuế (Surcharges)"}, {5, "Phí ùn tắc (Congestion)", "Phụ phí, thuế (Surcharges)"}, {6, "Phí sân bay (Airport)", "Phụ phí, thuế (Surcharges)"}, {7, "Phí vào trung tâm (CBD)", "Phụ phí, thuế (Surcharges)"}, {8, "Tiền boa (Tip)", "Tiền boa (Tip)"}, {9, "Cầu đường (Tolls)", "Cầu đường (Tolls)"}, {10, "Phần lệch (Residual)", "Phần lệch (Residual)"}})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table

@@ -1,29 +1,24 @@
+# Hệ thống BI Taxi: Mage (nạp dữ liệu, điều phối) + dbt + DuckDB, tất cả trong một container.
 services:
   mage:
     build:
       context: .
       dockerfile: docker/Dockerfile
-    image: bi_duckdb_dbt_mage:latest
-    container_name: bi_mage_orchestrator
-    restart: unless-stopped
+    image: taxi_bi_mage:latest
+    container_name: taxi-mage-t3
+    command: mage start taxi_etl
+    user: "${UID:-1000}:${GID:-1000}"
+    environment:
+      HOME: /home/src/.mage_home
+      USER_CODE_PATH: /home/src/taxi_etl
+      DUCKDB_PATH: ${DUCKDB_PATH:-/home/src/warehouse/taxi_t3.duckdb}
+      DUCKDB_MEMORY_LIMIT: ${DUCKDB_MEMORY_LIMIT:-2GB}
+      DUCKDB_THREADS: ${DUCKDB_THREADS:-2}
+      DUCKDB_TEMP_DIR: ${DUCKDB_TEMP_DIR:-/home/src/tmp}
+      DBT_PROJECT_DIR: /home/src/taxi_dbt
+      DBT_PROFILES_DIR: /home/src/taxi_dbt
     ports:
-      - "6789:6789"
-    environment:
-      - USER_CODE_PATH=/home/src/mage_taxi
-      - DUCKDB_DATABASE_PATH=/home/src/data/duckdb/warehouse.duckdb
-      - DBT_PROFILES_DIR=/home/src/mage_taxi/dbt
+      - "6791:6789"
     volumes:
-      - .:/home/src
-    command: mage start mage_taxi
-
-  dbt-runner:
-    image: bi_duckdb_dbt_mage:latest
-    container_name: bi_dbt_runner
-    environment:
-      - DUCKDB_DATABASE_PATH=/home/src/data/duckdb/warehouse.duckdb
-      - DBT_PROFILES_DIR=/home/src/mage_taxi/dbt
-    volumes:
-      - .:/home/src
-    working_dir: /home/src/mage_taxi/dbt
-    profiles: ["cli"]
-    command: dbt run
+      - ./:/home/src
+    restart: unless-stopped

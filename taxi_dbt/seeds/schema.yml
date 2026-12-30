@@ -1,0 +1,15 @@
+version: 2
+
+seeds:
+  - name: dim_vendor
+    columns:
+      - name: vendor_key
+        tests: [unique, not_null]
+  - name: dim_rate_code
+    columns:
+      - name: rate_code_key
+        tests: [unique, not_null]
+  - name: dim_payment_type
+    columns:
+      - name: payment_type_key
+        tests: [unique, not_null]

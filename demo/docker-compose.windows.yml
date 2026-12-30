@@ -1,0 +1,8 @@
+# Chỉ dùng trên Windows. Git trên Windows biến symlink taxi_etl/dbt/taxi_dbt thành file chữ, làm dbt không thấy project.
+# Ở đây gắn thẳng thư mục taxi_dbt vào đúng chỗ đó, nên không phải sửa file nào trong repo.
+services:
+  mage-demo:
+    volumes:
+      - ./.chay/dbt_link:/home/src/taxi_etl/dbt
+      - ../taxi_dbt:/home/src/taxi_etl/dbt/taxi_dbt
+      - ./.chay/dbt_target:/home/src/taxi_etl/dbt/taxi_dbt/target
