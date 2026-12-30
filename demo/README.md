@@ -83,6 +83,25 @@ Không chạy bằng giao diện và dòng lệnh cùng lúc, vì DuckDB chỉ c
 | `demo/demo.sh xem` | In lại 5 bảng kết quả |
 | `demo/demo.sh tat` | Tắt container demo |
 
+## Chạy trên Windows
+
+Cần Git và Docker Desktop. Dùng CMD hoặc PowerShell, không cần WSL. Kịch bản y như trên, chỉ thay `demo/demo.sh` bằng `demo\demo.cmd`:
+
+| Lệnh | Việc |
+|---|---|
+| `demo\demo.cmd bat` | Bật demo. Lần đầu tự build image nên cần mạng |
+| `demo\demo.cmd chay` | Chạy pipeline một lần |
+| `demo\demo.cmd sua-thang-1` | Giả lập TLC đăng lại tháng 1 |
+| `demo\demo.cmd xem` | In lại 5 bảng kết quả |
+| `demo\demo.cmd powerbi` | Chép 15 file vừa xuất vào `C:\nyc-taxi\export_demo` |
+| `demo\demo.cmd lam-lai` | Xóa kho demo, làm lại từ đầu |
+| `demo\demo.cmd tat` | Tắt container demo |
+
+Xem bằng Power BI: giải nén `powerbi\nyc_taxi_5_trang.zip` vào `C:\nyc-taxi`, mở `nyc_taxi_5_trang.pbip`, vào Transform data → Edit parameters,
+đổi `DataFolder` thành `C:\nyc-taxi\export_demo` rồi Refresh. Đổi lại `C:\nyc-taxi\export_parquet` để xem số liệu thật 24 tháng.
+
+Không cần tạo lại symlink như README chính, vì `docker-compose.windows.yml` đã gắn sẵn thư mục dbt.
+
 ## Khác gì so với chạy thật
 
 Code và quy tắc giống hệt. Container demo chỉ khác cấu hình: tắt lịch chạy hằng tháng, tắt đăng nhập, tắt việc dbt gửi
